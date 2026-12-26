@@ -65,7 +65,8 @@
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/skin-paper.css?v=40">
 
-    <style id="css-live-preview-style"></style>
+    <style id="css-live-preview-style">
+</style>
 
     <!-- 桌面入口（删掉本段 style/script 与 body 里的 #loveq-desk-layer 即回到直接进聊天） -->
     <style>
@@ -1338,6 +1339,7 @@
             if (!sh) { loveqToast('装扮面板没找到'); return; }
             sh.classList.add('on');
             if (mk) mk.classList.add('on');
+            try { buildIcoGrid(); } catch (e) {}
             return;
         }
         if (key === 'widget') {
@@ -1476,6 +1478,163 @@
     <meta name="theme-color" content="#e6ebf5">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="img/loveq-icon-192.png">
+    <style id="lq-glass-style">
+        /* ================= 毛玻璃 Glass ================= */
+        #loveq-desk-layer .lq-tile{
+            border-radius:19px !important;
+            background:linear-gradient(150deg, rgba(255,255,255,.70), rgba(255,255,255,.36)) !important;
+            border:1px solid rgba(255,255,255,.78) !important;
+            -webkit-backdrop-filter:blur(24px) saturate(180%) !important;
+            backdrop-filter:blur(24px) saturate(180%) !important;
+            box-shadow:0 8px 20px rgba(112,124,152,.16),
+                       inset 0 1px 0 rgba(255,255,255,.98),
+                       inset 0 -1px 0 rgba(255,255,255,.40) !important;
+        }
+        #loveq-desk-layer .lq-tile svg{
+            stroke-width:1.85 !important;
+            filter:drop-shadow(0 1px 2px rgba(96,108,138,.42));
+        }
+        #loveq-desk-layer .lq-tile.lq-ico{
+            background-size:cover !important;
+            background-position:center !important;
+            border-color:rgba(255,255,255,.58) !important;
+        }
+        #loveq-desk-layer .lq-tile.lq-ico svg{ opacity:0 !important; }
+
+        /* 卡片：只加玻璃质感，不动各自的底色 */
+        #loveq-desk-layer .lq-wg{
+            border-radius:27px !important;
+            border:1px solid rgba(255,255,255,.68) !important;
+            -webkit-backdrop-filter:blur(28px) saturate(185%) !important;
+            backdrop-filter:blur(28px) saturate(185%) !important;
+            box-shadow:0 16px 36px rgba(112,124,152,.15),
+                       inset 0 1px 0 rgba(255,255,255,.92) !important;
+        }
+        /* dock 跟自己家玻璃 */
+        #loveq-desk-layer .lq-dock{
+            border-radius:28px !important;
+            background:rgba(255,255,255,.40) !important;
+            border:1px solid rgba(255,255,255,.66) !important;
+            -webkit-backdrop-filter:blur(30px) saturate(185%) !important;
+            backdrop-filter:blur(30px) saturate(185%) !important;
+            box-shadow:0 12px 34px rgba(118,128,154,.15),
+                       inset 0 1px 0 rgba(255,255,255,.92) !important;
+        }
+        /* 各种面板 */
+        #loveq-desk-layer .lq-sheet{
+            border-radius:32px 32px 0 0 !important;
+            background:linear-gradient(180deg, rgba(255,255,255,.90), rgba(250,251,254,.80)) !important;
+            -webkit-backdrop-filter:blur(44px) saturate(190%) !important;
+            backdrop-filter:blur(44px) saturate(190%) !important;
+            box-shadow:0 -14px 46px rgba(92,102,132,.16) !important;
+        }
+        /* App 页 */
+        #loveq-desk-layer .lq-appview{
+            background:linear-gradient(178deg, #eef1f8, #e3e8f3) !important;
+        }
+        #loveq-desk-layer .lq-av-bar{
+            background:rgba(255,255,255,.62) !important;
+            border-bottom:1px solid rgba(255,255,255,.72) !important;
+            -webkit-backdrop-filter:blur(28px) saturate(185%) !important;
+            backdrop-filter:blur(28px) saturate(185%) !important;
+        }
+
+        /* 装扮面板 · App 风 */
+        #loveq-desk-layer .lq-shd{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;}
+        #loveq-desk-layer .lq-shd h3{margin:0;font-size:18px;font-weight:700;letter-spacing:.01em;color:#31364a;}
+        #loveq-desk-layer .lq-shd button{
+            border:none;background:rgba(118,126,152,.14);color:#4a5063;
+            font-family:inherit;font-size:13px;font-weight:600;
+            padding:7px 15px;border-radius:15px;cursor:pointer;
+        }
+        #loveq-desk-layer .lq-shd button:active{background:rgba(118,126,152,.24);}
+        #loveq-desk-layer .lq-sec{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 9px;}
+        #loveq-desk-layer .lq-sec b{font-size:13.5px;font-weight:700;color:#3a3f52;}
+        #loveq-desk-layer .lq-sec i{font-size:11px;color:#9197a8;font-style:normal;}
+        #loveq-desk-layer .lq-cover{
+            display:flex;align-items:center;gap:11px;width:100%;margin-top:12px;
+            padding:13px 15px;border:none;border-radius:20px;
+            background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);
+            box-shadow:0 6px 16px rgba(118,128,154,.10);
+            font-family:inherit;font-size:13.5px;font-weight:600;color:#42485c;cursor:pointer;
+        }
+        #loveq-desk-layer .lq-cover:active{background:rgba(255,255,255,.95);}
+        #loveq-desk-layer .lq-cover-ico{
+            width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+            background:linear-gradient(150deg,#bcc7de,#9fadc9);
+            position:relative;
+        }
+        #loveq-desk-layer .lq-cover-ico::after{
+            content:'';position:absolute;left:8px;top:9px;width:18px;height:13px;
+            border-radius:4px;background:rgba(255,255,255,.92);
+        }
+        #loveq-desk-layer .lq-cover-arrow{margin-left:auto;color:#a3a9b8;font-size:18px;line-height:1;}
+        #loveq-desk-layer .lq-row{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:13px 15px;border-radius:20px;
+            background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);
+            font-size:13.5px;font-weight:600;color:#42485c;
+        }
+        #loveq-desk-layer .lq-row-v{font-size:12px;color:#7f8798;font-weight:600;}
+
+        /* 图标网格 */
+        #loveq-desk-layer .lq-ico-grid{
+            display:grid;grid-template-columns:repeat(4,1fr);
+            gap:16px 6px;padding:8px 4px 2px;
+        }
+        #loveq-desk-layer .lq-ico-cell{
+            display:flex;flex-direction:column;align-items:center;gap:7px;
+            background:none;border:none;padding:0;font-family:inherit;cursor:pointer;
+        }
+        #loveq-desk-layer .lq-ico-cell .lq-tile{
+            width:58px;height:58px;border-radius:18px;position:relative;
+            display:flex;align-items:center;justify-content:center;
+            background:linear-gradient(150deg, rgba(255,255,255,.78), rgba(255,255,255,.42));
+            border:1px solid rgba(255,255,255,.85);
+            box-shadow:0 6px 16px rgba(118,128,154,.14), inset 0 1px 0 rgba(255,255,255,.95);
+        }
+        #loveq-desk-layer .lq-ico-cell .lq-tile svg{
+            width:27px;height:27px;stroke:#fff;stroke-width:1.9;fill:none;
+            stroke-linecap:round;stroke-linejoin:round;
+            filter:drop-shadow(0 1.4px 3px rgba(96,108,138,.55));
+        }
+        #loveq-desk-layer .lq-ico-cell .lq-nm{font-size:11px;font-weight:600;color:#4c5266;}
+        #loveq-desk-layer .lq-ico-cell .lq-clr{
+            position:absolute;right:-6px;top:-6px;width:21px;height:21px;border-radius:50%;
+            background:rgba(56,60,78,.94);color:#fff;font-size:13px;line-height:18px;text-align:center;
+            border:2px solid #fff;display:none;box-sizing:border-box;
+        }
+        #loveq-desk-layer .lq-ico-cell.has .lq-clr{display:block;}
+        #loveq-desk-layer .lq-skin-scroll{max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;}
+        #loveq-desk-layer .lq-skin-scroll::-webkit-scrollbar{display:none;}
+
+        /* 壁纸缩略图压矮一点，别把面板撑爆 */
+        #loveq-desk-layer .lq-walls{ grid-template-columns:repeat(4,1fr) !important; }
+        #loveq-desk-layer .lq-walls .lq-chip{ aspect-ratio:auto !important; height:96px !important; border-radius:14px !important; }
+        #loveq-desk-layer .lq-walls .lq-wallname{ font-size:11.5px !important; color:#6b7285 !important; }
+        #loveq-desk-layer .lq-walls .lq-wall[aria-pressed="true"] .lq-chip{
+            border-color:#8e9ab6 !important;
+            box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 6px 16px rgba(118,128,154,.22) !important;
+        }
+        #loveq-desk-layer .lq-sheet-t{ display:none !important; }
+
+        /* 面板紧凑化：12 个图标一屏看全 */
+        #loveq-desk-layer .lq-skin-scroll{ max-height:62vh !important; padding-bottom:2px !important; }
+        #loveq-desk-layer .lq-sec{ margin:12px 2px 7px !important; }
+        #loveq-desk-layer .lq-walls .lq-chip{ height:78px !important; }
+        #loveq-desk-layer .lq-cover{ margin-top:9px !important; padding:10px 14px !important; border-radius:17px !important; }
+        #loveq-desk-layer .lq-cover-ico{ width:28px !important; height:28px !important; border-radius:9px !important; }
+        #loveq-desk-layer .lq-cover-ico::after{ left:7px !important; top:8px !important; width:14px !important; height:10px !important; }
+        #loveq-desk-layer .lq-ico-grid{ gap:11px 4px !important; padding:4px 2px 0 !important; }
+        #loveq-desk-layer .lq-ico-cell{ gap:5px !important; }
+        #loveq-desk-layer .lq-ico-cell .lq-tile{ width:52px !important; height:52px !important; border-radius:16px !important; }
+        #loveq-desk-layer .lq-ico-cell .lq-tile svg{ width:23px !important; height:23px !important; }
+        #loveq-desk-layer .lq-ico-cell .lq-nm{ font-size:10.5px !important; }
+        #loveq-desk-layer .lq-ico-cell .lq-clr{ width:19px !important; height:19px !important; font-size:12px !important; line-height:16px !important; }
+        #loveq-desk-layer .lq-shd{ padding:0 2px 6px !important; }
+        #loveq-desk-layer .lq-shd h3{ font-size:17px !important; }
+        #loveq-desk-layer .lq-sheet{ padding:14px 18px 20px !important; }
+    </style>
 </head>
 <body>
 <div id="loveq-desk-layer" data-wall="paper">
@@ -1597,16 +1756,27 @@
         <div class="lq-mask" id="lqMask"></div>
         <div class="lq-sheet" id="lqSheet" role="dialog" aria-modal="true" aria-label="装扮">
             <div class="lq-grip"></div>
-            <p class="lq-sheet-t">换一张壁纸</p>
-            <div class="lq-walls">
-                <button class="lq-wall" data-wall="frost" type="button" aria-pressed="true"><span class="lq-chip lq-w-frost"></span><span class="lq-wallname">雪雾</span></button>
-                <button class="lq-wall" data-wall="paper" type="button" aria-pressed="false"><span class="lq-chip lq-w-paper"></span><span class="lq-wallname">暖纸</span></button>
-                <button class="lq-wall" data-wall="dusk" type="button" aria-pressed="false"><span class="lq-chip lq-w-dusk"></span><span class="lq-wallname">暮橘</span></button>
-                <button class="lq-wall" data-wall="night" type="button" aria-pressed="false"><span class="lq-chip lq-w-night"></span><span class="lq-wallname">夜墨</span></button>
-                <button class="lq-wall" data-wall="custom" type="button" aria-pressed="false"><span class="lq-chip lq-w-custom"></span><span class="lq-wallname">相册</span></button>
+            <div class="lq-shd"><h3>装扮</h3><button type="button" id="lqSkinDone">完成</button></div>
+            <div class="lq-skin-scroll">
+                <div class="lq-sec"><b>壁纸</b><i>点一下直接换</i></div>
+                <div class="lq-walls">
+                    <button class="lq-wall" data-wall="frost" type="button" aria-pressed="true"><span class="lq-chip lq-w-frost"></span><span class="lq-wallname">雪雾</span></button>
+                    <button class="lq-wall" data-wall="paper" type="button" aria-pressed="false"><span class="lq-chip lq-w-paper"></span><span class="lq-wallname">暖纸</span></button>
+                    <button class="lq-wall" data-wall="dusk" type="button" aria-pressed="false"><span class="lq-chip lq-w-dusk"></span><span class="lq-wallname">暮橘</span></button>
+                    <button class="lq-wall" data-wall="night" type="button" aria-pressed="false"><span class="lq-chip lq-w-night"></span><span class="lq-wallname">夜墨</span></button>
+                </div>
+                <button class="lq-cover" id="lqWallPick" type="button">
+                    <span class="lq-cover-ico"></span><span>用相册里的照片做壁纸</span><span class="lq-cover-arrow">›</span>
+                </button>
+
+                <div class="lq-sec"><b>图标</b><i>点图标换图，右上角 × 还原</i></div>
+                <div class="lq-ico-grid" id="lqIcoGrid"></div>
+
+                <div class="lq-sec"><b>外观</b><i>全局</i></div>
+                <div class="lq-row"><span>玻璃质感</span><span class="lq-row-v">毛玻璃 · 已开启</span></div>
             </div>
-            <p class="lq-wg-tip" style="margin:10px 0 0;">点「相册」可以选自己手机里的照片当壁纸</p>
             <input type="file" id="lqWallFile" accept="image/*" style="display:none">
+            <input type="file" id="lqIcoFile" accept="image/*" style="display:none">
         </div>
 
         <div class="lq-mask" id="lqWgMask"></div>
@@ -1651,6 +1821,112 @@
     var sheet = document.getElementById('lqSheet');
     var mask = document.getElementById('lqMask');
     var WALL_KEY = 'q2_desktop_wall';
+
+    /* ---------------- 图标自定义 ---------------- */
+    var ICOK = 'q2_icons_v2';
+    var ICONS = (function () {
+        try { return JSON.parse(localStorage.getItem(ICOK) || '{}') || {}; } catch (e) { return {}; }
+    })();
+    var ICO_CUR = '';
+    var APPS_LIST = [
+        ['cards', '字卡库'], ['date', '纪念日'], ['call', '来电'], ['group', '群聊'],
+        ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'], ['sessions', '会话'],
+        ['theme', '主题'], ['setting', '设置'], ['skin', '装扮'], ['widget', '小组件']
+    ];
+
+    function saveIcons() {
+        try { localStorage.setItem(ICOK, JSON.stringify(ICONS)); }
+        catch (e) { if (window.loveqToast) loveqToast('图太大存不下，换张小一点的'); }
+    }
+
+    /* 把自定义图刷到桌面上 */
+    function paintIcons() {
+        var all = document.querySelectorAll('#loveq-desk-layer .lq-app[data-lq] .lq-tile');
+        for (var i = 0; i < all.length; i++) {
+            var ap = all[i].closest('.lq-app');
+            var k = ap ? ap.getAttribute('data-lq') : '';
+            var u = k ? ICONS[k] : '';
+            if (u) {
+                all[i].style.backgroundImage = 'url("' + u + '")';
+                all[i].classList.add('lq-ico');
+            } else {
+                all[i].style.backgroundImage = '';
+                all[i].classList.remove('lq-ico');
+            }
+        }
+    }
+
+    window.buildIcoGrid = buildIcoGrid;
+    function buildIcoGrid() {
+        var g = document.getElementById('lqIcoGrid');
+        if (!g) return;
+        var html = '';
+        for (var i = 0; i < APPS_LIST.length; i++) {
+            var k = APPS_LIST[i][0], nm = APPS_LIST[i][1];
+            var u = ICONS[k] || '';
+            html += '<button class="lq-ico-cell' + (u ? ' has' : '') + '" data-ick="' + k + '" type="button">'
+                 +  '<span class="lq-tile lq-c-' + k + '"' + (u ? ' style="background-image:url(' + u + ');background-size:cover;background-position:center;"' : '') + '>'
+                 +  '<svg viewBox="0 0 24 24"><path d="M4.6 15.4l3.9-4.2 3.2 3.5 2.6-2.7 5.1 5.4"/>'
+                 +  '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="4"/><circle cx="8.8" cy="9.4" r="1.5"/></svg>'
+                 +  '<span class="lq-clr">×</span></span>'
+                 +  '<span class="lq-nm">' + nm + '</span></button>';
+        }
+        g.innerHTML = html;
+    }
+
+    /* 装扮面板打开时刷新 */
+    var _origLqTap = window.lqTap;
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && (t.id === 'lqSkinDone')) {
+            var sh = document.getElementById('lqSheet'), mk = document.getElementById('lqMask');
+            if (sh) sh.classList.remove('on');
+            if (mk) mk.classList.remove('on');
+            return;
+        }
+        if (t && t.id === 'lqWallPick') {
+            var wf = document.getElementById('lqWallFile');
+            if (wf) { wf.value = ''; wf.click(); }
+            return;
+        }
+        var cell = t && t.closest ? t.closest('.lq-ico-cell') : null;
+        if (cell) {
+            var kk = cell.getAttribute('data-ick');
+            if (t.classList && t.classList.contains('lq-clr')) {
+                delete ICONS[kk]; saveIcons(); buildIcoGrid(); paintIcons();
+                if (window.loveqToast) loveqToast('图标还原了');
+                return;
+            }
+            ICO_CUR = kk;
+            var f = document.getElementById('lqIcoFile');
+            if (f) { f.value = ''; f.click(); }
+        }
+    });
+
+    document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!t || t.id !== 'lqIcoFile') return;
+        var f = t.files && t.files[0];
+        if (!f || !ICO_CUR) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+                var S = 240, cv = document.createElement('canvas');
+                cv.width = S; cv.height = S;
+                var cx = cv.getContext('2d');
+                var s = Math.min(img.width, img.height);
+                cx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, S, S);
+                ICONS[ICO_CUR] = cv.toDataURL('image/jpeg', 0.86);
+                saveIcons(); buildIcoGrid(); paintIcons();
+                if (window.loveqToast) loveqToast('图标换好了');
+            };
+            img.onerror = function () { if (window.loveqToast) loveqToast('这张图读不出来，换一张'); };
+            img.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+    });
+
 
     var _temp = '--', _bat = '--';
     function tick() {
@@ -2457,6 +2733,7 @@
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
         try { packOverflow(); } catch (e) {}
+        try { paintIcons(); } catch (e) {}
     }
 
     /* 一页就是一屏：卡片超出底部就自动挪到下一页，图标永远待在顶部 */
