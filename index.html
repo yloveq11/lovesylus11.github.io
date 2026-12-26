@@ -88,7 +88,9 @@
 
         #loveq-desk-layer .lq-phone{
             position:relative;
-            width:100%; height:100dvh;
+            width:100%;
+            height:100vh;
+            height:100dvh;
             overflow:hidden;
             display:flex; flex-direction:column;
             background:#e6ebf5;
@@ -1023,10 +1025,11 @@
         #loveq-desk-layer .lq-page::-webkit-scrollbar{display:none;}
         #loveq-desk-layer .lq-grid{
           display:block !important;
-          position:relative;
+          position:absolute !important;
+          top:0; left:0; right:0; bottom:0;
           height:auto !important;
           max-height:none !important;
-          min-height:100% !important;
+          min-height:0 !important;
           column-gap:0 !important;
           row-gap:0 !important;
         }
@@ -2732,15 +2735,109 @@
         for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
+        try { lqHealIcons(); } catch (e) {}
         try { packOverflow(); } catch (e) {}
         try { paintIcons(); } catch (e) {}
         /* 装成 App（PWA 全屏）打开时，永远先回第一页，保证一进去就看到图标 */
+        try {
+            if (!window.__lqSafe) {
+                window.__lqSafe = 1;
+                setTimeout(function () { try { lqSafeBoot(); } catch (e) {} }, 1000);
+            }
+        } catch (e) {}
         try {
             if (!window.__lqPwaHome && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
                 window.__lqPwaHome = 1;
                 setTimeout(function () { try { scrollToPage(0, false); } catch (e) {} }, 80);
                 setTimeout(function () { try { scrollToPage(0, false); } catch (e) {} }, 400);
             }
+        } catch (e) {}
+    }
+
+    /* 自愈：图标被挤出页面可视区（位置数据坏了）就整页重排回顶部 */
+    function lqHealIcons() {
+        var gs = document.querySelectorAll('#loveq-desk-layer .lq-home .lq-grid');
+        var changed = false;
+        for (var p = 0; p < gs.length; p++) {
+            var g = gs[p];
+            var H = g.clientHeight || 0;
+            if (H < 240) continue;
+            var as = g.querySelectorAll('.lq-app');
+            if (!as.length) continue;
+            var bad = false, list = [];
+            for (var i = 0; i < as.length; i++) {
+                var y = parseFloat(as[i].style.top) || 0;
+                list.push(as[i]);
+                if (y < -2 || y + 92 > H) bad = true;
+            }
+            if (!bad) continue;
+            list.sort(function (a, b) {
+                var ya = parseFloat(a.style.top) || 0, yb = parseFloat(b.style.top) || 0;
+                if (Math.abs(ya - yb) > 6) return ya - yb;
+                return (parseFloat(a.style.left) || 0) - (parseFloat(b.style.left) || 0);
+            });
+            var cw = cellW();
+            var maxRows = Math.max(1, Math.floor(H / 96));
+            for (var j = 0; j < list.length && j < maxRows * 4; j++) {
+                var k = list[j].getAttribute('data-lq');
+                var nx = (j % 4) * cw, ny = Math.floor(j / 4) * 96;
+                list[j].style.left = Math.round(nx) + 'px';
+                list[j].style.top = ny + 'px';
+                if (k && desk.app[k]) {
+                    desk.app[k].p = p;
+                    desk.app[k].x = Math.round(nx);
+                    desk.app[k].y = ny;
+                }
+            }
+            changed = true;
+        }
+        if (changed) writeJSON(PKEY, desk);
+    }
+
+    /* 启动自检：打开后第一页一个图标都看不见，就把桌面整体整理回正常 */
+    function lqResetDesk() {
+        var keys = Object.keys(desk.app || {});
+        var cw = cellW();
+        keys.sort(function (a, b) {
+            var A = desk.app[a] || {}, B = desk.app[b] || {};
+            if ((A.p || 0) !== (B.p || 0)) return (A.p || 0) - (B.p || 0);
+            if ((A.y || 0) !== (B.y || 0)) return (A.y || 0) - (B.y || 0);
+            return (A.x || 0) - (B.x || 0);
+        });
+        for (var i = 0; i < keys.length; i++) {
+            desk.app[keys[i]] = { p: 0, x: (i % 4) * cw, y: Math.floor(i / 4) * 96 };
+        }
+        desk.pages = 1;
+        desk.lock = Date.now();
+        var base = Math.ceil(keys.length / 4) * 96 + 12;
+        var y = base;
+        for (var m = 0; m < widgets.length; m++) {
+            var w = widgets[m];
+            if (!w) continue;
+            w.p = 0;
+            w.y = y;
+            y += (SIZE[w.type] === 'half' ? 181 : 226);
+        }
+        writeJSON(PKEY, desk);
+        writeJSON(WKEY, widgets);
+        buildPages();
+        renderAll(true);
+        try { scrollToPage(0, false); } catch (e) {}
+        try { loveqToast('桌面已自动整理'); } catch (e) {}
+    }
+
+    function lqSafeBoot() {
+        try {
+            var pg = document.querySelector('#loveq-desk-layer .lq-page');
+            if (!pg) return;
+            var apps = pg.querySelectorAll('.lq-app');
+            var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+            var vis = 0;
+            for (var i = 0; i < apps.length; i++) {
+                var r = apps[i].getBoundingClientRect();
+                if (r.width > 12 && r.height > 12 && r.top > -40 && r.top < vh - 40 && r.left > -60 && r.left < vw) vis++;
+            }
+            if (vis === 0 && apps.length > 0) lqResetDesk();
         } catch (e) {}
     }
 
