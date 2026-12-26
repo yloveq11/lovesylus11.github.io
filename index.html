@@ -47,7 +47,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#e6ebf5">
 
     <title>loveq</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -445,6 +445,64 @@
         }
 
 
+
+
+        /* 全宽卡片始终左右居中，忽略保存的 x */
+        #loveq-desk-layer .lq-wg-wrap.lq-full{
+            left:0 !important;
+            right:0 !important;
+            width:auto !important;
+        }
+        /* ===== 把原站弹窗装进 App 页 ===== */
+        #loveq-desk-layer .lq-av-body.lq-av-hosted{ padding:0; }
+        #loveq-desk-layer .lq-appview .modal.lq-in-app{
+            position:absolute !important; inset:0 !important;
+            z-index:1 !important; margin:0 !important; padding:0 !important;
+            display:block !important;
+            background:#eef1f8 !important;
+        }
+        #loveq-desk-layer .lq-appview .modal.lq-in-app .modal-content{
+            position:absolute !important; inset:0 !important;
+            width:100% !important; max-width:100% !important;
+            height:100% !important; max-height:100% !important;
+            margin:0 !important; border-radius:0 !important;
+            transform:none !important; opacity:1 !important;
+            display:flex !important; flex-direction:column !important;
+            background:#eef1f8 !important;
+            box-shadow:none !important; border:none !important;
+        }
+        #loveq-desk-layer .lq-appview .modal.lq-in-app .modal-header{
+            display:none !important;
+        }
+        #loveq-desk-layer .lq-appview .modal.lq-in-app .modal-body{
+            flex:1 1 auto !important; min-height:0 !important;
+            max-height:none !important; overflow-y:auto !important;
+            -webkit-overflow-scrolling:touch;
+            padding-top:4px !important;
+        }
+        /* 群聊成员行 */
+        #loveq-desk-layer .gp-row{
+            display:flex; align-items:center; gap:11px;
+            padding:11px 13px; border-radius:14px; margin-bottom:7px;
+            background:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.92);
+        }
+        #loveq-desk-layer .gp-av{
+            width:36px;height:36px;border-radius:50%;flex:0 0 auto;
+            display:flex;align-items:center;justify-content:center;
+            font-size:14px;font-weight:700;color:#fff;
+            background:linear-gradient(150deg,#a9b4cb,#8592ad);
+        }
+        #loveq-desk-layer .gp-nm{ flex:1; font-size:13.5px; color:#3d404d; font-weight:600; }
+        #loveq-desk-layer .gp-tag{
+            font-size:11px; color:#8a8fa2; padding:2px 8px; border-radius:9px; background:#eef1f8;
+        }
+        #loveq-desk-layer .gp-card{
+            padding:15px 16px; border-radius:16px; margin-bottom:12px;
+            background:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.92);
+        }
+        #loveq-desk-layer .gp-k{ font-size:11.5px; color:#8a8fa2; margin-bottom:4px; }
+        #loveq-desk-layer .gp-v{ font-size:14px; color:#3d404d; font-weight:600; }
+
         /* ===== 独立 App 页（塔罗 / 来电 / 纪念日） ===== */
         #loveq-desk-layer .lq-appview{
             position:absolute; inset:0; z-index:40;
@@ -481,6 +539,7 @@
             flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
             padding:6px 16px 26px;
             display:flex; flex-direction:column;
+            position:relative;
         }
 
         /* ---- 塔罗 ---- */
@@ -938,7 +997,7 @@
           display:flex;
           overflow-x:auto;
           overflow-y:hidden;
-          scroll-snap-type:x mandatory;
+          scroll-snap-type:x proximity;
           -webkit-overflow-scrolling:touch;
           scrollbar-width:none;
           overscroll-behavior-x:contain;
@@ -1282,7 +1341,8 @@
             if (wm) wm.classList.add('on');
             return;
         }
-        if (key === 'tarot' || key === 'call' || key === 'date') {
+        if (key === 'tarot' || key === 'call' || key === 'date' ||
+            key === 'cards' || key === 'mood' || key === 'group') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
         }
         loveqOpenApp(key);
@@ -1406,7 +1466,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="loveq">
-    <meta name="theme-color" content="#efe7db">
+    <meta name="theme-color" content="#e6ebf5">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="img/loveq-icon-192.png">
 </head>
@@ -1646,6 +1706,9 @@
         if (!v) return;
         v.classList.remove('on');
         v.setAttribute('aria-hidden', 'true');
+        var b = document.getElementById('lqAvBody');
+        if (b) { b.classList.remove('lq-av-hosted'); b.innerHTML = ''; }
+        lqUnhostModal();
         APV_KEY = '';
     }
     window.lqClosePage = lqClosePage;
@@ -1662,9 +1725,22 @@
         APV_BODY.scrollTop = 0;
         APV_ACT.classList.remove('on');
         APV_ACT.onclick = null;
+        lqUnhostModal();
         if (key === 'tarot') {
             APV_TITLE.textContent = '塔罗';
-            renderTarotApp();
+            var okT = lqHostModal('tarot', function () {
+                try { if (typeof switchFLTab === 'function') switchFLTab('tarot'); } catch (e) {}
+            });
+            if (!okT) renderTarotApp();
+        } else if (key === 'cards') {
+            APV_TITLE.textContent = '字卡库';
+            if (!lqHostModal('cards')) APV_BODY.innerHTML = '<div class="dt-empty">字卡库暂时打不开</div>';
+        } else if (key === 'mood') {
+            APV_TITLE.textContent = '心情';
+            if (!lqHostModal('mood')) APV_BODY.innerHTML = '<div class="dt-empty">心情页暂时打不开</div>';
+        } else if (key === 'group') {
+            APV_TITLE.textContent = '群聊';
+            renderGroupApp();
         } else if (key === 'call') {
             APV_TITLE.textContent = '来电';
             renderCallApp();
@@ -1686,6 +1762,91 @@
         v.classList.add('on');
     }
     window.lqOpenPage = lqOpenPage;
+
+
+    /* ---------- 把原站弹窗搬进 App 页 ---------- */
+    function lqUnhostModal() {
+        var v = document.getElementById('lqAppView');
+        if (!v) return;
+        var hosted = v.querySelectorAll('.lq-in-app');
+        for (var i = 0; i < hosted.length; i++) {
+            var m = hosted[i];
+            var home = m._lqHome || document.body;
+            try { home.appendChild(m); } catch (e) {}
+            m.classList.remove('lq-in-app');
+            m.style.display = 'none';
+            m.style.opacity = '';
+        }
+        var b = document.getElementById('lqAvBody');
+        if (b) b.classList.remove('lq-av-hosted');
+    }
+
+    function lqHostModal(key, after) {
+        var id = (window.LOVEQ_TARGET || {})[key];
+        var m = id ? document.getElementById(id) : null;
+        if (!m) return false;
+        if (!m._lqHome) m._lqHome = m.parentNode;
+        try {
+            if (typeof showModal === 'function') showModal(m);
+            else { m.style.display = 'block'; m.classList.add('active'); }
+        } catch (e) {}
+        if (after) { try { after(); } catch (e) {} }
+        var body = document.getElementById('lqAvBody');
+        if (!body) return false;
+        body.innerHTML = '';
+        body.classList.add('lq-av-hosted');
+        body.appendChild(m);
+        m.classList.add('lq-in-app');
+        m.style.display = 'block';
+        m.style.opacity = '1';
+        var c = m.querySelector('.modal-content');
+        if (c) {
+            c.style.opacity = '1';
+            c.style.transform = 'none';
+        }
+        /* 弹窗自带的「关闭」按钮藏掉，返回统一用左上角 */
+        var bs = m.querySelectorAll('button');
+        for (var bi = 0; bi < bs.length; bi++) {
+            var tx = (bs[bi].textContent || '').replace(/\s/g, '');
+            if (tx === '关闭' || tx === '×' || tx === 'X') bs[bi].style.display = 'none';
+        }
+        return true;
+    }
+
+    function renderGroupApp() {
+        var cfg = { enabled: false, members: [], showAvatar: true, showName: true };
+        try {
+            var raw = localStorage.getItem('groupChatSettings');
+            if (raw) {
+                var p = JSON.parse(raw);
+                if (p) cfg = p;
+            }
+        } catch (e) {}
+        var ms = cfg.members || [];
+        var html = '<div class="gp-card">' +
+            '<div class="gp-k">群聊开关</div>' +
+            '<div class="gp-v">' + (cfg.enabled ? '已打开' : '还没打开') + '</div>' +
+            '</div>' +
+            '<div class="gp-card">' +
+            '<div class="gp-k">成员</div>' +
+            '<div class="gp-v">' + ms.length + ' 个人</div>' +
+            '</div>';
+
+        if (!ms.length) {
+            html += '<div class="dt-empty">群里还没有成员<br>在聊天页的群聊设置里加人，这里就会显示</div>';
+        } else {
+            html += '<div class="cl-day">成员名单</div>';
+            for (var i = 0; i < ms.length; i++) {
+                var nm = ms[i].name || ('成员' + (i + 1));
+                html += '<div class="gp-row">' +
+                    '<div class="gp-av">' + nm.slice(0, 1) + '</div>' +
+                    '<div class="gp-nm">' + nm + '</div>' +
+                    '<div class="gp-tag">' + (i === 0 ? '群主' : '成员') + '</div>' +
+                    '</div>';
+            }
+        }
+        APV_BODY.innerHTML = html;
+    }
 
     /* ---------------- 塔罗 ---------------- */
     function lqTarotDeck() {
@@ -1988,6 +2149,8 @@
                 if (wgM) wgM.classList.add('on');
                 return;
             }
+            /* 统一走 lqTap：它内部有 350ms 防重，不会和按钮自己的 onclick 重复开两遍 */
+            if (window.lqTap) { window.lqTap(key); return; }
             window.loveqOpenApp(key);
             return;
         }
@@ -2365,6 +2528,13 @@
             var maxY = pg ? Math.max(0, pg.clientHeight - el.offsetHeight - 10) : 99999;
             var nx2 = Math.min(Math.max(0, ox + dx), maxX);
             var ny2 = Math.min(Math.max(0, oy + dy), maxY);
+            if (kind === 'app') {
+                /* 图标拖的时候就贴着格子走，松手不会歪 */
+                var snX = Math.round(nx2 / cw0) * cw0;
+                var snY = Math.round(ny2 / 96) * 96;
+                nx2 = Math.min(Math.max(0, snX), maxX);
+                ny2 = Math.min(Math.max(0, snY), maxY);
+            }
             el.style.left = nx2 + 'px';
             el.style.top = ny2 + 'px';
         }
@@ -2513,6 +2683,46 @@
             stTimer = setTimeout(function () { stTimer = null; syncDots(); }, 90);
         }, { passive: true });
     }
+
+
+    /* 长按分页圆点：删掉这一页（只删空页，不会丢东西） */
+    (function () {
+        if (!dotsEl) return;
+        var dTimer = null;
+        function cancelD() { if (dTimer) { clearTimeout(dTimer); dTimer = null; } }
+        dotsEl.addEventListener('pointerdown', function (e) {
+            var dot = e.target.closest ? e.target.closest('.lq-dot') : null;
+            if (!dot) return;
+            cancelD();
+            var p = Array.prototype.indexOf.call(dotsEl.children, dot);
+            if (p < 0) return;
+            dTimer = setTimeout(function () {
+                dTimer = null;
+                if (desk.pages <= 1) { loveqToast('至少留一页'); return; }
+                var used = false;
+                for (var i = 0; i < (widgets || []).length; i++) {
+                    if (widgets[i] && widgets[i].p === p) used = true;
+                }
+                var lay = readJSON(LKEY_OLD, null) || {};
+                var arrs = ['app', 'dock', 'wg'];
+                for (var a = 0; a < arrs.length; a++) {
+                    var list = lay[arrs[a]] || [];
+                    for (var j = 0; j < list.length; j++) {
+                        if (list[j] && list[j].p === p) used = true;
+                    }
+                }
+                if (used) { loveqToast('这一页还有图标或组件，先挪走再删'); return; }
+                desk.pages -= 1;
+                writeJSON(PKEY, desk);
+                renderAll();
+                if (p >= desk.pages) scrollToPage(Math.max(0, desk.pages - 1), false);
+                loveqToast('删掉了这一页');
+            }, 700);
+        }, { passive: true });
+        ['pointerup', 'pointercancel', 'pointerleave', 'click'].forEach(function (ev) {
+            dotsEl.addEventListener(ev, cancelD, { passive: true });
+        });
+    })();
 
     /* 新增一页 */
     if (dotsAdd) dotsAdd.addEventListener('click', function () {

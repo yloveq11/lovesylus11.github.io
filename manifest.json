@@ -1,38 +1,38 @@
 {
-  "id": "/lovesylus11.github.io/index.html",
-  "name": "loveq",
-  "short_name": "loveq",
-  "description": "loveq 传讯",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "display_override": [
-    "standalone",
-    "fullscreen",
-    "minimal-ui"
-  ],
-  "orientation": "portrait",
-  "background_color": "#efe7db",
-  "theme_color": "#efe7db",
-  "lang": "zh-CN",
-  "icons": [
-    {
-      "src": "img/loveq-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "img/loveq-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "img/loveq-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+ "id": "/lovesylus11.github.io/index.html",
+ "name": "loveq",
+ "short_name": "loveq",
+ "description": "loveq 传讯",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "fullscreen",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#e6ebf5",
+ "theme_color": "#e6ebf5",
+ "lang": "zh-CN",
+ "icons": [
+  {
+   "src": "img/loveq-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "img/loveq-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "img/loveq-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
 }
