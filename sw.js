@@ -1,5 +1,5 @@
 /* loveq 离线壳（网络优先，保证每次打开都是最新版） */
-const CACHE = 'loveq-v2';
+const CACHE = 'loveq-v3';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -22,6 +22,7 @@ self.addEventListener('fetch', function (e) {
   const url = new URL(req.url);
   // 只处理自己站内的资源
   if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/audio')) return;
 
   e.respondWith(
     fetch(req).then(function (res) {
