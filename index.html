@@ -1011,7 +1011,7 @@
         #loveq-desk-layer .lq-page{
           flex:0 0 100%;
           width:100%;
-          height:100%;
+          align-self:stretch;
           box-sizing:border-box;
           scroll-snap-align:start;
           position:relative;
@@ -1024,9 +1024,9 @@
         #loveq-desk-layer .lq-grid{
           display:block !important;
           position:relative;
-          height:100% !important;
-          max-height:100% !important;
-          min-height:0 !important;
+          height:auto !important;
+          max-height:none !important;
+          min-height:100% !important;
           column-gap:0 !important;
           row-gap:0 !important;
         }
@@ -1616,7 +1616,7 @@
             border-color:#8e9ab6 !important;
             box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 6px 16px rgba(118,128,154,.22) !important;
         }
-        #loveq-desk-layer .lq-sheet-t{ display:none !important; }
+        #loveq-desk-layer #lqSheet .lq-sheet-t{ display:none !important; }
 
         /* 面板紧凑化：12 个图标一屏看全 */
         #loveq-desk-layer .lq-skin-scroll{ max-height:62vh !important; padding-bottom:2px !important; }
@@ -2734,6 +2734,14 @@
         if (slotEl) slotEl.style.display = 'none';
         try { packOverflow(); } catch (e) {}
         try { paintIcons(); } catch (e) {}
+        /* 装成 App（PWA 全屏）打开时，永远先回第一页，保证一进去就看到图标 */
+        try {
+            if (!window.__lqPwaHome && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                window.__lqPwaHome = 1;
+                setTimeout(function () { try { scrollToPage(0, false); } catch (e) {} }, 80);
+                setTimeout(function () { try { scrollToPage(0, false); } catch (e) {} }, 400);
+            }
+        } catch (e) {}
     }
 
     /* 一页就是一屏：卡片超出底部就自动挪到下一页，图标永远待在顶部 */
@@ -2743,8 +2751,31 @@
         if (window.__pkD > 5) { window.__pkD = 0; return; }
         var g0 = pageGrid(0);
         if (!g0) return;
-        var H1 = g0.clientHeight || 0;
-        if (H1 < 220) return;
+        var pg0 = g0.parentNode;
+        var H1 = pg0 ? (pg0.clientHeight || 0) : 0;
+        if (H1 > 20) H1 -= 18;                     /* 去掉上下 padding */
+        var vh = window.innerHeight || 640;
+        if (H1 < vh * 0.42) H1 = vh * 0.62;        /* 算小了就按屏幕兜底，别乱挪 */
+        if (H1 < 240) return;
+        if (desk.pages > 8) return;
+
+        /* 先把多余的空页收回去（之前误判留下的） */
+        var maxUsed = 0;
+        for (var t1 = 0; t1 < (widgets || []).length; t1++) {
+            if (widgets[t1]) maxUsed = Math.max(maxUsed, widgets[t1].p || 0);
+        }
+        var lay0 = readJSON(LKEY_OLD, null) || {};
+        var l0 = lay0.app || [];
+        for (var t2 = 0; t2 < l0.length; t2++) {
+            if (l0[t2]) maxUsed = Math.max(maxUsed, l0[t2].p || 0);
+        }
+        if (desk.pages > maxUsed + 2 && desk.pages >= 3 && !(desk.lock && (Date.now() - desk.lock) < 90000)) {
+            desk.pages = maxUsed + 2;
+            writeJSON(PKEY, desk);
+            window.__pk = 1;
+            try { buildPages(); renderAll(); } catch (e) {} finally { window.__pk = 0; }
+            return;
+        }
         var changed = false, moved = false;
         for (var p = 0; p < desk.pages; p++) {
             if (p > 12) break;
@@ -2762,6 +2793,7 @@
             ws.sort(function (a, b) {
                 return (parseFloat(a.style.top) || 0) - (parseFloat(b.style.top) || 0);
             });
+            var placedInPage = 0;
             for (var k = 0; k < ws.length; k++) {
                 var el = ws[k];
                 var id = el.getAttribute('data-wgid');
@@ -2769,7 +2801,7 @@
                 var y = parseFloat(el.style.top) || 0;
                 if (y < cur) y = cur;
                 if (Math.abs(y - (parseFloat(el.style.top) || 0)) > 1) moved = true;
-                if (y + hh > H1) {
+                if (y + hh > H1 && placedInPage > 0) {
                     var np = p + 1;
                     if (np + 1 > desk.pages) desk.pages = np + 1;
                     for (var m = 0; m < widgets.length; m++) {
@@ -2781,6 +2813,7 @@
                         if (widgets[m2].id === id) { widgets[m2].p = p; widgets[m2].y = y; }
                     }
                     cur = y + hh + 8;
+                    placedInPage++;
                 }
             }
         }
@@ -3076,6 +3109,7 @@
     if (dotsAdd) dotsAdd.addEventListener('click', function () {
         if (desk.pages >= 8) { loveqToast('最多 8 页啦'); return; }
         desk.pages += 1;
+        desk.lock = Date.now();
         writeJSON(PKEY, desk);
         renderAll();
         setTimeout(function () { scrollToPage(desk.pages - 1, true); }, 60);
