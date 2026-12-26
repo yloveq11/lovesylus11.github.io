@@ -1359,7 +1359,7 @@
             if (window.lqOpenListen) { window.lqOpenListen(); return; }
         }
         if (key === 'tarot' || key === 'call' || key === 'date' ||
-            key === 'cards' || key === 'mood' || key === 'group') {
+            key === 'cards' || key === 'mood' || key === 'group' || key === 'survey') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
         }
         loveqOpenApp(key);
@@ -1952,6 +1952,128 @@
             color:rgba(27,31,39,.34);
         }
 
+        /* ================= 问卷 ================= */
+        #loveq-desk-layer .lqsv{ padding:2px 0 24px; }
+        #lqSvEd .lqsv-stat{
+            display:flex; gap:8px; margin:0 0 14px;
+        }
+        #lqSvEd .lqsv-stat > div{
+            flex:1; background:#fff; border-radius:16px; padding:12px 8px; text-align:center;
+            box-shadow:0 6px 18px rgba(90,110,150,.1);
+        }
+        #lqSvEd .lqsv-stat b{ display:block; font-size:19px; font-weight:700; color:#1e2733; }
+        #lqSvEd .lqsv-stat span{ display:block; font-size:11px; color:#8a94a6; margin-top:3px; }
+        #lqSvEd .lqsv-new{
+            width:100%; height:46px; border-radius:16px; border:0; cursor:pointer;
+            background:linear-gradient(160deg,#ff7f9c,#f2557a); color:#fff;
+            font-size:14.5px; font-weight:700; margin-bottom:16px;
+            box-shadow:0 8px 22px rgba(242,85,122,.28);
+        }
+        #lqSvEd .lqsv-new:active{ opacity:.86; }
+        #lqSvEd .lqsv-item{
+            background:#fff; border-radius:18px; padding:14px 15px; margin-bottom:11px;
+            box-shadow:0 6px 18px rgba(90,110,150,.09);
+        }
+        #lqSvEd .lqsv-qt{ font-size:14.5px; font-weight:600; color:#1e2733; line-height:1.45; }
+        #lqSvEd .lqsv-opt{
+            display:flex; align-items:center; gap:9px;
+            margin-top:9px; padding:9px 11px; border-radius:12px;
+            background:#f5f7fb; font-size:13.5px; color:#3a4457;
+        }
+        #lqSvEd .lqsv-opt i{
+            width:19px;height:19px;border-radius:50%;flex:0 0 auto;
+            background:#e7ecf5; color:#77839a; font-style:normal;
+            font-size:11px; line-height:19px; text-align:center; font-weight:700;
+        }
+        #lqSvEd .lqsv-opt.pick{ background:#fdeef2; color:#c8375c; }
+        #lqSvEd .lqsv-opt.pick i{ background:#f2557a; color:#fff; }
+        #lqSvEd .lqsv-meta{
+            display:flex; align-items:center; justify-content:space-between;
+            margin-top:11px; padding-top:10px; border-top:1px solid #f0f3f8;
+            font-size:11.5px; color:#95a0b2;
+        }
+        #lqSvEd .lqsv-meta .st{ color:#e08a3c; }
+        #lqSvEd .lqsv-meta .st.done{ color:#2f9e6f; }
+        #lqSvEd .lqsv-empty{
+            text-align:center; padding:52px 20px; color:#9aa4b4; font-size:13px; line-height:1.9;
+        }
+        /* 编辑器浮层 */
+        #lqSvEd, #lqSvEd *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        #lqSvEd.lqsv-ed{
+            position:fixed; inset:0; z-index:2000400;
+            display:flex; align-items:center; justify-content:center;
+            background:rgba(10,16,28,.42);
+            opacity:0; pointer-events:none; transition:opacity .2s;
+            padding:0 16px;
+            font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+        }
+        #lqSvEd.lqsv-ed.on{ opacity:1; pointer-events:auto; }
+        #lqSvEd .lqsv-card{
+            width:100%; max-width:420px; max-height:86%; overflow-y:auto;
+            background:#fff; border-radius:26px; padding:18px 18px 14px;
+            box-shadow:0 24px 60px rgba(20,32,60,.28);
+            transform:translateY(10px); transition:transform .24s;
+        }
+        #lqSvEd .lqsv-ed.on .lqsv-card{ transform:translateY(0); }
+        #lqSvEd .lqsv-hd{
+            display:flex; align-items:center; justify-content:center; position:relative;
+            font-size:16px; font-weight:700; color:#1e2733; margin-bottom:14px;
+        }
+        #lqSvEd .lqsv-hd button{
+            position:absolute; right:-2px; top:-2px; width:28px;height:28px;border-radius:50%;
+            border:0; background:#f1f3f8; color:#7b8698; font-size:16px; line-height:1; cursor:pointer;
+        }
+        #lqSvEd .lqsv-tabs{
+            display:flex; gap:6px; background:#f4f6fa; border-radius:14px; padding:4px; margin-bottom:16px;
+        }
+        #lqSvEd .lqsv-tab{
+            flex:1; height:36px; border:0; border-radius:11px; background:transparent;
+            font-size:13.5px; color:#8b95a6; cursor:pointer; font-weight:600;
+        }
+        #lqSvEd .lqsv-tab.on{ background:#fff; color:#1e2733; box-shadow:0 2px 8px rgba(90,110,150,.14); }
+        #lqSvEd .lqsv-q label,#lqSvEd .lqsv-opts > label{
+            display:block; font-size:12.5px; color:#8b95a6; margin:0 0 7px 2px;
+        }
+        #lqSvEd .lqsv-q input{
+            width:100%; height:44px; border-radius:13px; border:1px solid #e6eaf2;
+            background:#fafbfe; font-size:14px; padding:0 13px; color:#1e2733; outline:none;
+            font-family:inherit;
+        }
+        #lqSvEd .lqsv-q input::placeholder{ color:#b3bccb; }
+        #lqSvEd .lqsv-opts{ margin-top:16px; }
+        #lqSvEd .lqsv-oline{
+            display:flex; align-items:center; gap:8px; margin-bottom:8px;
+        }
+        #lqSvEd .lqsv-oline i{
+            width:24px;height:24px;border-radius:50%;background:#f0f3f9;color:#8b95a6;
+            font-style:normal;font-size:12px;line-height:24px;text-align:center;font-weight:700;flex:0 0 auto;
+        }
+        #lqSvEd .lqsv-oline input{
+            flex:1; min-width:0; height:40px; border-radius:12px; border:1px solid #e6eaf2;
+            background:#fafbfe; font-size:13.5px; padding:0 12px; color:#1e2733; outline:none;
+            font-family:inherit;
+        }
+        #lqSvEd .lqsv-optsbtns{ display:flex; gap:8px; margin-top:4px; }
+        #lqSvEd .lqsv-optsbtns button{
+            flex:1; height:34px; border-radius:11px; border:1px dashed #d8dfeb;
+            background:#fff; color:#6f7b8f; font-size:12.5px; cursor:pointer;
+        }
+        #lqSvEd .lqsv-multi{
+            display:flex; align-items:center; gap:8px; margin-top:14px;
+            font-size:13px; color:#5b6678;
+        }
+        #lqSvEd .lqsv-multi input{ width:18px;height:18px; }
+        #lqSvEd .lqsv-foot{ display:flex; gap:10px; margin-top:18px; }
+        #lqSvEd .lqsv-foot button{
+            flex:1; height:44px; border-radius:14px; border:0; font-size:14.5px; font-weight:700; cursor:pointer;
+        }
+        #lqSvEd .lqsv-cancel{ background:#f2f4f9; color:#6f7b8f; }
+        #lqSvEd .lqsv-send{ background:#f2557a; color:#fff; }
+        #lqSvEd .lqsv-send:active{ opacity:.85; }
+        #lqSvEd .lqsv-tip{
+            text-align:center; font-size:11.5px; color:#a3adbd; margin:10px 0 2px;
+        }
+
         #loveq-desk-layer .lq-ls-drawer{
             position:absolute; inset:0; z-index:270;
             background:#0b0e15;
@@ -2120,6 +2242,11 @@
                 <button class="lq-app" data-lq="listen" type="button" onclick="window.lqTap&&window.lqTap('listen')">
                     <span class="lq-tile lq-c-listen"><svg viewBox="0 0 24 24"><path d="M4 14.5v-2.2a8 8 0 0 1 16 0v2.2"/><rect x="2.6" y="13.6" width="4" height="6.4" rx="2"/><rect x="17.4" y="13.6" width="4" height="6.4" rx="2"/><path d="M19.4 20c0 1.3-1.6 2.2-4 2.2"/></svg></span>
                     <span class="lq-label">一起听</span>
+                </button>
+
+                <button class="lq-app" data-lq="survey" type="button" onclick="window.lqTap&&window.lqTap('survey')">
+                    <span class="lq-tile lq-c-survey"><svg viewBox="0 0 24 24"><rect x="4" y="3.4" width="16" height="17.2" rx="2.6"/><path d="M8 8.4h8M8 12.2h5.6"/><circle cx="7.4" cy="16.4" r="1.1"/><path d="M10.2 16.4h6.2"/></svg></span>
+                    <span class="lq-label">问卷</span>
                 </button>
 
                 </div>
@@ -2326,10 +2453,9 @@
     })();
     var ICO_CUR = '';
     var APPS_LIST = [
-        ['cards', '字卡库'], ['date', '纪念日'], ['call', '来电'], ['group', '群聊'],
-        ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'], ['sessions', '会话'],
+        ['cards', '字卡库'], ['date', '纪念日'], ['call', '来电'], ['group', '群聊'],        ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'], ['sessions', '会话'],
         ['theme', '主题'], ['setting', '设置'], ['skin', '装扮'], ['widget', '小组件'],
-        ['listen', '一起听']
+        ['listen', '一起听'], ['survey', '问卷']
     ];
 
     function saveIcons() {
@@ -3206,10 +3332,236 @@
                 }
             };
             renderDateApp();
+        } else if (key === 'survey') {
+            APV_TITLE.textContent = '问卷';
+            APV_ACT.textContent = '＋';
+            APV_ACT.classList.add('on');
+            APV_ACT.onclick = function () { lqSurveyOpenEditor(); };
+            renderSurveyApp();
         }
         v.setAttribute('aria-hidden', 'false');
         v.classList.add('on');
     }
+    /* ================= 问卷 ================= */
+    var SVKEY = 'q2_survey_v1';
+    var svList = [];
+    try { svList = JSON.parse(localStorage.getItem(SVKEY) || '[]') || []; } catch (e) { svList = []; }
+    if (!Array.isArray(svList)) svList = [];
+    var svOpts = ['', ''];
+
+    function svEsc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function svSave() { try { localStorage.setItem(SVKEY, JSON.stringify(svList.slice(0, 200))); } catch (e) {} }
+    function svFind(id) { for (var i = 0; i < svList.length; i++) if (svList[i].id === id) return svList[i]; return null; }
+    function svFmt(t) {
+        var d = new Date(t);
+        return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+    function svIsAns(it) { return it.ans !== null && it.ans !== undefined; }
+
+    function svAnswer(id) {
+        var it = svFind(id);
+        if (!it || svIsAns(it)) return;
+        it.ans = Math.floor(Math.random() * it.opts.length);
+        it.sec = Math.max(5, Math.round((Date.now() - it.t) / 1000));
+        it.due = 0;
+        svSave();
+        try { loveqToast('TA 选了「' + it.opts[it.ans] + '」'); } catch (e) {}
+        if (typeof APV_KEY !== 'undefined' && APV_KEY === 'survey') renderSurveyApp();
+    }
+    function svTick() {
+        for (var i = 0; i < svList.length; i++) {
+            var it = svList[i];
+            if (!svIsAns(it) && it.due && Date.now() >= it.due) svAnswer(it.id);
+        }
+    }
+    function svSend(q, opts, multi) {
+        var it = {
+            id: 'sv' + Date.now() + Math.floor(Math.random() * 900),
+            q: q, opts: opts, multi: !!multi, t: Date.now(),
+            ans: null, sec: 0, due: Date.now() + 5000 + Math.random() * 55000
+        };
+        svList.unshift(it);
+        svSave();
+        return it;
+    }
+
+    function renderSurveyApp() {
+        if (!APV_BODY) return;
+        svTick();
+        var done = 0, sum = 0;
+        for (var i = 0; i < svList.length; i++) {
+            if (svIsAns(svList[i])) { done++; sum += (svList[i].sec || 0); }
+        }
+        var avg = done ? Math.round(sum / done) : 0;
+        var h = '<div class="lqsv">';
+        h += '<div class="lqsv-stat">'
+            + '<div><b>' + svList.length + '</b><span>已发</span></div>'
+            + '<div><b>' + done + '</b><span>已答</span></div>'
+            + '<div><b>' + (avg ? avg + ' 秒' : '—') + '</b><span>平均用时</span></div>'
+            + '</div>';
+        h += '<button class="lqsv-new" id="lqSvNew" type="button">＋ 新建问卷</button>';
+        if (!svList.length) {
+            h += '<div class="lqsv-empty">还没发过问卷<br>点上面新建一份，发给 TA</div>';
+        } else {
+            for (var k = 0; k < svList.length; k++) {
+                var it = svList[k];
+                var answered = svIsAns(it);
+                h += '<div class="lqsv-item"><div class="lqsv-qt">' + svEsc(it.q) + '</div>';
+                for (var j = 0; j < it.opts.length; j++) {
+                    var pick = answered && it.ans === j;
+                    h += '<div class="lqsv-opt' + (pick ? ' pick' : '') + '"><i>'
+                        + String.fromCharCode(65 + j) + '</i>' + svEsc(it.opts[j]) + '</div>';
+                }
+                var st;
+                if (answered) {
+                    st = '<span class="st done">已回答 · 用时 ' + it.sec + ' 秒</span>';
+                } else {
+                    var left = Math.max(0, Math.ceil(((it.due || 0) - Date.now()) / 1000));
+                    st = '<span class="st" data-due="' + (it.due || 0) + '">等待中 · 还有 ' + left + ' 秒</span>';
+                }
+                h += '<div class="lqsv-meta">' + st + '<span>' + svFmt(it.t) + '</span></div></div>';
+            }
+        }
+        h += '</div>';
+        APV_BODY.innerHTML = h;
+        var nb = document.getElementById('lqSvNew');
+        if (nb) nb.addEventListener('click', function () { lqSurveyOpenEditor(); });
+    }
+
+    /* 倒计时局部刷新，不整页重绘 */
+    setInterval(function () {
+        if (typeof APV_KEY === 'undefined' || APV_KEY !== 'survey' || !APV_BODY) return;
+        var els = APV_BODY.querySelectorAll('.lqsv-meta .st[data-due]');
+        for (var i = 0; i < els.length; i++) {
+            var due = parseInt(els[i].getAttribute('data-due'), 10) || 0;
+            var left = Math.ceil((due - Date.now()) / 1000);
+            if (left <= 0) { svTick(); return; }
+            els[i].textContent = '等待中 · 还有 ' + left + ' 秒';
+        }
+    }, 1000);
+
+    /* ---------- 编辑器 ---------- */
+    var svTemplate = 'custom';
+
+    function svSyncInputs() {
+        var ins = document.querySelectorAll('#lqSvOptList input[data-oi]');
+        for (var i = 0; i < ins.length; i++) {
+            var k = parseInt(ins[i].getAttribute('data-oi'), 10);
+            if (!isNaN(k)) svOpts[k] = ins[i].value;
+        }
+    }
+
+    function svPaintOpts() {
+        svSyncInputs();
+        var box = document.getElementById('lqSvOptList');
+        if (!box) return;
+        var h = '';
+        for (var i = 0; i < svOpts.length; i++) {
+            h += '<div class="lqsv-oline"><i>' + String.fromCharCode(65 + i) + '</i>'
+                + '<input type="text" data-oi="' + i + '" value="' + svEsc(svOpts[i]) + '" '
+                + 'placeholder="选项' + String.fromCharCode(65 + i) + '" maxlength="30"></div>';
+        }
+        box.innerHTML = h;
+    }
+
+    function svSetTemplate(t) {
+        svTemplate = t;
+        var tabs = document.querySelectorAll('#lqSvEd .lqsv-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.toggle('on', tabs[i].getAttribute('data-svt') === t);
+        }
+        var box = document.getElementById('lqSvOptsBox');
+        var multi = document.querySelector('#lqSvEd .lqsv-multi');
+        if (box) box.style.display = (t === 'yn') ? 'none' : '';
+        if (multi) multi.style.display = (t === 'yn') ? 'none' : '';
+    }
+
+    function lqSurveyOpenEditor() {
+        var ed = document.getElementById('lqSvEd');
+        if (!ed) return;
+        svOpts = ['', ''];
+        svPaintOpts();
+        var q = document.getElementById('lqSvQ');
+        if (q) q.value = '';
+        var m = document.getElementById('lqSvMulti');
+        if (m) m.checked = false;
+        svSetTemplate('custom');
+        ed.classList.add('on');
+        setTimeout(function () { if (q) q.focus(); }, 220);
+    }
+    function lqSurveyCloseEditor() {
+        var ed = document.getElementById('lqSvEd');
+        if (ed) ed.classList.remove('on');
+    }
+
+    var svBound = false;
+    function bindSurveyOnce() {
+        if (svBound) return;
+        var tabs0 = document.querySelectorAll('#lqSvEd .lqsv-tab');
+        if (!tabs0.length) { setTimeout(bindSurveyOnce, 120); return; }
+        svBound = true;
+        var tabs = document.querySelectorAll('#lqSvEd .lqsv-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].addEventListener('click', function () { svSetTemplate(this.getAttribute('data-svt')); });
+        }
+        var box = document.getElementById('lqSvOptList');
+        if (box) box.addEventListener('input', function (e) {
+            var t = e.target;
+            if (t && t.hasAttribute && t.hasAttribute('data-oi')) {
+                svOpts[parseInt(t.getAttribute('data-oi'), 10)] = t.value;
+            }
+        });
+        var add = document.getElementById('lqSvAddOpt');
+        if (add) add.addEventListener('click', function () {
+            svSyncInputs();
+            if (svOpts.length >= 8) { loveqToast('最多 8 个选项'); return; }
+            svOpts.push(''); svPaintOpts();
+        });
+        var del = document.getElementById('lqSvDelOpt');
+        if (del) del.addEventListener('click', function () {
+            svSyncInputs();
+            if (svOpts.length <= 2) { loveqToast('至少 2 个选项'); return; }
+            svOpts.pop(); svPaintOpts();
+        });
+        var cancel = document.getElementById('lqSvCancel');
+        if (cancel) cancel.addEventListener('click', lqSurveyCloseEditor);
+        var close = document.getElementById('lqSvEdClose');
+        if (close) close.addEventListener('click', lqSurveyCloseEditor);
+        var ed = document.getElementById('lqSvEd');
+        if (ed) ed.addEventListener('click', function (e) { if (e.target === ed) lqSurveyCloseEditor(); });
+        var send = document.getElementById('lqSvSend');
+        if (send) send.addEventListener('click', function () {
+            var qEl = document.getElementById('lqSvQ');
+            var qv = qEl ? (qEl.value || '').trim() : '';
+            if (!qv) { loveqToast('先写个问题'); if (qEl) qEl.focus(); return; }
+            var opts;
+            if (svTemplate === 'yn') {
+                opts = ['是', '否'];
+            } else {
+                svSyncInputs();
+                opts = [];
+                for (var i = 0; i < svOpts.length; i++) {
+                    var s = (svOpts[i] || '').trim();
+                    if (s) opts.push(s);
+                }
+                if (opts.length < 2) { loveqToast('至少写两个选项'); return; }
+            }
+            var mEl = document.getElementById('lqSvMulti');
+            svSend(qv, opts, mEl && mEl.checked);
+            lqSurveyCloseEditor();
+            loveqToast('问卷发出去了，TA 5-60 秒内会选');
+            if (typeof APV_KEY !== 'undefined' && APV_KEY === 'survey') renderSurveyApp();
+        });
+    }
+    setTimeout(bindSurveyOnce, 200);
+    window.lqSurveyOpen = lqSurveyOpenEditor;
+
+    setInterval(svTick, 3000);
+
     window.lqOpenPage = lqOpenPage;
 
 
@@ -5027,6 +5379,8 @@
     <button class="combo-btn input-btn collapse-hideable" id="combo-btn" title="表情 & 拍一拍">
         <i class="fas fa-laugh-beam"></i>
     </button>
+
+    <button class="input-btn" id="lq-survey-btn" title="发起问卷" style="width:36px;height:36px;border:none;border-radius:50%;cursor:pointer;background:rgba(var(--accent-color-rgb),0.12);color:var(--accent-color);font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" onclick="window.lqSurveyOpen && window.lqSurveyOpen()"><i class="fas fa-clipboard-list"></i></button>
 
     <textarea class="message-input" id="message-input" placeholder="" rows="1"></textarea>
     
@@ -7598,5 +7952,35 @@
     } catch (e) {}
 })();
 </script>
+
+    <!-- 问卷编辑器 -->
+    <div class="lqsv-ed" id="lqSvEd">
+        <div class="lqsv-card">
+            <div class="lqsv-hd">
+                <span>发起问卷互动</span>
+                <button id="lqSvEdClose" type="button">×</button>
+            </div>
+            <div class="lqsv-tabs">
+                <button class="lqsv-tab on" data-svt="yn" type="button">是否问卷</button>
+                <button class="lqsv-tab" data-svt="custom" type="button">自定义选项</button>
+            </div>
+            <div class="lqsv-q"><label>问卷问题</label><input type="text" id="lqSvQ" placeholder="例如：今天想我了吗？" maxlength="60"></div>
+            <div class="lqsv-opts" id="lqSvOptsBox">
+                <label>选项（2~8 个）</label>
+                <div id="lqSvOptList"></div>
+                <div class="lqsv-optsbtns">
+                    <button id="lqSvAddOpt" type="button">＋ 加选项</button>
+                    <button id="lqSvDelOpt" type="button">－ 减选项</button>
+                </div>
+            </div>
+            <label class="lqsv-multi"><input type="checkbox" id="lqSvMulti"> 多选模式</label>
+            <div class="lqsv-foot">
+                <button class="lqsv-cancel" id="lqSvCancel" type="button">取消</button>
+                <button class="lqsv-send" id="lqSvSend" type="button">发送问卷</button>
+            </div>
+            <p class="lqsv-tip">发送后 TA 会在 5-60 秒内完成选择</p>
+        </div>
+    </div>
+
 </body>
 </html>
