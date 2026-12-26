@@ -1036,7 +1036,7 @@
         #loveq-desk-layer .lq-grid > .lq-app{
           position:absolute !important;
           left:0; top:0;
-          width:82px !important;
+          width:25% !important;
           max-width:25% !important;
           margin:0 !important;
           z-index:1;
@@ -2703,9 +2703,17 @@
             if (rec.p >= desk.pages) rec.p = desk.pages - 1;
             var g = pageGrid(rec.p) || pageGrid(0);
             if (g && el.parentNode !== g) g.appendChild(el);
-            el.style.width = cw + 'px';
-            el.style.left = Math.round(rec.x) + 'px';
-            el.style.top = Math.round(rec.y) + 'px';
+            /* 横向按 4 等分（百分比）对齐，任何屏宽都左右对称；纵向按 96 行高对齐 */
+            var _cw = cw || 1;
+            var _col = Math.max(0, Math.min(3, Math.round((rec.x || 0) / _cw)));
+            var _row = Math.max(0, Math.round((rec.y || 0) / 96));
+            var _nx = Math.round(_col * _cw), _ny = _row * 96;
+            if (Math.round(rec.x || 0) !== _nx || Math.round(rec.y || 0) !== _ny) {
+                rec.x = _nx; rec.y = _ny;
+                writeJSON(PKEY, desk);
+            }
+            el.style.left = (_col * 25) + '%';
+            el.style.top = _ny + 'px';
         }
         document.querySelectorAll('#loveq-desk-layer .lq-wg-wrap').forEach(function (n) { n.remove(); });
         for (var m = 0; m < widgets.length; m++) {
@@ -2781,7 +2789,7 @@
             for (var j = 0; j < list.length && j < maxRows * 4; j++) {
                 var k = list[j].getAttribute('data-lq');
                 var nx = (j % 4) * cw, ny = Math.floor(j / 4) * 96;
-                list[j].style.left = Math.round(nx) + 'px';
+                list[j].style.left = ((j % 4) * 25) + '%';
                 list[j].style.top = ny + 'px';
                 if (k && desk.app[k]) {
                     desk.app[k].p = p;
@@ -3028,8 +3036,8 @@
             var p = 0;
             var ps = pagesEl.querySelectorAll('.lq-grid');
             for (var i = 0; i < ps.length; i++) if (ps[i] === el.parentNode) p = i;
-            var x = parseFloat(el.style.left) || 0;
-            var y = Math.max(0, parseFloat(el.style.top) || 0);
+            var x = el.offsetLeft;
+            var y = Math.max(0, el.offsetTop);
             var cw = cellW();
             var pg2 = el.parentNode.parentNode;
             var maxY2 = pg2 ? Math.max(0, pg2.clientHeight - el.offsetHeight - 10) : 99999;
@@ -3067,8 +3075,8 @@
             pid = e.pointerId;
             sx = e.clientX; sy = e.clientY;
             lastX = sx; lastY = sy;
-            ox = parseFloat(el.style.left) || 0;
-            oy = parseFloat(el.style.top) || 0;
+            ox = el.offsetLeft;
+            oy = el.offsetTop;
             if (timer) clearTimeout(timer);
             timer = setTimeout(start, LONG_PRESS);
             document.addEventListener('pointermove', onMove, { passive: false });
@@ -3090,8 +3098,8 @@
         function pushIcons(wgEl) {
             var grid = wgEl.parentNode;
             if (!grid) return;
-            var wx = parseFloat(wgEl.style.left) || 0;
-            var wy = parseFloat(wgEl.style.top) || 0;
+            var wx = wgEl.offsetLeft;
+            var wy = wgEl.offsetTop;
             var ww = wgEl.offsetWidth, wh = wgEl.offsetHeight;
             var apps = [];
             for (var i = 0; i < grid.children.length; i++) {
@@ -3111,24 +3119,24 @@
                 var col = [];
                 for (var k = 0; k < apps.length; k++) {
                     var a = apps[k];
-                    var ax = parseFloat(a.style.left) || 0;
+                    var ax = a.offsetLeft;
                     if (Math.abs(ax - colX) > 8) continue;
                     col.push(a);
                 }
                 if (!col.length) continue;
                 col.sort(function (p, q) {
-                    return (parseFloat(p.style.top) || 0) - (parseFloat(q.style.top) || 0);
+                    return (p.offsetTop || 0) - (q.offsetTop || 0);
                 });
                 var first = -1;
                 for (var m = 0; m < col.length; m++) {
-                    var ay0 = parseFloat(col[m].style.top) || 0;
+                    var ay0 = col[m].offsetTop || 0;
                     if (ay0 + col[m].offsetHeight > wy && ay0 < wyEnd) { first = m; break; }
                 }
                 if (first < 0) continue;
                 var yy = wyEnd;
                 for (var n = first; n < col.length; n++) {
                     var el2 = col[n];
-                    var ex = parseFloat(el2.style.left) || 0;
+                    var ex = el2.offsetLeft;
                     el2.style.top = yy + 'px';
                     savePos('app', el2.getAttribute('data-lq') || ('app' + n), pi, ex, yy);
                     yy += rowH;
