@@ -1,19 +1,40 @@
-/* loveq 离线壳 */
-const CACHE = 'loveq-v1';
-self.addEventListener('install', function (e) { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { self.clients.claim(); });
+/* loveq 离线壳（网络优先，保证每次打开都是最新版） */
+const CACHE = 'loveq-v2';
+
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        if (k !== CACHE) return caches.delete(k);
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  // 只处理自己站内的资源
+  if (url.origin !== location.origin) return;
+
   e.respondWith(
-    caches.match(e.request).then(function (hit) {
-      if (hit) return hit;
-      return fetch(e.request).then(function (res) {
-        try {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-        } catch (err) {}
-        return res;
-      }).catch(function () { return caches.match('index.html'); });
+    fetch(req).then(function (res) {
+      try {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      } catch (err) {}
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') return caches.match('index.html');
+      });
     })
   );
 });

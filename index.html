@@ -1,6 +1,47 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-color-theme="black-white">
 <head>
+<script>
+/* 本站独立命名空间：同一账号下别的站看不到本站的本地数据 */
+(function () {
+    'use strict';
+    try {
+        var NS = 'lq2|';
+        var proto = window.Storage && window.Storage.prototype;
+        if (!proto || !window.localStorage) return;
+        var rawGet = proto.getItem, rawSet = proto.setItem, rawRem = proto.removeItem, rawKey = proto.key;
+        var lenDesc = Object.getOwnPropertyDescriptor(proto, 'length');
+        var rawLen = lenDesc && lenDesc.get;
+        function isLS(s) { return s === window.localStorage; }
+        proto.getItem = function (k) { return rawGet.call(this, isLS(this) ? NS + k : k); };
+        proto.setItem = function (k, v) { return rawSet.call(this, isLS(this) ? NS + k : k, v); };
+        proto.removeItem = function (k) { return rawRem.call(this, isLS(this) ? NS + k : k); };
+        proto.key = function (i) {
+            if (!isLS(this) || !rawLen) return rawKey.call(this, i);
+            var n = 0, len = rawLen.call(this);
+            for (var j = 0; j < len; j++) {
+                var k = rawKey.call(this, j);
+                if (k && k.indexOf(NS) === 0) { if (n === i) return k.slice(NS.length); n++; }
+            }
+            return null;
+        };
+        if (rawLen) {
+            Object.defineProperty(proto, 'length', {
+                configurable: true,
+                get: function () {
+                    if (!isLS(this)) return rawLen.call(this);
+                    var n = 0, len = rawLen.call(this);
+                    for (var j = 0; j < len; j++) {
+                        var k = rawKey.call(this, j);
+                        if (k && k.indexOf(NS) === 0) n++;
+                    }
+                    return n;
+                }
+            });
+        }
+    } catch (e) {}
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +63,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=38">
+    <link rel="stylesheet" href="css/skin-paper.css?v=40">
 
     <style id="css-live-preview-style"></style>
 
@@ -402,6 +443,13 @@
         }
         #loveq-desk-layer[data-wall="night"] .lq-dots-add{background:rgba(255,255,255,.16);color:#e8e2d8;}
         #loveq-desk-layer .lq-sig{margin-left:auto;}
+        /* 装成 App / 全屏时：用系统自己的状态栏，去掉自绘的时间和信号 */
+        #loveq-desk-layer.lq-shell .lq-statusbar{ display:none !important; }
+        #loveq-desk-layer.lq-shell .lq-home{ padding-top:0 !important; }
+        #loveq-desk-layer.lq-shell .lq-page{
+          padding-top:calc(16px + env(safe-area-inset-top,0px)) !important;
+        }
+
         /* 全屏按钮 */
         #loveq-desk-layer .lq-full{
           border:none;background:none;padding:0 2px;margin-left:10px;
@@ -568,7 +616,7 @@
         if (layer) layer.classList.add('lq-hide');
         var fab = document.getElementById('lqFab');
         if (fab) { fab.classList.add('on'); placeFab(); }
-        try { sessionStorage.setItem('loveq_desk_seen', '1'); } catch (e) {}
+        try { sessionStorage.setItem('q2_desk_seen', '1'); } catch (e) {}
         armBack();
     }
 
@@ -924,7 +972,7 @@
     var clockEl = document.getElementById('lqClock');
     var sheet = document.getElementById('lqSheet');
     var mask = document.getElementById('lqMask');
-    var WALL_KEY = 'loveq_desktop_wall';
+    var WALL_KEY = 'q2_desktop_wall';
 
     function tick() {
         var d = new Date(), h = d.getHours(), m = d.getMinutes();
@@ -980,9 +1028,9 @@
     mask.addEventListener('click', function () { sheet.classList.remove('on'); mask.classList.remove('on'); });
 
     /* ---------- 分页桌面 + 自由拖拽 + 可编辑小组件 ---------- */
-    var PKEY = 'loveq_desk_v4';
-    var WKEY = 'loveq_widgets_v3';
-    var LKEY_OLD = 'loveq_desk_layout_v3';
+    var PKEY = 'q2_desk_v4';
+    var WKEY = 'q2_widgets_v3';
+    var LKEY_OLD = 'q2_desk_layout_v3';
     var pagesEl = document.getElementById('lqPages');
     var dotsEl = document.getElementById('lqDots');
     var dotsAdd = document.getElementById('lqDotsAdd');
@@ -1522,11 +1570,27 @@
         if (isFull()) fullBtn.style.display = 'none';
     }
     try {
-        if (!isFull() && !localStorage.getItem('loveq_full_tip')) {
-            localStorage.setItem('loveq_full_tip', '1');
+        if (!isFull() && !localStorage.getItem('q2_full_tip')) {
+            localStorage.setItem('q2_full_tip', '1');
             setTimeout(function () { loveqToast('想全屏就点右上角的 ⛶'); }, 2600);
         }
     } catch (e) {}
+    function applyShellMode() {
+        try {
+            if (isFull()) layer.classList.add('lq-shell');
+            else layer.classList.remove('lq-shell');
+        } catch (e) {}
+    }
+    applyShellMode();
+    document.addEventListener('fullscreenchange', applyShellMode);
+    document.addEventListener('webkitfullscreenchange', applyShellMode);
+    if (window.matchMedia) {
+        try {
+            var mq = window.matchMedia('(display-mode: standalone)');
+            if (mq.addEventListener) mq.addEventListener('change', applyShellMode);
+        } catch (e) {}
+    }
+
     window.addEventListener('resize', function () { setTimeout(function () { renderAll(); }, 120); });
 
     renderAll();
@@ -3733,8 +3797,8 @@
 
 <div id="dg-editor-modal" style="display:none;"></div>
     <!-- == 核心层 == -->
-    <script src="js/config.js?v=24"></script>
-    <script src="js/utils.js?v=24"></script>
+    <script src="js/config.js?v=25"></script>
+    <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
     <script src="js/core.js?v=24"></script>
@@ -4146,7 +4210,7 @@
     }
 
     /* ---------- 问卷 ---------- */
-    var TPL_KEY = 'loveq_survey_templates';
+    var TPL_KEY = 'q2_survey_templates';
     function loadTpl() {
         try { return JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); } catch (e) { return []; }
     }

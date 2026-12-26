@@ -93,8 +93,8 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
         if (typeof localforage !== 'undefined') {
             localforage.config({
                 driver: [localforage.INDEXEDDB, localforage.WEBSQL, localforage.LOCALSTORAGE],
-                name: 'ChatApp_V3', version: 1.0, storeName: 'chat_data',
-                description: 'Storage for Chat App V3'
+                name: 'Loveq_V2', version: 1.0, storeName: 'chat_data',
+                description: 'Storage for loveq v2'
             });
         } else {
             console.warn('[storage] localforage 未加载，IndexedDB 能力不可用，将退回 localStorage/内存兜底');
