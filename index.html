@@ -1649,11 +1649,56 @@
         #loveq-desk-layer .lq-listen{
             position:absolute; inset:0; z-index:260;
             display:flex; flex-direction:column;
-            background:
-                radial-gradient(120% 70% at 18% 0%, #1d2436 0%, rgba(10,13,20,1) 58%, #05070c 100%);
+            background:radial-gradient(120% 70% at 18% 0%, #1d2436 0%, rgba(10,13,20,1) 58%, #05070c 100%);
+            background-color:#05070c;
+            background-size:cover; background-position:center;
             color:#fff; overflow:hidden;
             opacity:0; pointer-events:none; transition:opacity .28s ease;
             font-family:inherit;
+        }
+        /* 自定义背景图时压一层遮罩，保证字看得清 */
+        #loveq-desk-layer .lq-listen.has-bg::after{
+            content:''; position:absolute; inset:0; z-index:1;
+            background:rgba(4,7,14,.66); pointer-events:none;
+        }
+        /* ===== 日间模式 ===== */
+        #loveq-desk-layer .lq-listen[data-lst="light"]{
+            background:linear-gradient(180deg,#fbfcff 0%,#eef1f8 100%);
+            background-color:#f6f8fc;
+            color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"].has-bg::after{
+            background:rgba(250,251,255,.78);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-stars{ display:none; }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-info b{ color:#1b1f27; }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-info span{ color:rgba(27,31,39,.52); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-tip{ color:rgba(27,31,39,.58); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-icobtn{
+            background:rgba(27,31,39,.07); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-av{
+            border-color:rgba(27,31,39,.2);
+            box-shadow:0 6px 20px rgba(24,34,64,.16);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-link{ color:rgba(27,31,39,.34); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-link i{ background:rgba(27,31,39,.16); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-disc{
+            box-shadow:0 16px 44px rgba(24,34,64,.22);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-prog{ background:rgba(27,31,39,.14); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-dot{
+            background:#fff; box-shadow:0 0 0 2px rgba(27,31,39,.2), 0 2px 6px rgba(0,0,0,.16);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-time{ color:rgba(27,31,39,.48); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-ctrl button{ color:rgba(27,31,39,.82); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-ctrl button.main{
+            background:rgba(27,31,39,.07); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-invite{
+            background:rgba(27,31,39,.06);
+            border-color:rgba(27,31,39,.14);
+            color:#1b1f27;
         }
         #loveq-desk-layer .lq-listen.on{ opacity:1; pointer-events:auto; }
         #loveq-desk-layer .lq-listen .lq-ls-stars{
@@ -1803,7 +1848,7 @@
         #loveq-desk-layer .lq-ls-chat{
             position:absolute; inset:0; z-index:30;
             display:flex; flex-direction:column; justify-content:flex-end;
-            background:rgba(3,6,12,.46); backdrop-filter:blur(3px);
+            background:rgba(3,6,12,.52);
             opacity:0; pointer-events:none; transition:opacity .22s ease;
         }
         #loveq-desk-layer .lq-ls-chat.on{ opacity:1; pointer-events:auto; }
@@ -1860,15 +1905,58 @@
         }
         #loveq-desk-layer .lq-ls-cfoot button:active{ opacity:.8; }
 
+        /* ===== 日间模式：抽屉 / 聊天面板 ===== */
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"]{ background:#fdfdff; color:#1b1f27; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-dhead{ color:#1b1f27; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-dhead button{
+            background:rgba(27,31,39,.08); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-h{ color:rgba(27,31,39,.55); opacity:1; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-song{ background:#f1f3f9; color:#1b1f27; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-song.on{ background:#e2e8f6; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-song .rm{
+            background:rgba(27,31,39,.1); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-field label{ color:rgba(27,31,39,.7); opacity:1; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-field input[type=text],
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-field input[type=number]{
+            background:#f2f4f9; border-color:rgba(27,31,39,.14); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-add{
+            border-color:rgba(27,31,39,.24); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-sw{ color:#1b1f27; }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] .lq-ls-sw i{ background:rgba(27,31,39,.18); }
+        #loveq-desk-layer .lq-ls-drawer[data-lst="light"] p{ color:rgba(27,31,39,.5); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-chat{ background:rgba(20,28,48,.3); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-cpanel{
+            background:#fdfdff; border-top-color:rgba(27,31,39,.1);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-chead{
+            color:#1b1f27; border-bottom-color:rgba(27,31,39,.08);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-chead button{
+            background:rgba(27,31,39,.08); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-cbody .hint{ color:rgba(27,31,39,.4); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-msg.ta{
+            background:#eef1f7; color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-cfoot{
+            border-top-color:rgba(27,31,39,.08);
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-cfoot input{
+            background:#f2f4f9; border-color:rgba(27,31,39,.14); color:#1b1f27;
+        }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-cfoot input::placeholder{
+            color:rgba(27,31,39,.34);
+        }
+
         #loveq-desk-layer .lq-ls-drawer{
             position:absolute; inset:0; z-index:270;
+            background:#0b0e15;
             display:flex; flex-direction:column;
             opacity:0; pointer-events:none; transition:opacity .24s;
-        }
-        /* 抽屉用实色底：低端机上不会因为大面积模糊导致列表发虚、发卡 */
-        #loveq-desk-layer .lq-ls-drawer::before{
-            content:''; position:absolute; inset:0; z-index:-1;
-            background:rgba(9,12,19,.975);
         }
         #loveq-desk-layer .lq-ls-drawer.on{ opacity:1; pointer-events:auto; }
         #loveq-desk-layer .lq-ls-dhead{
@@ -2143,7 +2231,7 @@
                     <span id="lqLsArtist">点下面邀请 TA</span>
                 </div>
                 <button class="lq-ls-icobtn" id="lqLsChatBtn" type="button" aria-label="聊天">
-                    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3.5 20.5l1.4-4.4A8.3 8.3 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3.5 20.5l1.4-4.4A8.3 8.3 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4z"/></svg>
                 </button>
                 <button class="lq-ls-icobtn" id="lqLsMore" type="button" aria-label="更多">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
@@ -2417,6 +2505,8 @@
             avMe: '',
             avTa: '',
             taName: 'TA',
+            theme: 'light',
+            bg: '',
             songs: [
                 { n: '夜色', a: '一起听', id: '33894312' }
             ]
@@ -2430,6 +2520,23 @@
 
         function save() {
             try { localStorage.setItem(LSKEY, JSON.stringify(LS)); } catch (e) {}
+        }
+
+        /* 应用外观：日间 / 夜间 + 自定义背景图 */
+        function applyLook() {
+            var t = (LS.theme === 'dark') ? 'dark' : 'light';
+            if (elL) {
+                elL.setAttribute('data-lst', t);
+                if (LS.bg) {
+                    elL.style.backgroundImage = 'url("' + LS.bg + '")';
+                    elL.classList.add('has-bg');
+                } else {
+                    elL.style.backgroundImage = '';
+                    elL.classList.remove('has-bg');
+                }
+            }
+            var dw = document.getElementById('lqLsDrawer');
+            if (dw) dw.setAttribute('data-lst', t);
         }
 
         var elL = document.getElementById('lqListen');
@@ -2618,6 +2725,7 @@
         function openListen() {
             elL.classList.add('on');
             elL.setAttribute('aria-hidden', 'false');
+            applyLook();
             paintAvatars();
             paintSong();
             if (!playing) {
@@ -2781,12 +2889,67 @@
             } else {
                 document.getElementById('lqLsDTitle').textContent = '一起听设置';
                 elDBody.innerHTML = ''
+                    + '<div class="lq-ls-h">外观</div>'
+                    + '<div class="lq-ls-sw' + (LS.theme === 'dark' ? ' on' : '') + '" id="lqLsSwDark"><span>夜间模式' + (LS.theme === 'dark' ? '（现在是黑的）' : '（现在是白的）') + '</span><i></i></div>'
+                    + '<div class="lq-ls-field" style="margin-top:12px"><label>背景图</label><button class="lq-ls-add" id="lqLsBgPick" type="button" style="margin:0;height:36px;border-style:solid">从相册选一张</button></div>'
+                    + '<button class="lq-ls-add" id="lqLsBgClear" type="button" style="margin-top:8px">恢复默认背景</button>'
+                    + '<p style="font-size:11px;opacity:.45;line-height:1.6;margin:6px 0 2px">换背景图之后会自动压一层浅色遮罩，保证字看得清。</p>'
                     + '<div class="lq-ls-h">TA 的名字</div>'
                     + '<div class="lq-ls-field"><label>称呼</label><input type="text" id="lqLsTaName" placeholder="TA"></div>'
                     + '<div class="lq-ls-h">互动</div>'
                     + '<div class="lq-ls-sw' + (LS.auto ? ' on' : '') + '" id="lqLsSwAuto"><span>TA 会主动邀请你</span><i></i></div>'
                     + '<div class="lq-ls-field"><label>主动概率</label><input type="range" min="0" max="100" step="5" id="lqLsLuck" value="' + (LS.luck || 0) + '"><span id="lqLsLuckV" style="font-size:12px;opacity:.7;width:40px;text-align:right">' + (LS.luck || 0) + '%</span></div>'
-                    + '<p style="font-size:11px;opacity:.42;line-height:1.6;margin-top:6px">关掉之后 TA 就不会自己来邀你了，只能你主动邀。</p>';
+                    + '<p style="font-size:11px;opacity:.45;line-height:1.6;margin-top:6px">关掉之后 TA 就不会自己来邀你了，只能你主动邀。</p>'
+                    + '<div class="lq-ls-h">聊天</div>'
+                    + '<p style="font-size:11.5px;line-height:1.7;opacity:.6" id="lqLsCardHint">TA 说的话会从你的字卡库里随机抽。</p>';
+
+                var swDark = document.getElementById('lqLsSwDark');
+                swDark.addEventListener('click', function () {
+                    LS.theme = (LS.theme === 'dark') ? 'light' : 'dark';
+                    save(); applyLook(); renderDrawer('set');
+                });
+
+                var bgPick = document.getElementById('lqLsBgPick');
+                if (bgPick) bgPick.addEventListener('click', function () {
+                    var inp = document.createElement('input');
+                    inp.type = 'file'; inp.accept = 'image/*';
+                    inp.onchange = function () {
+                        var f = inp.files && inp.files[0];
+                        if (!f) return;
+                        var fr = new FileReader();
+                        fr.onload = function () {
+                            var im = new Image();
+                            im.onload = function () {
+                                var maxW = 1000;
+                                var sc = Math.min(1, maxW / im.width);
+                                var cv = document.createElement('canvas');
+                                cv.width = Math.round(im.width * sc);
+                                cv.height = Math.round(im.height * sc);
+                                cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                                LS.bg = cv.toDataURL('image/jpeg', 0.8);
+                                save(); applyLook();
+                                loveqToast('背景换好了');
+                            };
+                            im.src = fr.result;
+                        };
+                        fr.readAsDataURL(f);
+                    };
+                    inp.click();
+                });
+                var bgClear = document.getElementById('lqLsBgClear');
+                if (bgClear) bgClear.addEventListener('click', function () {
+                    LS.bg = ''; save(); applyLook();
+                    loveqToast('已恢复默认背景');
+                });
+
+                var cpool = lqCardPool();
+                var hint = document.getElementById('lqLsCardHint');
+                if (hint) {
+                    hint.textContent = cpool.length
+                        ? ('TA 说的话会从你的字卡库里随机抽，现在库里有 ' + cpool.length + ' 条。')
+                        : '你的字卡库现在是空的，先用主界面的「字卡库」加几张，TA 才有话可说。';
+                }
+
                 var nm = document.getElementById('lqLsTaName');
                 if (nm) {
                     nm.value = LS.taName || '';
@@ -2917,32 +3080,42 @@
             renderChat();
             if (!chatMsgs.length) {
                 setTimeout(function () {
-                    if (!chatMsgs.length) {
-                        chatMsgs.push({ w: 'ta', t: Date.now(), x: '在，说吧。' });
-                        renderChat(); saveChat();
-                    }
+                    if (!chatMsgs.length) taReply();
                 }, 700);
             }
         }
         function closeChat() { if (elChat) elChat.classList.remove('on'); }
 
-        var TA_LINES = [
-            '听到了。',
-            '在。',
-            '这首留着，陪你听完。',
-            '别走神。',
-            '嗯，我在。',
-            '换一首，这首太吵。',
-            '离那么远做什么。',
-            '知道了，焱焱。',
-            '你就不能安静听会儿歌。',
-            '说吧，我听着。',
-            '这么晚还不睡？',
-            '行，依你。'
-        ];
+        /* TA 说的话：只从用户自己的字卡库里随机抽，不用任何内置文案 */
+        function lqCardPool() {
+            var src = null;
+            try {
+                if (typeof customReplies !== 'undefined' && customReplies && customReplies.length) src = customReplies;
+            } catch (e) {}
+            if (!src) {
+                if (window._customReplies && window._customReplies.length) src = window._customReplies;
+            }
+            if (!src && window.LQ_CARDS && window.LQ_CARDS.length) src = window.LQ_CARDS;
+            if (!Array.isArray(src)) return [];
+            var out = [];
+            for (var i = 0; i < src.length; i++) {
+                var v = src[i];
+                if (typeof v === 'string') { v = v.trim(); if (v) out.push(v); }
+                else if (v && typeof v.text === 'string' && v.text.trim()) out.push(v.text.trim());
+                else if (v && typeof v.content === 'string' && v.content.trim()) out.push(v.content.trim());
+            }
+            return out;
+        }
+
         function taReply() {
-            if (!elChat.classList.contains('on')) return;
-            var t = TA_LINES[Math.floor(Math.random() * TA_LINES.length)];
+            if (!elChat || !elChat.classList.contains('on')) return;
+            var pool = lqCardPool();
+            if (!pool.length) {
+                chatMsgs.push({ w: 'ta', t: Date.now(), x: '（字卡库是空的，先去主界面「字卡库」加几张）' });
+                renderChat(); saveChat();
+                return;
+            }
+            var t = pool[Math.floor(Math.random() * pool.length)];
             chatMsgs.push({ w: 'ta', t: Date.now(), x: t });
             renderChat(); saveChat();
         }
@@ -2975,6 +3148,7 @@
         });
 
         /* 初始化 */
+        applyLook();
         paintAvatars();
         paintSong();
         setBar(0);
