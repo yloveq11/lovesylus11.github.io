@@ -995,31 +995,37 @@
         #loveq-desk-layer .lq-pages{
           flex:1 1 auto;
           display:flex;
+          height:100%;
+          min-height:0;
           overflow-x:auto;
-          overflow-y:hidden;
+          overflow-y:hidden !important;
           scroll-snap-type:x proximity;
           -webkit-overflow-scrolling:touch;
           scrollbar-width:none;
           overscroll-behavior-x:contain;
+          overscroll-behavior-y:none;
+          touch-action:pan-x;
         }
         #loveq-desk-layer .lq-pages::-webkit-scrollbar{display:none;}
         #loveq-desk-layer .lq-page{
           flex:0 0 100%;
           width:100%;
+          height:100%;
           box-sizing:border-box;
           scroll-snap-align:start;
           position:relative;
-          overflow-y:auto;
-          overflow-x:hidden;
+          /* 一页就是一屏，绝对不许上下滚 */
+          overflow:hidden !important;
           padding:14px 16px 4px;
           scrollbar-width:none;
-          -webkit-overflow-scrolling:touch;
         }
         #loveq-desk-layer .lq-page::-webkit-scrollbar{display:none;}
         #loveq-desk-layer .lq-grid{
           display:block !important;
           position:relative;
-          min-height:240px;
+          height:100% !important;
+          max-height:100% !important;
+          min-height:0 !important;
           column-gap:0 !important;
           row-gap:0 !important;
         }
@@ -1027,6 +1033,7 @@
           position:absolute !important;
           left:0; top:0;
           width:82px !important;
+          max-width:25% !important;
           margin:0 !important;
           z-index:1;
           transition:left .2s cubic-bezier(.22,1,.36,1), top .2s cubic-bezier(.22,1,.36,1), transform .16s ease;
@@ -2449,6 +2456,69 @@
         for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
+        try { packOverflow(); } catch (e) {}
+    }
+
+    /* 一页就是一屏：卡片超出底部就自动挪到下一页，图标永远待在顶部 */
+    function packOverflow() {
+        if (window.__pk) return;
+        window.__pkD = (window.__pkD || 0) + 1;
+        if (window.__pkD > 5) { window.__pkD = 0; return; }
+        var g0 = pageGrid(0);
+        if (!g0) return;
+        var H1 = g0.clientHeight || 0;
+        if (H1 < 220) return;
+        var changed = false, moved = false;
+        for (var p = 0; p < desk.pages; p++) {
+            if (p > 12) break;
+            var g = pageGrid(p);
+            if (!g) continue;
+            var as = g.querySelectorAll('.lq-app');
+            var cur = 0;
+            for (var i = 0; i < as.length; i++) {
+                cur = Math.max(cur, (parseFloat(as[i].style.top) || 0) + 96);
+            }
+            if (as.length) cur += 6;
+            var ws = [];
+            var raw = g.querySelectorAll('.lq-wg-wrap');
+            for (var j = 0; j < raw.length; j++) ws.push(raw[j]);
+            ws.sort(function (a, b) {
+                return (parseFloat(a.style.top) || 0) - (parseFloat(b.style.top) || 0);
+            });
+            for (var k = 0; k < ws.length; k++) {
+                var el = ws[k];
+                var id = el.getAttribute('data-wgid');
+                var hh = el.offsetHeight || 170;
+                var y = parseFloat(el.style.top) || 0;
+                if (y < cur) y = cur;
+                if (Math.abs(y - (parseFloat(el.style.top) || 0)) > 1) moved = true;
+                if (y + hh > H1) {
+                    var np = p + 1;
+                    if (np + 1 > desk.pages) desk.pages = np + 1;
+                    for (var m = 0; m < widgets.length; m++) {
+                        if (widgets[m].id === id) { widgets[m].p = np; widgets[m].y = 0; }
+                    }
+                    changed = true;
+                } else {
+                    for (var m2 = 0; m2 < widgets.length; m2++) {
+                        if (widgets[m2].id === id) { widgets[m2].p = p; widgets[m2].y = y; }
+                    }
+                    cur = y + hh + 8;
+                }
+            }
+        }
+        try { writeJSON(WKEY, widgets); writeJSON(PKEY, desk); } catch (e) {}
+        if (changed) {
+            window.__pk = 1;
+            try { buildPages(); renderAll(); } catch (e) {} finally { window.__pk = 0; }
+            try { packOverflow(); } catch (e) {}
+        } else if (moved) {
+            window.__pk = 1;
+            try { renderAll(); } catch (e) {} finally { window.__pk = 0; }
+            window.__pkD = 0;
+        } else {
+            window.__pkD = 0;
+        }
     }
 
     /* ---------------- 拖动（支持拖到边缘翻页） ---------------- */
@@ -2683,6 +2753,7 @@
             stTimer = setTimeout(function () { stTimer = null; syncDots(); }, 90);
         }, { passive: true });
     }
+
 
 
     /* 长按分页圆点：删掉这一页（只删空页，不会丢东西） */
