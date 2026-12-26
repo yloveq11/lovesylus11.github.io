@@ -48,6 +48,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#e6ebf5">
+    <meta name="referrer" content="no-referrer">
 
     <title>loveq</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,6 +274,8 @@
 
         /* ---------- 小组件 ---------- */
         #loveq-desk-layer .lq-c-widget{background:linear-gradient(160deg,#cfc2b1,#b3a48f);}
+        #loveq-desk-layer .lq-c-listen{background:linear-gradient(160deg,#5d6785,#3b4358);}
+        #loveq-desk-layer .lq-c-listen svg{stroke:#fff !important;}
         #loveq-desk-layer .lq-wg-mount{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;padding-bottom:92px;position:relative;z-index:2;}
         #loveq-desk-layer .lq-wg{
           position:relative;border-radius:20px;background:rgba(255,255,255,.86);
@@ -1352,6 +1355,9 @@
             if (wm) wm.classList.add('on');
             return;
         }
+        if (key === 'listen') {
+            if (window.lqOpenListen) { window.lqOpenListen(); return; }
+        }
         if (key === 'tarot' || key === 'call' || key === 'date' ||
             key === 'cards' || key === 'mood' || key === 'group') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
@@ -1637,6 +1643,312 @@
         #loveq-desk-layer .lq-shd h3{ font-size:17px !important; }
         #loveq-desk-layer .lq-sheet{ padding:14px 18px 20px !important; }
     </style>
+
+    <style id="lq-listen-style">
+        /* ================= 一起听 ================= */
+        #loveq-desk-layer .lq-listen{
+            position:absolute; inset:0; z-index:260;
+            display:flex; flex-direction:column;
+            background:
+                radial-gradient(120% 70% at 18% 0%, #1d2436 0%, rgba(10,13,20,1) 58%, #05070c 100%);
+            color:#fff; overflow:hidden;
+            opacity:0; pointer-events:none; transition:opacity .28s ease;
+            font-family:inherit;
+        }
+        #loveq-desk-layer .lq-listen.on{ opacity:1; pointer-events:auto; }
+        #loveq-desk-layer .lq-listen .lq-ls-stars{
+            position:absolute; inset:0; pointer-events:none; opacity:.55;
+            background-image:
+                radial-gradient(1.7px 1.7px at 12% 14%, rgba(255,255,255,.95), transparent 62%),
+                radial-gradient(1.3px 1.3px at 78% 9%,  rgba(255,255,255,.8),  transparent 62%),
+                radial-gradient(1.1px 1.1px at 34% 27%, rgba(255,255,255,.7),  transparent 62%),
+                radial-gradient(1.5px 1.5px at 63% 34%, rgba(255,255,255,.85), transparent 62%),
+                radial-gradient(1.2px 1.2px at 88% 46%, rgba(255,255,255,.7),  transparent 62%),
+                radial-gradient(1.6px 1.6px at 8% 52%,  rgba(255,255,255,.8),  transparent 62%),
+                radial-gradient(1.2px 1.2px at 47% 63%, rgba(255,255,255,.65), transparent 62%),
+                radial-gradient(1.4px 1.4px at 72% 74%, rgba(255,255,255,.7),  transparent 62%),
+                radial-gradient(1.1px 1.1px at 26% 82%, rgba(255,255,255,.6),  transparent 62%),
+                radial-gradient(1.5px 1.5px at 90% 88%, rgba(255,255,255,.65), transparent 62%);
+        }
+        #loveq-desk-layer .lq-ls-top{
+            position:relative; z-index:2;
+            display:flex; align-items:center; gap:10px;
+            padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;
+        }
+        #loveq-desk-layer .lq-ls-icobtn{
+            width:34px;height:34px;border-radius:50%;border:none;flex:0 0 auto;
+            background:rgba(255,255,255,.10);color:#fff;font-size:16px;line-height:1;
+            display:flex;align-items:center;justify-content:center;cursor:pointer;
+            backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+        }
+        #loveq-desk-layer .lq-ls-info{ flex:1; min-width:0; text-align:center; }
+        #loveq-desk-layer .lq-ls-info b{
+            display:block; font-size:15px; font-weight:600; letter-spacing:.2px;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        #loveq-desk-layer .lq-ls-info span{
+            display:block; font-size:11.5px; opacity:.55; margin-top:2px;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        #loveq-desk-layer .lq-ls-duo{
+            position:relative; z-index:2;
+            display:flex; align-items:center; justify-content:center; gap:10px;
+            margin-top:22px; height:92px;
+        }
+        #loveq-desk-layer .lq-ls-av{
+            width:78px;height:78px;border-radius:50%;flex:0 0 auto;
+            background:linear-gradient(150deg,#39404f,#1c2230);
+            background-size:cover; background-position:center;
+            border:2px solid rgba(255,255,255,.5);
+            box-shadow:0 6px 22px rgba(0,0,0,.5);
+            position:relative; cursor:pointer; overflow:hidden;
+        }
+        #loveq-desk-layer .lq-ls-link{
+            display:flex; align-items:center; gap:5px; flex:0 0 auto;
+            color:rgba(255,255,255,.55);
+        }
+        #loveq-desk-layer .lq-ls-link i{
+            display:block; width:14px; height:1px; background:rgba(255,255,255,.28);
+        }
+        #loveq-desk-layer .lq-ls-link svg{
+            width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;
+            stroke-linecap:round;stroke-linejoin:round;
+        }
+        #loveq-desk-layer .lq-ls-av::after{
+            content:'换'; position:absolute; inset:auto 0 0 0; height:22px;
+            font-size:10px; line-height:22px; text-align:center; color:#fff;
+            background:rgba(0,0,0,.42); opacity:0; transition:opacity .2s;
+        }
+        #loveq-desk-layer .lq-ls-av:active::after{ opacity:1; }
+        #loveq-desk-layer .lq-ls-wing{
+            position:absolute; top:22px; width:56px; height:34px; opacity:.5;
+            background:radial-gradient(60% 100% at 100% 50%, rgba(180,196,228,.85), rgba(180,196,228,0) 70%);
+            border-radius:60% 40% 40% 60%;
+        }
+        #loveq-desk-layer .lq-ls-wing.l{ left:50%; margin-left:-190px; transform:scaleX(-1); }
+        #loveq-desk-layer .lq-ls-wing.r{ left:50%; margin-left:134px; }
+        #loveq-desk-layer .lq-ls-tip{
+            position:relative; z-index:2; text-align:center; font-size:12px;
+            color:rgba(255,255,255,.62); margin:12px 0 0; padding:0 24px;
+        }
+        #loveq-desk-layer .lq-ls-disc{
+            position:relative; z-index:2;
+            width:clamp(168px, 42vh, 214px); height:clamp(168px, 42vh, 214px); margin:auto; border-radius:50%;
+            background:
+                repeating-radial-gradient(circle at 50% 50%, #14161c 0 2px, #0d0f14 2px 4px);
+            box-shadow:0 18px 50px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
+            display:flex; align-items:center; justify-content:center;
+            animation:lqSpin 22s linear infinite; animation-play-state:paused;
+        }
+        #loveq-desk-layer .lq-ls-disc.spinning{ animation-play-state:running; }
+        @keyframes lqSpin{ to{ transform:rotate(360deg); } }
+        #loveq-desk-layer .lq-ls-cover{
+            width:84px;height:84px;border-radius:50%;
+            background:linear-gradient(150deg,#4a5367,#232a38);
+            background-size:cover; background-position:center;
+            box-shadow:0 0 0 6px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12);
+            display:flex;align-items:center;justify-content:center;
+            font-size:22px; color:rgba(255,255,255,.4);
+        }
+        #loveq-desk-layer .lq-ls-bar{ position:relative; z-index:2; padding:22px 24px 0; }
+        #loveq-desk-layer .lq-ls-prog{
+            position:relative; height:3px; border-radius:3px;
+            background:rgba(255,255,255,.16);
+        }
+        #loveq-desk-layer .lq-ls-fill{
+            position:absolute; left:0; top:0; bottom:0; width:0%;
+            border-radius:3px; background:rgba(255,255,255,.9);
+        }
+        #loveq-desk-layer .lq-ls-dot{
+            position:absolute; top:50%; width:9px; height:9px; border-radius:50%;
+            background:#fff; transform:translate(-50%,-50%); left:0;
+            box-shadow:0 0 8px rgba(255,255,255,.7);
+        }
+        #loveq-desk-layer .lq-ls-time{
+            display:flex; justify-content:space-between; margin-top:8px;
+            font-size:10.5px; color:rgba(255,255,255,.42);
+        }
+        #loveq-desk-layer .lq-ls-ctrl{
+            position:relative; z-index:2;
+            display:flex; align-items:center; justify-content:space-between;
+            padding:14px 26px calc(10px + env(safe-area-inset-bottom,0px));
+            margin-top:auto;
+        }
+        #loveq-desk-layer .lq-ls-ctrl button{
+            border:none; background:transparent; color:rgba(255,255,255,.9);
+            font-size:20px; line-height:1; cursor:pointer; padding:6px;
+            display:flex; align-items:center; justify-content:center;
+            width:46px; height:46px;
+        }
+        #loveq-desk-layer .lq-ls-ctrl button.main{
+            width:58px;height:58px;border-radius:50%;
+            background:rgba(255,255,255,.14);
+            backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+            font-size:22px;
+        }
+        #loveq-desk-layer .lq-ls-ctrl button svg{ width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round; }
+        #loveq-desk-layer .lq-ls-ctrl button.main svg{ width:26px;height:26px; }
+        #loveq-desk-layer .lq-ls-invite{
+            position:relative; z-index:2;
+            margin:0 24px calc(14px + env(safe-area-inset-bottom,0px));
+            padding:11px 0; border-radius:22px; border:1px solid rgba(255,255,255,.22);
+            background:rgba(255,255,255,.10); color:#fff; font-size:13px;
+            backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+            cursor:pointer;
+        }
+        #loveq-desk-layer .lq-ls-invite:active{ background:rgba(255,255,255,.18); }
+
+        /* 歌单 / 设置抽屉 */
+        /* 一起听页内聊天：独立数据，不碰主站传讯 */
+        #loveq-desk-layer .lq-ls-chat{
+            position:absolute; inset:0; z-index:30;
+            display:flex; flex-direction:column; justify-content:flex-end;
+            background:rgba(3,6,12,.46); backdrop-filter:blur(3px);
+            opacity:0; pointer-events:none; transition:opacity .22s ease;
+        }
+        #loveq-desk-layer .lq-ls-chat.on{ opacity:1; pointer-events:auto; }
+        #loveq-desk-layer .lq-ls-cpanel{
+            height:74%; display:flex; flex-direction:column; overflow:hidden;
+            background:linear-gradient(180deg,rgba(31,38,54,.98),rgba(11,15,24,.99));
+            border-radius:22px 22px 0 0;
+            border-top:1px solid rgba(255,255,255,.1);
+            transform:translateY(16px); transition:transform .26s ease;
+        }
+        #loveq-desk-layer .lq-ls-chat.on .lq-ls-cpanel{ transform:translateY(0); }
+        #loveq-desk-layer .lq-ls-chead{
+            display:flex; align-items:center; justify-content:space-between;
+            padding:13px 16px 11px; border-bottom:1px solid rgba(255,255,255,.07);
+            font-size:13.5px; font-weight:600;
+        }
+        #loveq-desk-layer .lq-ls-chead button{
+            width:26px;height:26px;border-radius:50%;border:0;padding:0;
+            background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:1;
+            cursor:pointer;
+        }
+        #loveq-desk-layer .lq-ls-cbody{
+            flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+            padding:12px 14px; display:flex; flex-direction:column; gap:9px;
+        }
+        #loveq-desk-layer .lq-ls-cbody .hint{
+            margin:auto; font-size:11.5px; color:rgba(255,255,255,.32); text-align:center; line-height:1.7;
+        }
+        #loveq-desk-layer .lq-ls-msg{
+            max-width:76%; padding:8px 12px; border-radius:14px;
+            font-size:13px; line-height:1.5; word-break:break-word; white-space:pre-wrap;
+        }
+        #loveq-desk-layer .lq-ls-msg.me{
+            align-self:flex-end; background:linear-gradient(160deg,#ec4141,#d63636);
+            color:#fff; border-bottom-right-radius:5px;
+        }
+        #loveq-desk-layer .lq-ls-msg.ta{
+            align-self:flex-start; background:rgba(255,255,255,.11);
+            color:rgba(255,255,255,.95); border-bottom-left-radius:5px;
+        }
+        #loveq-desk-layer .lq-ls-cfoot{
+            display:flex; gap:8px; padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+            border-top:1px solid rgba(255,255,255,.07);
+        }
+        #loveq-desk-layer .lq-ls-cfoot input{
+            flex:1; min-width:0; height:38px; border-radius:19px; border:1px solid rgba(255,255,255,.14);
+            background:rgba(255,255,255,.07); color:#fff; font-size:13px; padding:0 14px; outline:none;
+            font-family:inherit;
+        }
+        #loveq-desk-layer .lq-ls-cfoot input::placeholder{ color:rgba(255,255,255,.32); }
+        #loveq-desk-layer .lq-ls-cfoot button{
+            flex:0 0 auto; height:38px; padding:0 16px; border-radius:19px; border:0;
+            background:#ec4141; color:#fff; font-size:13px; font-weight:600; cursor:pointer;
+        }
+        #loveq-desk-layer .lq-ls-cfoot button:active{ opacity:.8; }
+
+        #loveq-desk-layer .lq-ls-drawer{
+            position:absolute; inset:0; z-index:270;
+            display:flex; flex-direction:column;
+            opacity:0; pointer-events:none; transition:opacity .24s;
+        }
+        /* 抽屉用实色底：低端机上不会因为大面积模糊导致列表发虚、发卡 */
+        #loveq-desk-layer .lq-ls-drawer::before{
+            content:''; position:absolute; inset:0; z-index:-1;
+            background:rgba(9,12,19,.975);
+        }
+        #loveq-desk-layer .lq-ls-drawer.on{ opacity:1; pointer-events:auto; }
+        #loveq-desk-layer .lq-ls-dhead{
+            display:flex; align-items:center; justify-content:space-between;
+            padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px;
+            font-size:15px; font-weight:600;
+        }
+        #loveq-desk-layer .lq-ls-dhead button{
+            width:32px;height:32px;border-radius:50%;border:none;
+            background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer;
+        }
+        #loveq-desk-layer .lq-ls-dbody{
+            flex:1; overflow-y:auto; padding:0 18px calc(18px + env(safe-area-inset-bottom,0px));
+            -webkit-overflow-scrolling:touch;
+        }
+        #loveq-desk-layer .lq-ls-song{
+            display:flex; align-items:center; gap:10px;
+            padding:11px 12px; border-radius:14px; margin-bottom:8px;
+            background:rgba(255,255,255,.07); font-size:13px; color:#fff;
+        }
+        #loveq-desk-layer .lq-ls-song.on{ background:rgba(255,255,255,.16); }
+        #loveq-desk-layer .lq-ls-song .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #loveq-desk-layer .lq-ls-song .ar{ font-size:11px; opacity:.5; margin-left:8px; flex:0 0 auto; }
+        #loveq-desk-layer .lq-ls-song .rm{
+            width:24px;height:24px;border-radius:50%;border:none;flex:0 0 auto;
+            background:rgba(255,255,255,.12);color:#fff;font-size:12px;cursor:pointer;
+        }
+        #loveq-desk-layer .lq-ls-field{
+            display:flex; align-items:center; gap:10px; margin-bottom:10px;
+        }
+        #loveq-desk-layer .lq-ls-field label{ font-size:12.5px; opacity:.82; flex:0 0 62px; }
+        #loveq-desk-layer .lq-ls-field input[type=text],#loveq-desk-layer .lq-ls-field input[type=number]{
+            flex:1; min-width:0; height:36px; border-radius:12px; border:1px solid rgba(255,255,255,.16);
+            background:rgba(255,255,255,.07); color:#fff; font-size:13px; padding:0 10px;
+            font-family:inherit;
+        }
+        #loveq-desk-layer .lq-ls-field input[type=range]{ flex:1; }
+        #loveq-desk-layer .lq-ls-add{
+            width:100%; height:40px; border-radius:14px; border:1px dashed rgba(255,255,255,.3);
+            background:transparent; color:rgba(255,255,255,.85); font-size:13px; cursor:pointer; margin-top:4px;
+        }
+        #loveq-desk-layer .lq-ls-h{
+            font-size:12px; opacity:.62; margin:18px 0 10px; letter-spacing:.4px;
+        }
+        #loveq-desk-layer .lq-ls-sw{
+            display:flex; align-items:center; justify-content:space-between;
+            padding:12px 0; font-size:13.5px;
+        }
+        #loveq-desk-layer .lq-ls-sw i{
+            width:44px;height:26px;border-radius:26px;background:rgba(255,255,255,.18);
+            position:relative;transition:background .2s;flex:0 0 auto;
+        }
+        #loveq-desk-layer .lq-ls-sw i::after{
+            content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+            background:#fff;transition:transform .2s;
+        }
+        #loveq-desk-layer .lq-ls-sw.on i{ background:#5b8def; }
+        #loveq-desk-layer .lq-ls-sw.on i::after{ transform:translateX(18px); }
+
+        /* 桌面上的邀请气泡 */
+        #loveq-desk-layer .lq-ls-inv{
+            position:absolute; left:50%; bottom:104px; transform:translate(-50%,10px);
+            z-index:250; display:flex; align-items:center; gap:10px;
+            padding:10px 12px; border-radius:18px; max-width:300px;
+            background:rgba(24,28,40,.92); color:#fff;
+            box-shadow:0 12px 34px rgba(0,0,0,.4);
+            opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+        }
+        #loveq-desk-layer .lq-ls-inv.on{ opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+        #loveq-desk-layer .lq-ls-inv .av{
+            width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+            background:linear-gradient(150deg,#5b6274,#2b3142);background-size:cover;background-position:center;
+        }
+        #loveq-desk-layer .lq-ls-inv .tx{ font-size:12.5px; line-height:1.35; }
+        #loveq-desk-layer .lq-ls-inv .tx b{ display:block; font-size:12.5px; }
+        #loveq-desk-layer .lq-ls-inv .go{
+            border:none; border-radius:14px; padding:7px 12px; font-size:12px;
+            background:#fff; color:#1b2130; cursor:pointer; flex:0 0 auto; font-weight:600;
+        }
+    </style>
 </head>
 <body>
 <div id="loveq-desk-layer" data-wall="paper">
@@ -1715,6 +2027,11 @@
                 <button class="lq-app" data-lq="widget" type="button" onclick="window.lqTap&&window.lqTap('widget')">
                     <span class="lq-tile lq-c-widget"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.4"/><path d="M17 13.6v6.8M13.6 17h6.8"/></svg></span>
                     <span class="lq-label">小组件</span>
+                </button>
+
+                <button class="lq-app" data-lq="listen" type="button" onclick="window.lqTap&&window.lqTap('listen')">
+                    <span class="lq-tile lq-c-listen"><svg viewBox="0 0 24 24"><path d="M4 14.5v-2.2a8 8 0 0 1 16 0v2.2"/><rect x="2.6" y="13.6" width="4" height="6.4" rx="2"/><rect x="17.4" y="13.6" width="4" height="6.4" rx="2"/><path d="M19.4 20c0 1.3-1.6 2.2-4 2.2"/></svg></span>
+                    <span class="lq-label">一起听</span>
                 </button>
 
                 </div>
@@ -1813,6 +2130,96 @@
         </div>
 
         <div class="lq-toast" id="lqToast"></div>
+
+        <!-- ================= 一起听 ================= -->
+        <div class="lq-listen" id="lqListen" aria-hidden="true">
+            <div class="lq-ls-stars"></div>
+            <div class="lq-ls-top">
+                <button class="lq-ls-icobtn" id="lqLsClose" type="button" aria-label="收起">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
+                </button>
+                <div class="lq-ls-info">
+                    <b id="lqLsName">还没开始</b>
+                    <span id="lqLsArtist">点下面邀请 TA</span>
+                </div>
+                <button class="lq-ls-icobtn" id="lqLsChatBtn" type="button" aria-label="聊天">
+                    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3.5 20.5l1.4-4.4A8.3 8.3 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4z"/></svg>
+                </button>
+                <button class="lq-ls-icobtn" id="lqLsMore" type="button" aria-label="更多">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                </button>
+            </div>
+
+            <div class="lq-ls-duo">
+                <div class="lq-ls-av" id="lqLsAvMe" title="点头像换图"></div>
+                <div class="lq-ls-link"><i></i><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="16.6" cy="15" r="2.6"/></svg><i></i></div>
+                <div class="lq-ls-av" id="lqLsAvTa" title="点头像换图"></div>
+            </div>
+
+            <p class="lq-ls-tip" id="lqLsTip">TA就在你身边，一起听了 0 小时 0 分钟</p>
+
+            <div class="lq-ls-disc" id="lqLsDisc">
+                <div class="lq-ls-cover" id="lqLsCover">♪</div>
+            </div>
+
+            <div class="lq-ls-bar">
+                <div class="lq-ls-prog" id="lqLsProg">
+                    <div class="lq-ls-fill" id="lqLsFill"></div>
+                    <div class="lq-ls-dot" id="lqLsDot"></div>
+                </div>
+                <div class="lq-ls-time"><span id="lqLsCur">00:00</span><span id="lqLsDur">00:00</span></div>
+            </div>
+
+            <div class="lq-ls-ctrl">
+                <button id="lqLsShuffle" type="button" aria-label="随机">
+                    <svg viewBox="0 0 24 24"><path d="M3 6h4l10 12h4"/><path d="M3 18h4L17 6h4"/><path d="M18 3.5l2.5 2.5L18 8.5"/><path d="M18 15.5l2.5 2.5L18 20.5"/></svg>
+                </button>
+                <button id="lqLsPrev" type="button" aria-label="上一首">
+                    <svg viewBox="0 0 24 24"><path d="M18 5v14L8 12z"/><path d="M5 4v16"/></svg>
+                </button>
+                <button id="lqLsPlay" class="main" type="button" aria-label="播放">
+                    <svg id="lqLsPlayIco" viewBox="0 0 24 24"><path d="M8 4.5l11 7.5-11 7.5z" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <button id="lqLsNext" type="button" aria-label="下一首">
+                    <svg viewBox="0 0 24 24"><path d="M6 5v14l10-7z"/><path d="M19 4v16"/></svg>
+                </button>
+                <button id="lqLsList" type="button" aria-label="歌单">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h11"/><path d="M4 12h11"/><path d="M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M21 16V7l-3 1"/></svg>
+                </button>
+            </div>
+
+            <button class="lq-ls-invite" id="lqLsInvite" type="button">邀请 TA 一起听</button>
+
+            <div class="lq-ls-chat" id="lqLsChat">
+                <div class="lq-ls-cpanel">
+                    <div class="lq-ls-chead">
+                        <span id="lqLsChatTitle">和 TA 聊天</span>
+                        <button id="lqLsChatClose" type="button">×</button>
+                    </div>
+                    <div class="lq-ls-cbody" id="lqLsChatBody"></div>
+                    <div class="lq-ls-cfoot">
+                        <input type="text" id="lqLsChatInput" placeholder="说点什么…" autocomplete="off">
+                        <button id="lqLsChatSend" type="button">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 歌单 / 设置抽屉 -->
+        <div class="lq-ls-drawer" id="lqLsDrawer">
+            <div class="lq-ls-dhead">
+                <span id="lqLsDTitle">一起听设置</span>
+                <button id="lqLsDClose" type="button">×</button>
+            </div>
+            <div class="lq-ls-dbody" id="lqLsDBody"></div>
+        </div>
+
+        <!-- 桌面上的邀请气泡 -->
+        <div class="lq-ls-inv" id="lqLsInv">
+            <div class="av" id="lqLsInvAv"></div>
+            <div class="tx"><b id="lqLsInvName">TA</b>想和你一起听歌</div>
+            <button class="go" id="lqLsInvGo" type="button">接受</button>
+        </div>
     </div>
 </div>
 <script>
@@ -1833,7 +2240,8 @@
     var APPS_LIST = [
         ['cards', '字卡库'], ['date', '纪念日'], ['call', '来电'], ['group', '群聊'],
         ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'], ['sessions', '会话'],
-        ['theme', '主题'], ['setting', '设置'], ['skin', '装扮'], ['widget', '小组件']
+        ['theme', '主题'], ['setting', '设置'], ['skin', '装扮'], ['widget', '小组件'],
+        ['listen', '一起听']
     ];
 
     function saveIcons() {
@@ -1997,6 +2405,588 @@
         APV_KEY = '';
     }
     window.lqClosePage = lqClosePage;
+
+    /* ======================= 一起听 ======================= */
+    (function lqListenModule() {
+        var LSKEY = 'q2_listen_v1';
+        var DEF = {
+            auto: true,
+            luck: 45,
+            sec: 0,
+            idx: 0,
+            avMe: '',
+            avTa: '',
+            taName: 'TA',
+            songs: [
+                { n: '夜色', a: '一起听', id: '33894312' }
+            ]
+        };
+        var LS;
+        try {
+            LS = JSON.parse(localStorage.getItem(LSKEY) || 'null') || {};
+        } catch (e) { LS = {}; }
+        for (var dk in DEF) { if (!(dk in LS)) LS[dk] = DEF[dk]; }
+        if (!LS.songs || !LS.songs.length) LS.songs = DEF.songs.slice();
+
+        function save() {
+            try { localStorage.setItem(LSKEY, JSON.stringify(LS)); } catch (e) {}
+        }
+
+        var elL = document.getElementById('lqListen');
+        var elName = document.getElementById('lqLsName');
+        var elArtist = document.getElementById('lqLsArtist');
+        var elTip = document.getElementById('lqLsTip');
+        var elDisc = document.getElementById('lqLsDisc');
+        var elCover = document.getElementById('lqLsCover');
+        var elFill = document.getElementById('lqLsFill');
+        var elDot = document.getElementById('lqLsDot');
+        var elCur = document.getElementById('lqLsCur');
+        var elDur = document.getElementById('lqLsDur');
+        var elPlayIco = document.getElementById('lqLsPlayIco');
+        var elAvMe = document.getElementById('lqLsAvMe');
+        var elAvTa = document.getElementById('lqLsAvTa');
+        var elDrawer = document.getElementById('lqLsDrawer');
+        var elDBody = document.getElementById('lqLsDBody');
+        var elInv = document.getElementById('lqLsInv');
+        if (!elL) return;
+
+        var audio = new Audio();
+        audio.preload = 'none';
+        var playing = false;
+        var cur = 0, dur = 0;
+        var silentMode = false;
+        var timers = { prog: null, sec: null };
+        var errCount = 0;
+
+        function fmt(s) {
+            s = Math.max(0, Math.floor(s || 0));
+            var m = Math.floor(s / 60), ss = s % 60;
+            return (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
+        }
+        function hoursTxt(sec) {
+            var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+            return h + ' 小时 ' + m + ' 分钟';
+        }
+        function song() {
+            return LS.songs[LS.idx] || LS.songs[0] || { n: '还没开始', a: '', id: '' };
+        }
+
+        function paintAvatars() {
+            if (elAvMe) elAvMe.style.backgroundImage = LS.avMe ? 'url("' + LS.avMe + '")' : 'linear-gradient(150deg,#39404f,#1c2230)';
+            if (elAvTa) elAvTa.style.backgroundImage = LS.avTa ? 'url("' + LS.avTa + '")' : 'linear-gradient(150deg,#5b3a4a,#2a1f28)';
+            var invAv = document.getElementById('lqLsInvAv');
+            if (invAv) invAv.style.backgroundImage = LS.avTa ? 'url("' + LS.avTa + '")' : '';
+            var invNm = document.getElementById('lqLsInvName');
+            if (invNm) invNm.textContent = LS.taName || 'TA';
+        }
+
+        function paintSong() {
+            var s = song();
+            if (elName) elName.textContent = s.n || '还没开始';
+            if (elArtist) elArtist.textContent = (s.a || '网易云音乐');
+            if (elCover) {
+                if (s.pic) {
+                    elCover.textContent = '';
+                    elCover.style.backgroundImage = 'url("' + s.pic + '")';
+                    elCover.style.backgroundSize = 'cover';
+                    elCover.style.backgroundPosition = 'center';
+                } else {
+                    elCover.style.backgroundImage = '';
+                    elCover.textContent = '♪';
+                }
+            }
+            if (elTip) elTip.textContent = (LS.taName || 'TA') + '就在你身边，一起听了 ' + hoursTxt(LS.sec || 0);
+            if (elDur) elDur.textContent = dur ? fmt(dur) : '--:--';
+        }
+
+        /* 统一取播放地址：优先用真 mp3，取不到再回落官方外链 */
+        function lqSongSrc(s) {
+            if (!s || !s.id) return '';
+            if (s.url) return s.url;
+            return 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + encodeURIComponent(s.id);
+        }
+
+        function setBar(pct) {
+            pct = Math.max(0, Math.min(100, pct || 0));
+            if (elFill) elFill.style.width = pct + '%';
+            if (elDot) elDot.style.left = pct + '%';
+        }
+
+        function setPlayIcon(on) {
+            if (!elPlayIco) return;
+            elPlayIco.innerHTML = on
+                ? '<rect x="7" y="5" width="3.6" height="14" rx="1.4" fill="currentColor" stroke="none"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.4" fill="currentColor" stroke="none"/>'
+                : '<path d="M8 4.5l11 7.5-11 7.5z" fill="currentColor" stroke="none"/>';
+        }
+
+        function stopTick() {
+            if (timers.prog) { clearInterval(timers.prog); timers.prog = null; }
+        }
+        function startSilentTick() {
+            stopTick();
+            if (!dur) dur = 210;
+            timers.prog = setInterval(function () {
+                if (!playing) return;
+                cur += 1;
+                if (cur >= dur) { cur = 0; next(true); return; }
+                setBar(cur / dur * 100);
+                if (elCur) elCur.textContent = fmt(cur);
+            }, 1000);
+        }
+
+        function load(autoplay) {
+            var s = song();
+            cur = 0; dur = 0; silentMode = false;
+            setBar(0);
+            if (elCur) elCur.textContent = '00:00';
+            if (elDur) elDur.textContent = '--:--';
+            if (!s.id) { paintSong(); return; }
+            audio.src = lqSongSrc(s);
+            audio.load();
+            if (autoplay) play();
+            paintSong();
+        }
+
+        function play() {
+            playing = true;
+            if (elDisc) elDisc.classList.add('spinning');
+            setPlayIcon(true);
+            if (audio.src && !silentMode) {
+                var p = audio.play();
+                if (p && p.catch) p.catch(function () { fallbackSilent(); });
+            } else {
+                startSilentTick();
+            }
+            if (elTip) elTip.textContent = (LS.taName || 'TA') + '就在你身边，一起听了 ' + hoursTxt(LS.sec || 0);
+        }
+        function pause() {
+            playing = false;
+            if (elDisc) elDisc.classList.remove('spinning');
+            setPlayIcon(false);
+            try { audio.pause(); } catch (e) {}
+            stopTick();
+        }
+        function fallbackSilent() {
+            silentMode = true;
+            if (!dur) dur = 210;
+            startSilentTick();
+        }
+
+        audio.addEventListener('loadedmetadata', function () {
+            if (isFinite(audio.duration) && audio.duration > 1) {
+                dur = audio.duration;
+                silentMode = false;
+                stopTick();
+                if (elDur) elDur.textContent = fmt(dur);
+            }
+        });
+        audio.addEventListener('timeupdate', function () {
+            if (silentMode) return;
+            cur = audio.currentTime || 0;
+            if (dur) setBar(cur / dur * 100);
+            if (elCur) elCur.textContent = fmt(cur);
+        });
+        audio.addEventListener('ended', function () { next(true); });
+        audio.addEventListener('error', function () {
+            errCount++;
+            if (errCount <= 4) { fallbackSilent(); }
+            else { fallbackSilent(); }
+        });
+
+        function playIdx(i, auto) {
+            if (!LS.songs.length) return;
+            LS.idx = ((i % LS.songs.length) + LS.songs.length) % LS.songs.length;
+            save();
+            errCount = 0;
+            load(true);
+            paintSong();
+            renderSongList();
+            if (auto) { /* 自动切换不打扰 */ }
+        }
+        function next(auto) { playIdx(LS.idx + 1, auto); }
+        function prev() { playIdx(LS.idx - 1); }
+
+        /* 累计一起听的时长 */
+        timers.sec = setInterval(function () {
+            if (!elL.classList.contains('on') || !playing) return;
+            LS.sec = (LS.sec || 0) + 1;
+            if (LS.sec % 10 === 0) save();
+            if (elTip) elTip.textContent = (LS.taName || 'TA') + '就在你身边，一起听了 ' + hoursTxt(LS.sec);
+        }, 1000);
+
+        /* ---------- 打开 / 关闭 ---------- */
+        function openListen() {
+            elL.classList.add('on');
+            elL.setAttribute('aria-hidden', 'false');
+            paintAvatars();
+            paintSong();
+            if (!playing) {
+                if (LS.idx >= LS.songs.length) LS.idx = 0;
+                load(false);
+            }
+        }
+        function closeListen() {
+            elL.classList.remove('on');
+            elL.setAttribute('aria-hidden', 'true');
+            closeDrawer();
+        }
+        window.lqOpenListen = openListen;
+        window.lqCloseListen = closeListen;
+
+        document.getElementById('lqLsClose').addEventListener('click', closeListen);
+        document.getElementById('lqLsPlay').addEventListener('click', function () {
+            if (playing) pause(); else play();
+        });
+        document.getElementById('lqLsNext').addEventListener('click', function () { next(); });
+        document.getElementById('lqLsPrev').addEventListener('click', function () { prev(); });
+        document.getElementById('lqLsShuffle').addEventListener('click', function () {
+            if (LS.songs.length < 2) return;
+            var i = LS.idx;
+            while (i === LS.idx) i = Math.floor(Math.random() * LS.songs.length);
+            playIdx(i);
+        });
+        document.getElementById('lqLsList').addEventListener('click', function () { openDrawer('list'); });
+        document.getElementById('lqLsMore').addEventListener('click', function () { openDrawer('set'); });
+
+        /* 进度条点击 */
+        var elProg = document.getElementById('lqLsProg');
+        if (elProg) elProg.addEventListener('click', function (e) {
+            var r = elProg.getBoundingClientRect();
+            var p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+            if (silentMode) { cur = p * dur; setBar(p * 100); if (elCur) elCur.textContent = fmt(cur); }
+            else if (dur) { audio.currentTime = p * dur; }
+        });
+
+        /* 头像换图 */
+        function pickAvatar(which) {
+            var inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = 'image/*';
+            inp.onchange = function () {
+                var f = inp.files && inp.files[0];
+                if (!f) return;
+                var fr = new FileReader();
+                fr.onload = function () {
+                    var im = new Image();
+                    im.onload = function () {
+                        var c = document.createElement('canvas');
+                        var S = 220;
+                        c.width = S; c.height = S;
+                        var ctx = c.getContext('2d');
+                        var m = Math.min(im.width, im.height);
+                        ctx.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
+                        var u = c.toDataURL('image/jpeg', 0.86);
+                        if (which === 'me') LS.avMe = u; else LS.avTa = u;
+                        save(); paintAvatars();
+                    };
+                    im.src = fr.result;
+                };
+                fr.readAsDataURL(f);
+            };
+            inp.click();
+        }
+        elAvMe.addEventListener('click', function () { pickAvatar('me'); });
+        elAvTa.addEventListener('click', function () { pickAvatar('ta'); });
+
+        /* ---------- 邀请 ---------- */
+        var inviting = false;
+        var elInvite = document.getElementById('lqLsInvite');
+        elInvite.addEventListener('click', function () {
+            if (inviting) return;
+            inviting = true;
+            elInvite.textContent = '正在邀请…';
+            setTimeout(function () {
+                inviting = false;
+                if (Math.random() < 0.8) {
+                    elInvite.textContent = (LS.taName || 'TA') + ' 接受了 · 正在一起听';
+                    if (!playing) play();
+                    else if (!elL.classList.contains('on')) openListen();
+                } else {
+                    elInvite.textContent = '邀请 TA 一起听';
+                    loveqToast((LS.taName || 'TA') + '现在在忙，等会儿再试试');
+                }
+                setTimeout(function () { elInvite.textContent = '邀请 TA 一起听'; }, 3200);
+            }, 900);
+        });
+
+        /* ---------- TA 主动邀请（随机） ---------- */
+        var elInvGo = document.getElementById('lqLsInvGo');
+        function hideInvite() { if (elInv) elInv.classList.remove('on'); }
+        elInvGo.addEventListener('click', function () {
+            hideInvite();
+            openListen();
+            if (!playing) play();
+            loveqToast((LS.taName || 'TA') + '和你一起听歌了');
+        });
+        setInterval(function () {
+            if (!LS.auto) return;
+            if (document.visibilityState !== 'visible') return;
+            if (elL.classList.contains('on')) return;
+            if (elInv.classList.contains('on')) return;
+            var av = document.querySelector('#lqAppView.on');
+            if (av) return;
+            if (Date.now() - (window.__lsInvT || 0) < 180000) return;
+            if (Math.random() * 100 > (LS.luck || 0)) return;
+            window.__lsInvT = Date.now();
+            paintAvatars();
+            elInv.classList.add('on');
+            setTimeout(hideInvite, 14000);
+        }, 25000);
+
+        /* ---------- 抽屉：歌单 / 设置 ---------- */
+        function openDrawer(mode) {
+            elDrawer.classList.add('on');
+            renderDrawer(mode);
+        }
+        function closeDrawer() { elDrawer.classList.remove('on'); }
+        document.getElementById('lqLsDClose').addEventListener('click', closeDrawer);
+
+        function renderSongList() {
+            var box = document.getElementById('lqLsSongsBox');
+            if (!box) return;
+            /* 歌单可能几百首，只画前 150 行，避免滚动卡顿；索引仍然对得上 */
+            var MAXR = 100;
+            var total = LS.songs.length;
+            var n = Math.min(total, MAXR);
+            var h = '';
+            for (var i = 0; i < n; i++) {
+                var s = LS.songs[i];
+                h += '<div class="lq-ls-song' + (i === LS.idx ? ' on' : '') + '" data-i="' + i + '">'
+                    + '<span class="nm">' + (i + 1) + '. ' + lqEsc(s.n || '未命名') + '</span>'
+                    + '<span class="ar">' + lqEsc(s.a || '') + '</span>'
+                    + '<button class="rm" data-rm="' + i + '" type="button">×</button></div>';
+            }
+            if (total > n) {
+                h += '<p style="opacity:.45;font-size:11.5px;line-height:1.6;margin:6px 0 2px">'
+                    + '只列出前 ' + n + ' 首，全部 ' + total + ' 首都在播放列表里，上一首/下一首都能切到。</p>';
+            }
+            box.innerHTML = h || '<p style="opacity:.5;font-size:12px">歌单是空的</p>';
+        }
+
+        function renderDrawer(mode) {
+            if (mode === 'list') {
+                document.getElementById('lqLsDTitle').textContent = '歌单';
+                elDBody.innerHTML = '<div class="lq-ls-h">从网易云导入整张歌单</div>'
+                    + '<div class="lq-ls-field"><label>歌单</label><input type="text" id="lqLsPl" placeholder="粘贴歌单链接或歌单ID"></div>'
+                    + '<button class="lq-ls-add" id="lqLsPlGo" type="button">⟳ 读取歌单</button>'
+                    + '<p style="font-size:11px;opacity:.42;margin:8px 0 14px;line-height:1.65">怎么拿：网易云 App 打开歌单 → 右上角「…」→ 分享 → 复制链接 → 粘到上面。整张歌单一次全进来，不用一首首填 ID。</p>'
+                    + '<div class="lq-ls-h">当前歌单（点一首直接播）</div><div id="lqLsSongsBox"></div>'
+                    + '<div class="lq-ls-h">单加一首</div>'
+                    + '<div class="lq-ls-field"><label>歌名</label><input type="text" id="lqLsNewN" placeholder="歌名"></div>'
+                    + '<div class="lq-ls-field"><label>歌手</label><input type="text" id="lqLsNewA" placeholder="可不填"></div>'
+                    + '<div class="lq-ls-field"><label>歌曲ID</label><input type="text" id="lqLsNewId" placeholder="song?id= 后面那串数字"></div>'
+                    + '<button class="lq-ls-add" id="lqLsAdd" type="button">＋ 加进歌单</button>';
+                renderSongList();
+                bindListEvents();
+            } else {
+                document.getElementById('lqLsDTitle').textContent = '一起听设置';
+                elDBody.innerHTML = ''
+                    + '<div class="lq-ls-h">TA 的名字</div>'
+                    + '<div class="lq-ls-field"><label>称呼</label><input type="text" id="lqLsTaName" placeholder="TA"></div>'
+                    + '<div class="lq-ls-h">互动</div>'
+                    + '<div class="lq-ls-sw' + (LS.auto ? ' on' : '') + '" id="lqLsSwAuto"><span>TA 会主动邀请你</span><i></i></div>'
+                    + '<div class="lq-ls-field"><label>主动概率</label><input type="range" min="0" max="100" step="5" id="lqLsLuck" value="' + (LS.luck || 0) + '"><span id="lqLsLuckV" style="font-size:12px;opacity:.7;width:40px;text-align:right">' + (LS.luck || 0) + '%</span></div>'
+                    + '<p style="font-size:11px;opacity:.42;line-height:1.6;margin-top:6px">关掉之后 TA 就不会自己来邀你了，只能你主动邀。</p>';
+                var nm = document.getElementById('lqLsTaName');
+                if (nm) {
+                    nm.value = LS.taName || '';
+                    nm.addEventListener('input', function () {
+                        LS.taName = nm.value || 'TA';
+                        save(); paintSong(); paintAvatars();
+                    });
+                }
+                var sw = document.getElementById('lqLsSwAuto');
+                sw.addEventListener('click', function () {
+                    LS.auto = !LS.auto;
+                    save();
+                    sw.classList.toggle('on', LS.auto);
+                });
+                var lk = document.getElementById('lqLsLuck');
+                var lkv = document.getElementById('lqLsLuckV');
+                lk.addEventListener('input', function () {
+                    LS.luck = parseInt(lk.value, 10) || 0;
+                    lkv.textContent = LS.luck + '%';
+                    save();
+                });
+            }
+        }
+
+        function bindListEvents() {
+            var box = document.getElementById('lqLsSongsBox');
+            if (!box) return;
+            box.addEventListener('click', function (e) {
+                var rm = e.target.closest('[data-rm]');
+                if (rm) {
+                    var i = parseInt(rm.getAttribute('data-rm'), 10);
+                    if (LS.songs.length <= 1) { loveqToast('至少留一首'); return; }
+                    LS.songs.splice(i, 1);
+                    if (LS.idx >= LS.songs.length) LS.idx = 0;
+                    save(); renderSongList(); paintSong();
+                    return;
+                }
+                var row = e.target.closest('.lq-ls-song');
+                if (row) {
+                    playIdx(parseInt(row.getAttribute('data-i'), 10));
+                }
+            });
+            var add = document.getElementById('lqLsAdd');
+            if (add) add.addEventListener('click', function () {
+                var n = (document.getElementById('lqLsNewN').value || '').trim();
+                var a = (document.getElementById('lqLsNewA').value || '').trim();
+                var id = (document.getElementById('lqLsNewId').value || '').trim();
+                if (!id) { loveqToast('填一下歌曲 ID'); return; }
+                LS.songs.push({ n: n || ('歌曲 ' + id), a: a, id: id });
+                save(); renderSongList(); paintSong();
+                document.getElementById('lqLsNewN').value = '';
+                document.getElementById('lqLsNewA').value = '';
+                document.getElementById('lqLsNewId').value = '';
+                loveqToast('加好了');
+            });
+
+            var plgo = document.getElementById('lqLsPlGo');
+            if (plgo) plgo.addEventListener('click', function () {
+                var raw = (document.getElementById('lqLsPl').value || '').trim();
+                var m = raw.match(/(\d{4,})/);
+                if (!m) { loveqToast('链接里没找到歌单ID'); return; }
+                var pid = m[1];
+                plgo.disabled = true; plgo.textContent = '读取中…';
+                fetch('https://api.injahow.cn/meting/?type=playlist&id=' + pid + '&r=' + Date.now())
+                    .then(function (r) { return r.json(); })
+                    .then(function (list) {
+                        if (!list || !list.length) throw new Error('empty');
+                        var seen = {};
+                        LS.songs.forEach(function (s) { seen[String(s.id)] = 1; });
+                        var added = 0;
+                        for (var i = 0; i < list.length && LS.songs.length < 400; i++) {
+                            var x = list[i] || {};
+                            var mm = String(x.url || '').match(/id=(\d+)/);
+                            var sid = mm ? mm[1] : '';
+                            if (!sid || seen[sid]) continue;
+                            seen[sid] = 1;
+                            LS.songs.push({ n: x.name || '未命名', a: x.artist || '', id: sid, pic: x.pic || '' });
+                            added++;
+                        }
+                        save(); renderSongList(); paintSong();
+                        plgo.disabled = false; plgo.textContent = '⟳ 读取歌单';
+                        loveqToast(added ? ('导入 ' + added + ' 首') : '这些歌都已经在歌单里了');
+                    })
+                    .catch(function () {
+                        plgo.disabled = false; plgo.textContent = '⟳ 读取歌单';
+                        loveqToast('没读到，检查一下链接或网络');
+                    });
+            });
+        }
+
+        /* ---------- 页内聊天（独立存储，不进主站传讯） ---------- */
+        var LSCHAT = 'q2_listen_chat_v1';
+        var chatMsgs = [];
+        try { chatMsgs = JSON.parse(localStorage.getItem(LSCHAT) || '[]') || []; } catch (e) { chatMsgs = []; }
+        if (!chatMsgs.length) { chatMsgs = []; }
+
+        var elChat = document.getElementById('lqLsChat');
+        var elChatBody = document.getElementById('lqLsChatBody');
+        var elChatInput = document.getElementById('lqLsChatInput');
+        var elChatTitle = document.getElementById('lqLsChatTitle');
+
+        function lqEsc(s) {
+            return String(s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function saveChat() {
+            try { localStorage.setItem(LSCHAT, JSON.stringify(chatMsgs.slice(-200))); } catch (e) {}
+        }
+        function renderChat() {
+            if (!elChatBody) return;
+            if (!chatMsgs.length) {
+                elChatBody.innerHTML = '<div class="hint">这里只有你们两个人的聊天<br>主界面的传讯收不到</div>';
+                return;
+            }
+            var h = '';
+            for (var i = 0; i < chatMsgs.length; i++) {
+                var m = chatMsgs[i];
+                h += '<div class="lq-ls-msg ' + (m.w === 'me' ? 'me' : 'ta') + '">' + lqEsc(m.x) + '</div>';
+            }
+            elChatBody.innerHTML = h;
+            elChatBody.scrollTop = elChatBody.scrollHeight;
+        }
+        function openChat() {
+            if (!elChat) return;
+            if (elChatTitle) elChatTitle.textContent = '和 ' + (LS.taName || 'TA') + ' 聊天';
+            elChat.classList.add('on');
+            renderChat();
+            if (!chatMsgs.length) {
+                setTimeout(function () {
+                    if (!chatMsgs.length) {
+                        chatMsgs.push({ w: 'ta', t: Date.now(), x: '在，说吧。' });
+                        renderChat(); saveChat();
+                    }
+                }, 700);
+            }
+        }
+        function closeChat() { if (elChat) elChat.classList.remove('on'); }
+
+        var TA_LINES = [
+            '听到了。',
+            '在。',
+            '这首留着，陪你听完。',
+            '别走神。',
+            '嗯，我在。',
+            '换一首，这首太吵。',
+            '离那么远做什么。',
+            '知道了，焱焱。',
+            '你就不能安静听会儿歌。',
+            '说吧，我听着。',
+            '这么晚还不睡？',
+            '行，依你。'
+        ];
+        function taReply() {
+            if (!elChat.classList.contains('on')) return;
+            var t = TA_LINES[Math.floor(Math.random() * TA_LINES.length)];
+            chatMsgs.push({ w: 'ta', t: Date.now(), x: t });
+            renderChat(); saveChat();
+        }
+        function sendChat() {
+            if (!elChatInput) return;
+            var v = (elChatInput.value || '').trim();
+            if (!v) return;
+            chatMsgs.push({ w: 'me', t: Date.now(), x: v });
+            elChatInput.value = '';
+            renderChat(); saveChat();
+            setTimeout(taReply, 1000 + Math.random() * 1800);
+        }
+
+        var elChatBtn = document.getElementById('lqLsChatBtn');
+        if (elChatBtn) elChatBtn.addEventListener('click', openChat);
+        var elChatClose = document.getElementById('lqLsChatClose');
+        if (elChatClose) elChatClose.addEventListener('click', closeChat);
+        var elChatSend = document.getElementById('lqLsChatSend');
+        if (elChatSend) elChatSend.addEventListener('click', sendChat);
+        if (elChatInput) {
+            elChatInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+            });
+            elChatInput.addEventListener('focus', function () {
+                setTimeout(function () { if (elChatBody) elChatBody.scrollTop = elChatBody.scrollHeight; }, 260);
+            });
+        }
+        if (elChat) elChat.addEventListener('click', function (e) {
+            if (e.target === elChat) closeChat();
+        });
+
+        /* 初始化 */
+        paintAvatars();
+        paintSong();
+        setBar(0);
+        setPlayIcon(false);
+        if ('mediaSession' in navigator) {
+            try {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: song().n || '一起听', artist: song().a || '网易云音乐', album: '一起听'
+                });
+            } catch (e) {}
+        }
+    })();
 
     function lqOpenPage(key) {
         var v = document.getElementById('lqAppView');
@@ -2689,6 +3679,7 @@
     function renderAll(keepScroll) {
         buildPages();
         var cw = cellW();
+        var taken = {};
         var apps = document.querySelectorAll('#loveq-desk-layer .lq-home .lq-app');
         for (var i = 0; i < apps.length; i++) {
             var el = apps[i];
@@ -2711,8 +3702,20 @@
                 rec.x = _nx; rec.y = _ny;
                 writeJSON(PKEY, desk);
             }
+            /* 撞格顺延：列宽变化后两个图标可能吸到同一格，往后找空格，避免叠在一起 */
+            var _key = rec.p + ':' + _col + ':' + _row, _guard = 0;
+            while (taken[_key] && _guard++ < 240) {
+                _col += 1;
+                if (_col > 3) { _col = 0; _row += 1; }
+                _key = rec.p + ':' + _col + ':' + _row;
+            }
+            taken[_key] = 1;
+            if (_guard > 0) {
+                rec.x = Math.round(_col * _cw); rec.y = _row * 96;
+                writeJSON(PKEY, desk);
+            }
             el.style.left = (_col * 25) + '%';
-            el.style.top = _ny + 'px';
+            el.style.top = _row * 96 + 'px';
         }
         document.querySelectorAll('#loveq-desk-layer .lq-wg-wrap').forEach(function (n) { n.remove(); });
         for (var m = 0; m < widgets.length; m++) {
