@@ -694,15 +694,15 @@
           z-index:80 !important;
         }
         #loveq-desk-layer .lq-wg-close{
-          width:26px;height:26px;font-size:16px;line-height:1;
-          right:-7px;top:-7px;
+          width:28px;height:28px;font-size:17px;line-height:1;
+          right:7px;top:7px;
           background:rgba(58,62,78,.94);color:#fff;
           border:2px solid rgba(255,255,255,.92);
           box-shadow:0 3px 12px rgba(40,44,60,.3);
         }
         #loveq-desk-layer .lq-wg-edit{
-          width:26px;height:26px;font-size:12px;line-height:1;
-          right:26px;top:-7px;
+          width:28px;height:28px;font-size:13px;line-height:1;
+          right:41px;top:7px;
           background:rgba(255,255,255,.96);color:#4a4c58;
           border:2px solid rgba(255,255,255,.92);
           box-shadow:0 3px 12px rgba(40,44,60,.18);
@@ -1067,16 +1067,16 @@
           -webkit-user-select:none;user-select:none;
           -webkit-touch-callout:none;
         }
-        #loveq-desk-layer .lq-edit .lq-grid > .lq-app .lq-tile,
-        #loveq-desk-layer .lq-edit .lq-wg{
+        #loveq-desk-layer.lq-edit .lq-grid > .lq-app .lq-tile,
+        #loveq-desk-layer.lq-edit .lq-wg{
           animation:lqWig .32s ease-in-out infinite alternate;
         }
         @keyframes lqWig{
           from{ transform:rotate(-1.1deg); }
           to{ transform:rotate(1.1deg); }
         }
-        #loveq-desk-layer .lq-edit .lq-wg-close,
-        #loveq-desk-layer .lq-edit .lq-wg-edit{ opacity:1; }
+        #loveq-desk-layer.lq-edit .lq-wg-close,
+        #loveq-desk-layer.lq-edit .lq-wg-edit{ opacity:1 !important; }
         #loveq-desk-layer .lq-wg-edit{
           position:absolute;top:8px;right:38px;width:26px;height:26px;border-radius:50%;
           border:none;background:rgba(60,50,38,.10);color:#5c5145;font-size:13px;line-height:1;
@@ -1084,7 +1084,6 @@
           opacity:0;transition:opacity .18s;
         }
         #loveq-desk-layer .lq-wg-close{
-          width:26px;height:26px;font-size:16px;right:8px;
           opacity:0;transition:opacity .18s;
         }
         #loveq-desk-layer .lq-wg-polaroid.lq-has-img{
