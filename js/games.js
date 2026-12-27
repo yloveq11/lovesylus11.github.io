@@ -1801,7 +1801,14 @@ function dvBlock(title, text, tone) {
 /* ---------- 每日运势（重写，强健版） ---------- */
 window.renderDailyFortune = function (todayKey) {
     var el = document.getElementById('fortune-sub-daily');
-    if (!el) return;
+    if (!el) {
+        // 面板可能还没渲染过，自己补一个容器，避免整块空白
+        var host = document.getElementById('fortune-content');
+        if (!host) return;
+        el = document.createElement('div');
+        el.id = 'fortune-sub-daily';
+        host.appendChild(el);
+    }
 
     var storageKey = 'lq_daily_fortune_v2_' + todayKey;
     var dailyData = null;
@@ -2169,3 +2176,25 @@ function tarotFaceHTML(card, isReversed, size) {
       '<div class="dv-tname dv-imgcap">' + name + '</div>' +
     '</div>';
 }
+
+
+/* 切到每日运势时主动渲染（原来只有首次打开才渲染，切回来会空） */
+(function () {
+  if (typeof window.__lqFLTabPatched === 'undefined') {
+    window.__lqFLTabPatched = true;
+    var orig = window.switchFLTab;
+    if (typeof orig === 'function') {
+      window.switchFLTab = function (tab) {
+        var r = orig.apply(this, arguments);
+        if (tab === 'fortune') {
+          try {
+            var d = new Date();
+            var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+            if (typeof window.renderDailyFortune === 'function') window.renderDailyFortune(k);
+          } catch (e) {}
+        }
+        return r;
+      };
+    }
+  }
+})();

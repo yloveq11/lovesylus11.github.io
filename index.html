@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=51">
+    <link rel="stylesheet" href="css/skin-paper.css?v=52">
 
     <style id="css-live-preview-style">
 </style>
@@ -3191,6 +3191,92 @@
             border-radius:2px !important; background:rgba(120,126,146,.34) !important; }
 </style>
 
+
+<style id="tvx-style">
+/* 塔罗 App：洗牌 / 切牌 / 抽牌 / 翻牌 */
+.tvx{ display:flex; flex-direction:column; height:100%; padding:10px 14px 62px; box-sizing:border-box; }
+.tvx-tabs{ display:flex; gap:6px; margin-bottom:6px; flex:0 0 auto; }
+.tvx-t{ flex:1; font-size:11px; padding:6px 0; border-radius:9px;
+  border:1px solid rgba(0,0,0,.10); background:rgba(255,255,255,.62); color:#5b5348;
+  cursor:pointer; font-family:inherit; letter-spacing:.5px; }
+.tvx-t:active{ transform:scale(.97); }
+.tvx-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding-bottom:10px; }
+.tvx-hint{ margin:0 0 16px; font-size:13px; color:#7c7365; text-align:center; letter-spacing:.5px; }
+.tvx-sub{ margin:12px 0 0; font-size:10.5px; color:#a8a093; text-align:center; }
+.tvx-btn{ margin-top:18px; padding:9px 30px; border-radius:20px; border:none;
+  background:linear-gradient(135deg,#c9a86a,#b8935f); color:#fff; font-size:13px;
+  letter-spacing:3px; font-family:inherit; cursor:pointer;
+  box-shadow:0 7px 18px rgba(184,147,95,.34); }
+.tvx-btn:active{ transform:scale(.97); }
+
+/* 牌背 */
+.tvx-back, .tvx-stack, .tvx-fan-card, .tvx-fan-in{
+  background-color:#151d31;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(201,168,106,.13) 0 3px, transparent 3px 8px),
+    linear-gradient(150deg,#202a45,#121a2c);
+}
+
+/* 牌堆 */
+.tvx-deck{ position:relative; width:88px; height:140px; }
+.tvx-back{ position:absolute; inset:0; border-radius:6px; border:1px solid #b8935f;
+  box-shadow:0 4px 12px rgba(20,26,44,.30), inset 0 0 0 1px rgba(201,168,106,.26); }
+.tvx-back.b1{ transform:translate(-2px,-7px) rotate(-5deg); }
+.tvx-back.b2{ transform:translate(1px,-5px) rotate(-3deg); }
+.tvx-back.b3{ transform:translate(-1px,-3px) rotate(-1deg); }
+.tvx-back.b4{ transform:translate(2px,-1px) rotate(1.5deg); }
+.tvx-back.b5{ transform:translate(-1px,1px) rotate(3deg); }
+.tvx-back.b6{ transform:translate(2px,3px) rotate(4.5deg); }
+.tvx-deck.is-shuffling{ animation:tvxBreath .6s ease-in-out infinite alternate; }
+.tvx-deck.is-shuffling .tvx-back{ animation:tvxMix .58s ease-in-out 2 alternate; }
+.tvx-deck.is-shuffling .tvx-back.b2{ animation-delay:.06s; }
+.tvx-deck.is-shuffling .tvx-back.b3{ animation-delay:.12s; }
+.tvx-deck.is-shuffling .tvx-back.b4{ animation-delay:.18s; }
+.tvx-deck.is-shuffling .tvx-back.b5{ animation-delay:.24s; }
+.tvx-deck.is-shuffling .tvx-back.b6{ animation-delay:.30s; }
+@keyframes tvxMix{
+  0%{ transform:translate(-2px,-6px) rotate(-5deg); }
+  50%{ transform:translate(26px,-14px) rotate(14deg); }
+  100%{ transform:translate(-24px,4px) rotate(-14deg); }
+}
+@keyframes tvxBreath{ from{ filter:brightness(1); } to{ filter:brightness(1.06); } }
+
+/* 切牌：三叠 */
+.tvx-cut{ display:flex; gap:16px; align-items:flex-end; }
+.tvx-stack{ width:66px; height:106px; border-radius:5px; border:1px solid #b8935f;
+  cursor:pointer; transition:transform .22s ease, box-shadow .22s ease, border-color .22s;
+  box-shadow:0 5px 14px rgba(20,26,44,.26), inset 0 0 0 1px rgba(201,168,106,.24); }
+.tvx-stack.c1{ transform:rotate(-3deg); }
+.tvx-stack.c3{ transform:rotate(3deg); }
+.tvx-stack:active{ transform:translateY(-6px); }
+.tvx-stack.is-picked{ transform:translateY(-14px); border-color:#e0c795;
+  box-shadow:0 12px 26px rgba(184,147,95,.42), 0 0 0 2px rgba(201,168,106,.35); }
+
+/* 扇形 */
+.tvx-fan{ position:relative; width:100%; height:172px; display:flex;
+  align-items:center; justify-content:center; }
+.tvx-fan-card{ position:absolute; width:60px; height:100px; border-radius:5px;
+  border:1px solid #b8935f; cursor:pointer; transform-origin:50% 210%;
+  box-shadow:0 4px 12px rgba(20,26,44,.26); transition:transform .2s ease, box-shadow .2s; }
+.tvx-fan-card.is-taken{ transform:translateY(-30px) scale(1.08) !important;
+  box-shadow:0 14px 28px rgba(184,147,95,.45); border-color:#e0c795; z-index:99 !important; }
+
+/* 翻牌结果 */
+.tvx-reveal{ display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+.tvx-img{ width:100px; height:172px; object-fit:cover; border-radius:6px;
+  border:1px solid #b8935f; box-shadow:0 10px 26px rgba(20,26,44,.28);
+  animation:tvxPop .34s ease both; }
+.tvx-img.is-rev{ transform:rotate(180deg); }
+.tvx-img-fail{ background:linear-gradient(150deg,#efe8da,#e2d8c5); }
+@keyframes tvxPop{ from{ opacity:0; transform:translateY(10px) scale(.96);} to{ opacity:1; } }
+.tvx-meta{ text-align:left; }
+.tvx-name{ font-size:16px; font-weight:700; color:#3f4038; letter-spacing:1px; }
+.tvx-pos{ font-size:11px; color:#8d8578; margin-top:6px; letter-spacing:.5px; }
+.tvx-read{ font-size:12px; line-height:1.8; color:#57544e; max-width:302px;
+  text-align:left; max-height:30vh; overflow-y:auto; padding-right:4px; }
+.tvx-tip{ margin-top:10px; font-size:11px; color:#9a8f7e; max-width:302px; line-height:1.6; }
+</style>
 </head>
 <body>
 <div id="loveq-desk-layer" data-wall="paper">
@@ -4175,73 +4261,166 @@
     }
 
     function renderTarotApp() {
-        var deck = lqTarotDeck();
-        APV_BODY.innerHTML =
-            '<div class="tv-wrap">' +
-                '<p class="tv-hint">心里想一件事，然后点一下牌</p>' +
-                '<div class="tv-card" id="tvCard"><div class="tv-inner">' +
-                    '<div class="tv-face tv-front"><span>✦</span></div>' +
-                    '<div class="tv-face tv-back" id="tvBack"></div>' +
-                '</div></div>' +
-                '<div class="tv-read" id="tvRead">' +
-                    '<p class="tv-kw" id="tvKw"></p>' +
-                    '<p class="tv-txt" id="tvTxt"></p>' +
-                    '<p class="tv-tip">心里记着就好，不用急着做什么</p>' +
-                '</div>' +
-            '</div>';
+  var deck = lqTarotDeck();
+  var stage = 'ready';
 
-        var card = document.getElementById('tvCard');
-        var back = document.getElementById('tvBack');
-        var read = document.getElementById('tvRead');
-        var kw = document.getElementById('tvKw');
-        var tx = document.getElementById('tvTxt');
-        var box = APV_BODY.querySelector('.tv-wrap');
-        var drawn = false;
+  APV_BODY.innerHTML =
+    '<div class="tvx">' +
+      '<div class="tvx-tabs">' +
+        '<button class="tvx-t" data-tvx="fortune">每日运势</button>' +
+        '<button class="tvx-t" data-tvx="lenormand">雷诺曼</button>' +
+        '<button class="tvx-t" data-tvx="deep">完整占卜</button>' +
+      '</div>' +
+      '<div class="tvx-body" id="tvxBody"></div>' +
+    '</div>';
 
-        card.addEventListener('click', function () {
-            if (!drawn) {
-                drawn = true;
-                var c = null;
-                if (deck) {
-                    c = deck[Math.floor(Math.random() * deck.length)];
-                }
-                var up = Math.random() < 0.62;
-                var name = c ? c.name : '星星';
-                var num = c ? (c.num || '') : '';
-                var img = c ? (c.img || '') : '';
-                var word = c ? (c.keyword || '') : '希望';
-                var body = c ? (up ? c.upright : c.reversed) : '希望之光、灵感涌现、平静安宁、治愈能量';
-                var typeName = '';
-                try {
-                    if (c && c.type && typeof TAROT_TYPE_NAMES !== 'undefined') typeName = TAROT_TYPE_NAMES[c.type] || '';
-                } catch (e) {}
+  var body = document.getElementById('tvxBody');
 
-                back.innerHTML =
-                    (img ? '<img class="tv-img" src="' + img + '" alt="" onerror="this.style.display=\'none\'">' : '') +
-                    '<div class="tv-name">' + name + '</div>' +
-                    '<div class="tv-pos">' + (up ? '正位' : '逆位') + '</div>';
-
-                kw.textContent = (typeName ? typeName + ' · ' : '') + '关键词 · ' + word;
-                tx.innerHTML = (up ? '' : '牌是倒着的，说的是你心里卡着的那一点。<br>') +
-                    body.replace(/、/g, ' · ') +
-                    '<br><br>这张牌不催你，只是把话说给你听。';
-
-                card.classList.add('flipped');
-                setTimeout(function () { read.classList.add('on'); }, 420);
-
-                var again = document.createElement('button');
-                again.type = 'button';
-                again.textContent = '再抽一张';
-                again.style.cssText = 'margin:18px 0 0;padding:9px 22px;border:none;border-radius:18px;' +
-                    'background:rgba(255,255,255,.92);color:#4a4c58;font-size:13px;font-weight:600;' +
-                    'box-shadow:0 3px 10px rgba(60,68,90,.14);';
-                again.onclick = function () { renderTarotApp(); };
-                if (box) box.appendChild(again);
-                return;
-            }
-            card.classList.toggle('flipped');
-        });
+  function openModal(tab) {
+    var modal = document.getElementById('fortune-lenormand-modal');
+    if (!modal) return;
+    try { showModal(modal); } catch (e) {}
+    try { switchFLTab(tab); } catch (e) {}
+    if (tab === 'fortune') {
+      try { window.renderDailyFortune && window.renderDailyFortune(lqTodayKey()); } catch (e) {}
     }
+  }
+
+  APV_BODY.querySelectorAll('[data-tvx]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-tvx');
+      if (v === 'deep') openModal('tarot');
+      else openModal(v);
+    });
+  });
+
+  function lqTodayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function imgOf(c) {
+    try { return (typeof dvTarotImg === 'function') ? dvTarotImg(c) : ''; } catch (e) { return ''; }
+  }
+
+  /* ---------- 第一步：静心 + 洗牌 ---------- */
+  function stepReady() {
+    stage = 'ready';
+    body.innerHTML =
+      '<p class="tvx-hint">深呼吸三次，心里默念你要问的事</p>' +
+      '<div class="tvx-deck" id="tvxDeck">' +
+        '<span class="tvx-back b1"></span>' +
+        '<span class="tvx-back b2"></span>' +
+        '<span class="tvx-back b3"></span>' +
+        '<span class="tvx-back b4"></span>' +
+        '<span class="tvx-back b5"></span>' +
+        '<span class="tvx-back b6"></span>' +
+      '</div>' +
+      '<button class="tvx-btn" id="tvxShuffle">洗 牌</button>' +
+      '<p class="tvx-sub">想好了就点洗牌</p>';
+
+    document.getElementById('tvxShuffle').addEventListener('click', function () {
+      if (stage !== 'ready') return;
+      stage = 'shuffling';
+      var d = document.getElementById('tvxDeck');
+      d.classList.add('is-shuffling');
+      setTimeout(stepCut, 1250);
+    });
+  }
+
+  /* ---------- 第二步：切牌（三叠选一） ---------- */
+  function stepCut() {
+    stage = 'cut';
+    body.innerHTML =
+      '<p class="tvx-hint">洗好了，切一刀吧 —— 凭直觉选一叠</p>' +
+      '<div class="tvx-cut" id="tvxCut">' +
+        '<span class="tvx-stack c1" data-cut="0"></span>' +
+        '<span class="tvx-stack c2" data-cut="1"></span>' +
+        '<span class="tvx-stack c3" data-cut="2"></span>' +
+      '</div>' +
+      '<p class="tvx-sub">左边 / 中间 / 右边，点哪叠都行</p>';
+
+    document.getElementById('tvxCut').addEventListener('click', function (e) {
+      var s = e.target.closest('[data-cut]');
+      if (!s || stage !== 'cut') return;
+      stage = 'picking';
+      s.classList.add('is-picked');
+      setTimeout(stepPick, 320);
+    });
+  }
+
+  /* ---------- 第三步：扇形展开，抽一张 ---------- */
+  var fanCards = [];
+
+  function stepPick() {
+    stage = 'picking';
+    if (!deck) { body.innerHTML = '<p class="tvx-hint">牌组没加载上，刷新一下试试</p>'; return; }
+
+    var pool = deck.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    fanCards = pool.slice(0, 7).map(function (c) {
+      return { card: c, up: Math.random() < 0.62 };
+    });
+
+    var fanHTML = '';
+    fanCards.forEach(function (item, idx) {
+      var ang = (idx - 3) * 9;
+      var dy = Math.abs(idx - 3) * 7;
+      fanHTML += '<span class="tvx-fan-card" data-idx="' + idx + '" ' +
+        'style="transform:rotate(' + ang + 'deg) translateY(' + dy + 'px); z-index:' + (10 + idx) + '">' +
+        '<i class="tvx-fan-in"></i></span>';
+    });
+
+    body.innerHTML =
+      '<p class="tvx-hint">凭手感抽一张</p>' +
+      '<div class="tvx-fan" id="tvxFan">' + fanHTML + '</div>' +
+      '<p class="tvx-sub">别想太久，第一眼的那张最准</p>';
+
+    document.getElementById('tvxFan').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-idx]');
+      if (!el || stage !== 'picking') return;
+      stage = 'revealing';
+      el.classList.add('is-taken');
+      var idx = parseInt(el.getAttribute('data-idx'), 10);
+      setTimeout(function () { stepReveal(fanCards[idx]); }, 380);
+    });
+  }
+
+  /* ---------- 第四步：翻牌 + 解读 ---------- */
+  function stepReveal(pick) {
+    stage = 'done';
+    var c = pick.card;
+    var up = pick.up;
+    var img = imgOf(c);
+    var body_text = up ? (c.upright || '') : (c.reversed || '');
+    var posWord = up ? '正位' : '逆位';
+    var typeName = '';
+    try { typeName = (typeof TAROT_TYPE_NAMES !== 'undefined' && TAROT_TYPE_NAMES[c.type]) || ''; } catch (e) {}
+
+    body.innerHTML =
+      '<p class="tvx-hint">牌出来了</p>' +
+      '<div class="tvx-reveal">' +
+        '<img class="tvx-img' + (up ? '' : ' is-rev') + '" src="' + img + '" alt="' + c.name + '" ' +
+          'onerror="this.classList.add(\'tvx-img-fail\');this.removeAttribute(\'src\')">' +
+        '<div class="tvx-meta">' +
+          '<div class="tvx-name">' + c.name + '</div>' +
+          '<div class="tvx-pos">' + (typeName ? typeName + ' · ' : '') + posWord + ' · ' + (c.keyword || '') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tvx-read">' + String(body_text).replace(/、/g, ' · ') + '</div>' +
+      '<div class="tvx-tip">' + (up
+        ? '正位：这股能量现在是顺着走的，可以往前走。'
+        : '逆位：这股能量卡住了或者走反了，先别硬推。') + '</div>' +
+      '<button class="tvx-btn" id="tvxAgain">再抽一次</button>';
+
+    document.getElementById('tvxAgain').addEventListener('click', stepReady);
+  }
+
+  stepReady();
+}
 
     /* ---------------- 来电 ---------------- */
     function lqDurSec(d) {
@@ -8052,7 +8231,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=28"></script> 
+    <script src="js/games.js?v=29"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 

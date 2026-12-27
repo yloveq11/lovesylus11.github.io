@@ -1319,9 +1319,10 @@ body{
 }
 .dv-imgcard .dv-imgbox.is-loaded::before{ display:none; }
 .dv-imgcard .dv-imgbox img{
-  position:relative; z-index:1; opacity:0; transition:opacity .28s ease;
+  position:relative; z-index:1;
+  animation:lqCardIn .32s ease both;
 }
-.dv-imgcard .dv-imgbox.is-loaded img{ opacity:1; }
+@keyframes lqCardIn{ from{ opacity:0; } to{ opacity:1; } }
 @keyframes lqCardShimmer{
   0%{ background-position:0% 0; }
   100%{ background-position:220% 0; }
