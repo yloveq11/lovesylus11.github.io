@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=53">
+    <link rel="stylesheet" href="css/skin-paper.css?v=55">
 
     <style id="css-live-preview-style">
 </style>
@@ -1201,6 +1201,97 @@
         #lqFab:active{transform:scale(.92);}
         #lqFab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
+        /* ===== 信封投递 App / 总设置 App ===== */
+        #loveq-desk-layer .lq-c-letter{background:linear-gradient(160deg,#cbb089,#a98a5c);}
+        #lqAvBody .lql-tabs{ display:flex; gap:5px; padding:4px; margin:12px 0 14px;
+            width:100%; box-sizing:border-box; overflow:hidden; flex:0 0 auto; align-self:stretch;
+            border-radius:15px; background:rgba(255,255,255,.42); border:1px solid rgba(255,255,255,.62);
+            -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%); }
+        #lqAvBody .lql-tab{ flex:1 1 0; min-width:0; border:0; background:transparent; border-radius:11px; padding:9px 2px;
+            font:600 12px/1 var(--font-family); color:#8a8074; cursor:pointer;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box; }
+        #lqAvBody .lql-tab.on{ background:rgba(255,255,255,.95); color:#3a332a; box-shadow:0 3px 10px rgba(60,48,32,.10); }
+
+        #lqAvBody .lql-paper{ position:relative; border-radius:18px; padding:16px 16px 10px; overflow:hidden;
+            width:100%; box-sizing:border-box; flex:0 0 auto;
+            background:
+              repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 25px, rgba(184,147,95,.14) 25px 26px),
+              linear-gradient(160deg, rgba(255,253,246,.96), rgba(250,244,232,.93));
+            border:1px solid rgba(184,147,95,.30);
+            box-shadow:0 10px 28px rgba(80,60,35,.10), inset 0 0 0 1px rgba(255,255,255,.75); }
+        #lqAvBody .lql-paper::before{ content:''; position:absolute; left:34px; top:0; bottom:0; width:1px;
+            background:rgba(200,96,84,.16); }
+        #lqAvBody .lql-to{ position:relative; font:600 13px/1.7 var(--font-family); color:#8a7550; letter-spacing:.06em; padding-left:26px; }
+        #lqAvBody .lql-to input{ width:96px; border:0; border-bottom:1px dashed rgba(184,147,95,.55); background:transparent;
+            font:600 13px/1.6 var(--font-family); color:#5a4a34; outline:none; padding:0 2px; }
+        #lqAvBody .lql-area{ position:relative; width:100%; min-height:186px; margin-top:8px; padding-left:26px; border:0;
+            background:transparent; resize:none; outline:none; box-sizing:border-box;
+            font:400 14px/26px var(--font-family); color:#4a4136; }
+        #lqAvBody .lql-area::placeholder{ color:rgba(140,124,102,.55); }
+        #lqAvBody .lql-sign{ display:flex; align-items:flex-end; justify-content:space-between; padding:6px 2px 2px 26px;
+            font:400 11.5px/1.5 var(--font-family); color:#9b8c76; }
+        #lqAvBody .lql-hint{ margin:10px 4px 12px; font:400 11.5px/1.6 var(--font-family); color:#8b8074; text-align:center; }
+        #lqAvBody .lql-hint b{ color:#a98a5c; font-weight:600; }
+        #lqAvBody .lql-send{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; box-sizing:border-box;
+            border:0; border-radius:15px; color:#fff; cursor:pointer;
+            font:600 13.5px/1 var(--font-family); letter-spacing:.16em;
+            background:linear-gradient(140deg,#c9a86a,#b08a55); box-shadow:0 10px 24px rgba(176,138,85,.34); }
+        #lqAvBody .lql-send:active{ transform:scale(.985); }
+
+        #lqAvBody .lql-row{ display:flex; align-items:center; gap:10px; padding:12px 13px; margin-bottom:9px; border-radius:15px;
+            width:100%; box-sizing:border-box; flex:0 0 auto;
+            background:rgba(255,255,255,.58); border:1px solid rgba(255,255,255,.72); cursor:pointer;
+            -webkit-backdrop-filter:blur(16px) saturate(150%); backdrop-filter:blur(16px) saturate(150%);
+            box-shadow:0 6px 16px rgba(60,48,32,.07); }
+        #lqAvBody .lql-row-main{ flex:1; min-width:0; }
+        #lqAvBody .lql-row-t{ font:500 12.5px/1.5 var(--font-family); color:#3d372f; overflow:hidden;
+            display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+        #lqAvBody .lql-row-m{ font:400 10.5px/1.5 var(--font-family); color:#9a8f80; margin-top:3px; }
+        #lqAvBody .lql-badge{ flex:0 0 auto; padding:4px 9px; border-radius:999px; font:600 10px/1 var(--font-family); }
+        #lqAvBody .lql-badge.wait{ background:rgba(201,168,106,.16); color:#a07f45; }
+        #lqAvBody .lql-badge.done{ background:rgba(120,160,120,.16); color:#5d8a63; }
+        #lqAvBody .lql-badge.none{ background:rgba(150,150,150,.14); color:#8c8c8c; }
+        #lqAvBody .lql-badge.new{ background:rgba(200,96,84,.16); color:#b4553f; }
+        #lqAvBody .lql-empty{ padding:38px 10px; text-align:center; font:500 12.5px/1.9 var(--font-family); color:#9a8f80; }
+        #lqAvBody .lql-empty span{ font-size:11px; color:#b3a897; }
+        #lqAvBody .lql-quote{ margin:0 0 12px; padding:10px 12px; border-radius:12px; border-left:3px solid rgba(184,147,95,.6);
+            background:rgba(184,147,95,.10); font:400 11.5px/1.7 var(--font-family); color:#7d6f5c; white-space:pre-wrap; }
+        #lqAvBody .lql-quote b{ display:block; font:600 10px/1.6 var(--font-family); color:#a08a63; letter-spacing:.1em; margin-bottom:3px; }
+        #lqAvBody .lql-back{ display:inline-flex; align-items:center; gap:6px; margin:2px 0 12px; padding:7px 13px;
+            border:1px solid rgba(160,140,110,.28); border-radius:999px; background:rgba(255,255,255,.7);
+            font:600 11.5px/1 var(--font-family); color:#7d7264; cursor:pointer; }
+        #lqAvBody .lql-body{ font:400 13.5px/1.85 var(--font-family); color:#4a4136; white-space:pre-wrap; padding-left:8px; }
+
+        #lqAvBody .lqst-group{ margin-bottom:13px; border-radius:18px; overflow:hidden;
+            width:100%; box-sizing:border-box; flex:0 0 auto; align-self:stretch;
+            background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.75);
+            -webkit-backdrop-filter:blur(22px) saturate(165%); backdrop-filter:blur(22px) saturate(165%);
+            box-shadow:0 8px 22px rgba(60,48,32,.08); }
+        #lqAvBody .lqst-hd{ padding:12px 15px 7px; font:700 11px/1 var(--font-family); color:#93887a; letter-spacing:.16em; }
+        #lqAvBody .lqst-row{ display:flex; align-items:center; gap:11px; padding:11px 15px;
+            border-top:1px solid rgba(160,140,110,.11); cursor:pointer; }
+        #lqAvBody .lqst-ic{ flex:0 0 auto; width:29px; height:29px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+            background:linear-gradient(140deg,#c9a86a,#a98a5c); color:#fff; }
+        #lqAvBody .lqst-ic svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+        #lqAvBody .lqst-tx{ flex:1; min-width:0; display:block; text-align:left; }
+        #lqAvBody .lqst-nm{ display:block; font:500 12.8px/1.45 var(--font-family); color:#3d372f; }
+        #lqAvBody .lqst-ds{ display:block; font:400 10.5px/1.45 var(--font-family); color:#9a8f80; margin-top:2px; }
+        #lqAvBody .lqst-v{ font:600 12px/1 var(--font-family); color:#9c8b6d; flex:0 0 auto; }
+        #lqAvBody .lqst-slide{ padding:11px 15px; border-top:1px solid rgba(160,140,110,.11); }
+        #lqAvBody .lqst-sl-top{ display:flex; align-items:baseline; justify-content:space-between; }
+        #lqAvBody .lqst-sl-nm{ font:500 12.5px/1.4 var(--font-family); color:#3d372f; }
+        #lqAvBody .lqst-sl-v{ font:600 12px/1 var(--font-family); color:#a98a5c; }
+        #lqAvBody .lqst-sl-ds{ font:400 10.5px/1.3 var(--font-family); color:#a19586; margin:2px 0 7px; }
+        #lqAvBody .lqst-slide input[type=range]{ width:100%; height:20px; -webkit-appearance:none; appearance:none; background:transparent; }
+        #lqAvBody .lqst-slide input[type=range]::-webkit-slider-runnable-track{ height:4px; border-radius:999px;
+            background:linear-gradient(90deg, rgba(201,168,106,.9), rgba(201,168,106,.28)); }
+        #lqAvBody .lqst-slide input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:16px; height:16px; margin-top:-6px;
+            border-radius:50%; background:#fff; border:2px solid #c9a86a; box-shadow:0 2px 6px rgba(120,90,50,.28); }
+        #lqAvBody .lqst-tip{ margin:2px 4px 14px; font:400 10.5px/1.6 var(--font-family); color:#a4988a; text-align:center; }
+        #lqAvBody .lqst-backbar{ padding:4px 0 2px; }
+        #lqAvBody .lqst-backbar button{ border:1px solid rgba(160,140,110,.28); border-radius:999px; padding:7px 13px;
+            background:rgba(255,255,255,.75); font:600 11.5px/1 var(--font-family); color:#7d7264; cursor:pointer; }
+
         @media (prefers-reduced-motion:reduce){
             #loveq-desk-layer *{transition:none!important;animation:none!important;}
         }
@@ -1211,7 +1302,8 @@
         cards: 'custom-replies-modal',
         date: 'anniversary-modal',
         mood: 'mood-modal',
-        tarot: 'fortune-lenormand-modal'
+        tarot: 'fortune-lenormand-modal',
+        settings: 'settings-modal'
     };
 
     window.LOVEQ_APPS = {
@@ -1233,7 +1325,8 @@
         },
         sessions: function () { clickId('session-manager-btn'); },
         theme: function () { clickId('theme-toggle'); },
-        setting: function () { clickId('settings-btn'); }
+        setting: function () { lqOpenPage('settings'); },
+        letter: function () { lqOpenPage('letter'); }
     };
 
     function clickId(id) {
@@ -1360,7 +1453,8 @@
             if (window.lqOpenListen) { window.lqOpenListen(); return; }
         }
         if (key === 'tarot' || key === 'call' || key === 'date' ||
-            key === 'cards' || key === 'mood' || key === 'group' || key === 'survey') {
+            key === 'cards' || key === 'mood' || key === 'group' || key === 'survey' ||
+            key === 'letter' || key === 'settings') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
         }
         loveqOpenApp(key);
@@ -3342,7 +3436,7 @@
                     <span class="lq-label">主题</span>
                 </button>
 
-                <button class="lq-app" data-lq="setting" type="button" onclick="window.lqTap&&window.lqTap('setting')">
+                <button class="lq-app" data-lq="settings" type="button" onclick="window.lqTap&&window.lqTap('settings')">
                     <span class="lq-tile lq-c-setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4l1.5 2.1 2.5-.5.6 2.5 2.3 1.1-1 2.3 1 2.3-2.3 1.1-.6 2.5-2.5-.5L12 20.6l-1.5-2.1-2.5.5-.6-2.5-2.3-1.1 1-2.3-1-2.3 2.3-1.1.6-2.5 2.5.5z"/></svg></span>
                     <span class="lq-label">设置</span>
                 </button>
@@ -3365,6 +3459,11 @@
                 <button class="lq-app" data-lq="survey" type="button" onclick="window.lqTap&&window.lqTap('survey')">
                     <span class="lq-tile lq-c-survey"><svg viewBox="0 0 24 24"><rect x="4" y="3.4" width="16" height="17.2" rx="2.6"/><path d="M8 8.4h8M8 12.2h5.6"/><circle cx="7.4" cy="16.4" r="1.1"/><path d="M10.2 16.4h6.2"/></svg></span>
                     <span class="lq-label">问卷</span>
+                </button>
+
+                <button class="lq-app" data-lq="letter" type="button" onclick="window.lqTap&&window.lqTap('letter')">
+                    <span class="lq-tile lq-c-letter"><svg viewBox="0 0 24 24"><rect x="2.6" y="5.6" width="18.8" height="13" rx="2.6"/><path d="M3.4 7.4l8.6 6.1 8.6-6.1"/></svg></span>
+                    <span class="lq-label">信封</span>
                 </button>
 
                 </div>
@@ -3851,6 +3950,19 @@
             APV_ACT.classList.add('on');
             APV_ACT.onclick = function () { lqSurveyOpenEditor(); };
             renderSurveyApp();
+        } else if (key === 'letter') {
+            APV_TITLE.textContent = '信封投递';
+            APV_ACT.textContent = '＋';
+            APV_ACT.classList.add('on');
+            APV_ACT.onclick = function () {
+                LQV.tab = 'write';
+                LQV.detail = null;
+                lqLetterRender();
+            };
+            renderLetterApp();
+        } else if (key === 'settings') {
+            APV_TITLE.textContent = '设置';
+            renderSettingsApp();
         }
         v.setAttribute('aria-hidden', 'false');
         v.classList.add('on');
@@ -4164,6 +4276,451 @@
     setInterval(svTick, 3000);
 
     window.lqOpenPage = lqOpenPage;
+    
+
+    /* ================= 信封投递 App + 总设置 App ================= */
+    var LQV = { tab: 'write', detail: null };
+
+    function lqEsc(t) {
+        return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function lqStamp(ts) {
+        if (!ts) return '';
+        var d = new Date(ts), p = function (n) { return ('0' + n).slice(-2); };
+        return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+    function lqCfg(k, dft) {
+        try {
+            if (typeof settings !== 'undefined' && settings && settings[k] != null && settings[k] !== '') {
+                var n = Number(settings[k]);
+                return isNaN(n) ? dft : n;
+            }
+        } catch (e) {}
+        return dft;
+    }
+    function lqSaveCfg(patch) {
+        try {
+            if (typeof settings === 'undefined' || !settings) return false;
+            for (var k in patch) {
+                if (Object.prototype.hasOwnProperty.call(patch, k)) settings[k] = patch[k];
+            }
+            if (typeof saveData === 'function') saveData();
+            else if (window.saveData) window.saveData();
+            return true;
+        } catch (e) { return false; }
+    }
+    function lqPartner() {
+        try { return (typeof settings !== 'undefined' && settings && settings.partnerName) || '梦角'; } catch (e) { return '梦角'; }
+    }
+    function lqMe() {
+        try { return (typeof settings !== 'undefined' && settings && settings.myName) || '我'; } catch (e) { return '我'; }
+    }
+    function lqLetterData() {
+        try {
+            if (typeof envelopeData === 'object' && envelopeData && Array.isArray(envelopeData.outbox)) return envelopeData;
+        } catch (e) {}
+        return { outbox: [], inbox: [] };
+    }
+
+    /* ---------- 信封 ---------- */
+    function renderLetterApp() {
+        try {
+            if (typeof loadEnvelopeData === 'function') {
+                var p = loadEnvelopeData();
+                if (p && p.then) { p.then(function () { lqLetterRender(); }).catch(function () { lqLetterRender(); }); return; }
+            }
+        } catch (e) {}
+        lqLetterRender();
+    }
+
+    function lqLetterRender() {
+        var host = document.getElementById('lqAvBody');
+        if (!host) return;
+        var D = lqLetterData();
+        if (LQV.detail) { host.innerHTML = lqLetterDetailHTML(D); lqLetterBindDetail(D); return; }
+
+        var h = '<div class="lql-tabs">' +
+            '<button type="button" class="lql-tab' + (LQV.tab === 'write' ? ' on' : '') + '" data-lqt="write">写信</button>' +
+            '<button type="button" class="lql-tab' + (LQV.tab === 'outbox' ? ' on' : '') + '" data-lqt="outbox">往期</button>' +
+            '<button type="button" class="lql-tab' + (LQV.tab === 'inbox' ? ' on' : '') + '" data-lqt="inbox">来信</button>' +
+            '</div>';
+
+        if (LQV.tab === 'write') {
+            var minH = lqCfg('envReplyMinH', 10), maxH = lqCfg('envReplyMaxH', 24);
+            var ch = lqCfg('envReplyChance', 100);
+            h += '<div class="lql-paper">' +
+                    '<div class="lql-to">致&nbsp;<input id="lqlTo" type="text" maxlength="16" value="' + lqEsc(lqPartner()) + '"></div>' +
+                    '<textarea class="lql-area" id="lqlText" placeholder="展信安。&#10;&#10;今天想跟你说……"></textarea>' +
+                    '<div class="lql-sign"><span>' + lqStamp(Date.now()) + '</span><span>' + lqEsc(lqMe()) + '</span></div>' +
+                 '</div>' +
+                 '<div class="lql-hint">寄出后 TA 会在 <b>' + minH + '–' + maxH + ' 小时</b>内回信（回信概率 <b>' + ch + '%</b>）</div>' +
+                 '<button type="button" class="lql-send" id="lqlSend">' +
+                   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>封 · 寄出</button>';
+        } else if (LQV.tab === 'outbox') {
+            var list = D.outbox.slice().sort(function (a, b) { return (b.sentTime || 0) - (a.sentTime || 0); });
+            if (!list.length) {
+                h += '<div class="lql-empty">还没有寄出的信<br><span>点上面的「写信」，写第一封</span></div>';
+            } else {
+                for (var i = 0; i < list.length; i++) {
+                    var it = list[i];
+                    var st = it.status || 'pending';
+                    var badge = st === 'pending'
+                        ? '<span class="lql-badge wait">等待回信</span>'
+                        : (st === 'noreply' ? '<span class="lql-badge none">未回信</span>' : '<span class="lql-badge done">已回信</span>');
+                    var txt = String(it.content || '').replace(/\s+/g, ' ');
+                    if (txt.length > 46) txt = txt.slice(0, 46) + '…';
+                    h += '<div class="lql-row" data-lqo="' + lqEsc(it.id) + '">' +
+                            '<div class="lql-row-main">' +
+                                '<div class="lql-row-t">' + lqEsc(txt) + '</div>' +
+                                '<div class="lql-row-m">寄出 ' + lqStamp(it.sentTime) +
+                                    (st === 'pending' && it.replyTime ? ' · 预计 ' + lqStamp(it.replyTime) : '') + '</div>' +
+                            '</div>' + badge +
+                         '</div>';
+                }
+            }
+        } else {
+            var inb = D.inbox.slice().sort(function (a, b) { return (b.receivedTime || 0) - (a.receivedTime || 0); });
+            if (!inb.length) {
+                h += '<div class="lql-empty">还没有收到回信<br><span>寄一封信，等 TA 回你</span></div>';
+            } else {
+                for (var j = 0; j < inb.length; j++) {
+                    var lr = inb[j];
+                    var tx2 = String(lr.content || '').replace(/\s+/g, ' ');
+                    if (tx2.length > 46) tx2 = tx2.slice(0, 46) + '…';
+                    h += '<div class="lql-row" data-lqi="' + lqEsc(lr.id) + '">' +
+                            '<div class="lql-row-main">' +
+                                '<div class="lql-row-t">' + lqEsc(tx2) + '</div>' +
+                                '<div class="lql-row-m">收到 ' + lqStamp(lr.receivedTime) + '</div>' +
+                            '</div>' +
+                            (lr.isNew ? '<span class="lql-badge new">新</span>' : '') +
+                         '</div>';
+                }
+            }
+        }
+
+        host.innerHTML = h;
+        lqLetterBind();
+    }
+
+    function lqLetterBind() {
+        var host = document.getElementById('lqAvBody');
+        if (!host || host.__lqlBound) { } else {
+            host.__lqlBound = true;
+            host.addEventListener('click', function (e) {
+                var t = e.target.closest('[data-lqt]');
+                if (t) { LQV.tab = t.getAttribute('data-lqt'); LQV.detail = null; lqLetterRender(); return; }
+                var o = e.target.closest('[data-lqo]');
+                if (o) { LQV.detail = { section: 'outbox', id: o.getAttribute('data-lqo') }; lqLetterRender(); return; }
+                var i = e.target.closest('[data-lqi]');
+                if (i) { LQV.detail = { section: 'inbox', id: i.getAttribute('data-lqi') }; lqLetterRender(); return; }
+                if (e.target.closest('#lqlSend')) { lqLetterSend(); return; }
+            });
+        }
+    }
+
+    function lqLetterSend() {
+        var txtEl = document.getElementById('lqlText');
+        var toEl = document.getElementById('lqlTo');
+        var txt = txtEl ? txtEl.value.trim() : '';
+        if (!txt) { lqSay('信还没写呢'); return; }
+        var to = toEl ? toEl.value.trim() : '';
+
+        var minH = lqCfg('envReplyMinH', 10), maxH = lqCfg('envReplyMaxH', 24);
+        if (maxH < minH) maxH = minH;
+        var chance = Math.max(0, Math.min(100, lqCfg('envReplyChance', 100)));
+        var hit = (Math.random() * 100) < chance;
+        var hours = minH + Math.random() * (maxH - minH);
+
+        var D = lqLetterData();
+        D.outbox.unshift({
+            id: 'env_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            to: to,
+            content: txt,
+            sentTime: Date.now(),
+            replyTime: hit ? Date.now() + hours * 3600 * 1000 : 0,
+            status: hit ? 'pending' : 'noreply'
+        });
+        try { if (typeof saveEnvelopeData === 'function') saveEnvelopeData(); } catch (e) {}
+
+        if (hit) lqSay('信已寄出 · 预计 ' + Math.max(1, Math.round(hours)) + ' 小时后回信');
+        else lqSay('信已寄出 · TA 这次没有回');
+
+        LQV.tab = 'outbox';
+        LQV.detail = null;
+        lqLetterRender();
+        try { if (typeof APV_BODY !== 'undefined' && APV_BODY) APV_BODY.scrollTop = 0; } catch (e) {}
+    }
+
+    function lqLetterDetailHTML(D) {
+        var d = LQV.detail;
+        var arr = d.section === 'inbox' ? D.inbox : D.outbox;
+        var it = null;
+        for (var i = 0; i < arr.length; i++) if (arr[i].id === d.id) { it = arr[i]; break; }
+        var back = '<button type="button" class="lql-back" data-lqback="1">← 返回</button>';
+        if (!it) return back + '<div class="lql-empty">这封信不见了</div>';
+
+        var out = back;
+        if (d.section === 'inbox') {
+            out += '<div class="lql-paper">';
+            if (it.originalContent) {
+                out += '<div class="lql-quote"><b>你的原信</b>' + lqEsc(it.originalContent) + '</div>';
+            }
+            out += '<div class="lql-to">回信 · ' + lqStamp(it.receivedTime) + '</div>';
+            out += '<div class="lql-body">' + lqEsc(it.content) + '</div>';
+            out += '<div class="lql-sign"><span></span><span>' + lqEsc(lqPartner()) + '</span></div>';
+            out += '</div>';
+        } else {
+            out += '<div class="lql-paper">';
+            out += '<div class="lql-to">致&nbsp;' + lqEsc(it.to || lqPartner()) + '</div>';
+            out += '<div class="lql-body">' + lqEsc(it.content) + '</div>';
+            out += '<div class="lql-sign"><span>' + lqStamp(it.sentTime) + '</span><span>' + lqEsc(lqMe()) + '</span></div>';
+            out += '</div>';
+            var st = it.status || 'pending';
+            if (st === 'pending' && it.replyTime) out += '<div class="lql-hint">预计 <b>' + lqStamp(it.replyTime) + '</b> 回信</div>';
+            else if (st === 'noreply') out += '<div class="lql-hint">这一封 TA 没有回</div>';
+        }
+        return out;
+    }
+
+    function lqLetterBindDetail(D) {
+        var host = document.getElementById('lqAvBody');
+        if (!host) return;
+        var b = host.querySelector('[data-lqback]');
+        if (b) b.addEventListener('click', function () { LQV.detail = null; lqLetterRender(); });
+        if (LQV.detail && LQV.detail.section === 'inbox') {
+            for (var i = 0; i < D.inbox.length; i++) {
+                if (D.inbox[i].id === LQV.detail.id && D.inbox[i].isNew) {
+                    D.inbox[i].isNew = false;
+                    try { if (typeof saveEnvelopeData === 'function') saveEnvelopeData(); } catch (e) {}
+                    break;
+                }
+            }
+        }
+    }
+    window.lqLetterOpen = function () { if (typeof lqOpenPage === 'function') lqOpenPage('letter'); };
+    window.LQV = LQV;
+    window.lqLetterRender = lqLetterRender;
+    window.renderSettingsApp = function () { return renderSettingsApp(); };
+    window.lqLetterSend = lqLetterSend;
+    window.lqSaveCfg = lqSaveCfg;
+
+    /* ---------- 总设置 ---------- */
+    var LQST_ICONS = {
+        chat: '<svg viewBox="0 0 24 24"><path d="M20.2 11.4c0 4-3.7 7.2-8.2 7.2a9.6 9.6 0 0 1-2.6-.36L5 20.4l1.1-3.3a6.9 6.9 0 0 1-2.3-5.1c0-4 3.7-7.2 8.2-7.2s8.2 3.2 8.2 7.2z"/></svg>',
+        mail: '<svg viewBox="0 0 24 24"><rect x="2.6" y="5.6" width="18.8" height="13" rx="2.6"/><path d="M3.4 7.4l8.6 6.1 8.6-6.1"/></svg>',
+        app: '<svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.4"/></svg>',
+        look: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="rgba(255,255,255,.5)" stroke="none"/></svg>',
+        more: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4l1.5 2.1 2.5-.5.6 2.5 2.3 1.1-1 2.3 1 2.3-2.3 1.1-.6 2.5-2.5-.5L12 20.6l-1.5-2.1-2.5.5-.6-2.5-2.3-1.1 1-2.3-1-2.3 2.3-1.1.6-2.5 2.5.5z"/></svg>'
+    };
+
+    function lqstSlide(id, name, desc, val, min, max, step, unit) {
+        return '<div class="lqst-slide">' +
+            '<div class="lqst-sl-top"><span class="lqst-sl-nm">' + name + '</span>' +
+                '<span class="lqst-sl-v" id="' + id + 'V">' + val + unit + '</span></div>' +
+            (desc ? '<div class="lqst-sl-ds">' + desc + '</div>' : '') +
+            '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" data-unit="' + unit + '">' +
+            '</div>';
+    }
+    function lqstRow(ic, name, desc, val, act) {
+        return '<div class="lqst-row" data-lqst="' + act + '">' +
+            '<span class="lqst-ic">' + ic + '</span>' +
+            '<span class="lqst-tx"><span class="lqst-nm">' + name + '</span>' +
+                (desc ? '<span class="lqst-ds">' + desc + '</span>' : '') + '</span>' +
+            '<span class="lqst-v">' + (val || '') + ' ›</span>' +
+            '</div>';
+    }
+
+    function renderSettingsApp() {
+        var host = document.getElementById('lqAvBody');
+        if (!host) return;
+
+        var minS = Math.round(lqCfg('replyDelayMin', 3000) / 1000);
+        var maxS = Math.round(lqCfg('replyDelayMax', 7000) / 1000);
+        var noRep = Math.round(lqCfg('readNoReplyChance', 0.2) * 100);
+        var chance = LQST_round(lqCfg('envReplyChance', 100));
+        var minH = LQST_round(lqCfg('envReplyMinH', 10));
+        var maxH = LQST_round(lqCfg('envReplyMaxH', 24));
+        var fs = lqCfg('fontSize', 16);
+        var dark = false;
+        try { dark = !!(settings && settings.isDarkMode); } catch (e) {}
+
+        var h = '';
+
+        h += '<div class="lqst-group"><div class="lqst-hd">传 讯</div>' +
+            lqstSlide('lqstMinS', '最快回复', '你发消息后，TA 最快多久回', minS, 0, 120, 1, ' 秒') +
+            lqstSlide('lqstMaxS', '最慢回复', '再快也不会超过这个时间', maxS, 0, 300, 1, ' 秒') +
+            lqstSlide('lqstNoRep', '不回复概率', 'TA 看完不回你的概率', noRep, 0, 100, 1, '%') +
+            lqstSlide('lqstFont', '聊天字号', '消息文字大小', fs, 12, 22, 1, ' px') +
+            lqstRow(LQST_ICONS.chat, '气泡与字体样式', '打开完整聊天设置面板', '', 'panel') +
+            '</div>';
+
+        h += '<div class="lqst-group"><div class="lqst-hd">信 封 投 递</div>' +
+            lqstSlide('lqstChance', '对方回信概率', '寄一封信，TA 有多大概率回你', chance, 0, 100, 5, '%') +
+            lqstSlide('lqstMinH', '回信最快', '最快几小时收到回信', minH, 1, 72, 1, ' 小时') +
+            lqstSlide('lqstMaxH', '回信最慢', '最慢几小时收到回信', maxH, 1, 120, 1, ' 小时') +
+            lqstRow(LQST_ICONS.mail, '去写信', '写一封新的信', '', 'letter') +
+            '</div>';
+
+        h += '<div class="lqst-group"><div class="lqst-hd">功 能</div>' +
+            lqstRow(LQST_ICONS.app, '字卡库', '管理传讯用的字卡', '', 'cards') +
+            lqstRow(LQST_ICONS.app, '一起听', '和 TA 听歌', '', 'listen') +
+            lqstRow(LQST_ICONS.app, '问卷', '发问卷给她', '', 'survey') +
+            lqstRow(LQST_ICONS.app, '塔罗 / 占卜', '每日运势与抽牌', '', 'tarot') +
+            lqstRow(LQST_ICONS.app, '来电', '通话', '', 'call') +
+            lqstRow(LQST_ICONS.app, '心情', '记录心情', '', 'mood') +
+            lqstRow(LQST_ICONS.app, '纪念日', '倒数与纪念', '', 'date') +
+            '</div>';
+
+        h += '<div class="lqst-group"><div class="lqst-hd">外 观</div>' +
+            lqstRow(LQST_ICONS.look, '深浅模式', dark ? '当前：深色' : '当前：浅色', dark ? '深色' : '浅色', 'theme') +
+            lqstRow(LQST_ICONS.look, '壁纸与装扮', '换壁纸、改桌面', '', 'skin') +
+            lqstRow(LQST_ICONS.app, '小组件', '桌面小组件管理', '', 'widget') +
+            '</div>';
+
+        h += '<div class="lqst-group"><div class="lqst-hd">其 他</div>' +
+            lqstRow(LQST_ICONS.more, '完整设置面板', '音效、头像、备份等全部选项', '', 'panel') +
+            lqstRow(LQST_ICONS.more, '清除缓存并更新', '上传了新文件但界面没变，点这里', '', 'purge') +
+            '</div>';
+
+        h += '<div class="lqst-tip">拖动滑块即时生效，数值会自动保存</div>';
+
+        host.innerHTML = h;
+        lqstBind();
+    }
+
+    function LQST_round(n) { return Math.round(Number(n) || 0); }
+
+    function lqstBind() {
+        var host = document.getElementById('lqAvBody');
+        if (!host || host.__lqstBound) return;
+        host.__lqstBound = true;
+
+        function bindRange(id, apply, toVal) {
+            var el = document.getElementById(id);
+            var lab = document.getElementById(id + 'V');
+            if (!el || !lab) return;
+            var unit = el.getAttribute('data-unit') || '';
+            el.addEventListener('input', function () {
+                var v = Number(el.value);
+                lab.textContent = v + unit;
+                apply(v, false);
+            });
+            el.addEventListener('change', function () {
+                var v = Number(el.value);
+                lab.textContent = v + unit;
+                apply(v, true);
+            });
+        }
+
+        bindRange('lqstMinS', function (v, done) {
+            if (maxSVal() < v) { lqSaveCfg({ replyDelayMin: v * 1000, replyDelayMax: v * 1000 }); syncMax(v); }
+            else lqSaveCfg({ replyDelayMin: v * 1000 });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstMaxS', function (v, done) {
+            var mn = Number((document.getElementById('lqstMinS') || {}).value || 0);
+            if (v < mn) { lqSaveCfg({ replyDelayMax: mn * 1000 }); }
+            else lqSaveCfg({ replyDelayMax: v * 1000 });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstNoRep', function (v, done) {
+            lqSaveCfg({ readNoReplyChance: v / 100 });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstFont', function (v, done) {
+            lqSaveCfg({ fontSize: v });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstChance', function (v, done) {
+            lqSaveCfg({ envReplyChance: v });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstMinH', function (v, done) {
+            var mx = Number((document.getElementById('lqstMaxH') || {}).value || 24);
+            if (mx < v) lqSaveCfg({ envReplyMinH: v, envReplyMaxH: v });
+            else lqSaveCfg({ envReplyMinH: v });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstMaxH', function (v, done) {
+            var mn = Number((document.getElementById('lqstMinH') || {}).value || 1);
+            if (v < mn) lqSaveCfg({ envReplyMaxH: mn });
+            else lqSaveCfg({ envReplyMaxH: v });
+            if (done) lqSay('已保存');
+        });
+
+        function maxSVal() { return Number((document.getElementById('lqstMaxS') || {}).value || 0); }
+        function syncMax(v) {
+            var m = document.getElementById('lqstMaxS');
+            if (m) { m.value = v; var l = document.getElementById('lqstMaxSV'); if (l) l.textContent = v + ' 秒'; }
+        }
+
+        host.addEventListener('click', function (e) {
+            var row = e.target.closest('[data-lqst]');
+            if (!row) return;
+            var act = row.getAttribute('data-lqst');
+            if (act === 'panel') { lqstOpenPanel(); return; }
+            if (act === 'purge') { lqPurge(); return; }
+            if (act === 'letter') { LQV.tab = 'write'; LQV.detail = null; lqOpenPage('letter'); return; }
+            if (act === 'theme') {
+                try { clickId('theme-toggle'); } catch (e2) {}
+                setTimeout(function () { lqClosePage(); setTimeout(function () { lqOpenPage('settings'); }, 90); }, 140);
+                return;
+            }
+            /* 其余统一交给桌面分发（skin / widget / listen 都在 lqTap 里处理） */
+            if (act === 'skin' || act === 'widget' || act === 'listen') {
+                lqClosePage();
+                setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
+                return;
+            }
+            lqClosePage();
+            setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
+        });
+    }
+
+    function lqPurge() {
+        try { loveqToast('正在清理缓存…', 'info', 1600); } catch (e) {}
+        var go = function () {
+            setTimeout(function () { location.reload(); }, 400);
+        };
+        try {
+            var tasks = [];
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+                tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+                    return Promise.all(rs.map(function (r) { return r.unregister(); }));
+                }).catch(function () {}));
+            }
+            if (window.caches && caches.keys) {
+                tasks.push(caches.keys().then(function (ks) {
+                    return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                }).catch(function () {}));
+            }
+            if (!tasks.length) { go(); return; }
+            Promise.all(tasks).then(go, go);
+        } catch (e) { go(); }
+    }
+
+    function lqstOpenPanel() {        var ok = false;
+        try { ok = lqHostModal('settings'); } catch (e) { ok = false; }
+        if (!ok) { lqSay('完整面板打不开，去聊天页的设置里看'); return; }
+        setTimeout(function () {
+            var body = document.getElementById('lqAvBody');
+            if (!body) return;
+            var bar = document.createElement('div');
+            bar.className = 'lqst-backbar';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '← 返回设置';
+            btn.onclick = function () {
+                lqClosePage();
+                setTimeout(function () { lqOpenPage('settings'); }, 70);
+            };
+            bar.appendChild(btn);
+            body.insertBefore(bar, body.firstChild);
+        }, 40);
+    }
+
 
 
     /* ---------- 把原站弹窗搬进 App 页 ---------- */
@@ -8231,7 +8788,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=30"></script> 
+    <script src="js/games.js?v=32"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -9109,5 +9666,6 @@
     </div>
 
 <script src="js/listen.js?v=33"></script>
+
 </body>
 </html>

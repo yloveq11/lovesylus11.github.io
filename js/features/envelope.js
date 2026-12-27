@@ -178,11 +178,14 @@ function renderOutboxList() {
     list.innerHTML = envelopeData.outbox.slice().reverse().map(letter => {
         const date = new Date(letter.sentTime).toLocaleDateString('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
         const isPending = letter.status === 'pending';
-        const replyTime = isPending ? new Date(letter.replyTime).toLocaleDateString('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+        const isNoReply = letter.status === 'noreply';
+        const replyTime = (isPending && letter.replyTime) ? new Date(letter.replyTime).toLocaleDateString('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
         const statusIcon = isPending
             ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
             : `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
-        const statusText = isPending ? `${statusIcon} 预计 ${replyTime} 回信` : `${statusIcon} 已收到回信`;
+        const statusText = isPending
+            ? `${statusIcon} 预计 ${replyTime} 回信`
+            : (isNoReply ? `${statusIcon} 这封没有回信` : `${statusIcon} 已收到回信`);
         const preview = letter.content.length > 38 ? letter.content.substring(0, 38) + '…' : letter.content;
         return `
         <div class="env-letter-item" onclick="viewEnvLetter('outbox','${letter.id}')">
@@ -403,19 +406,26 @@ function handleSendEnvelope() {
         addMessage({ id: Date.now(), sender: 'user', text: `【寄出的信】\n${text}`, timestamp: new Date(), status: 'sent', type: 'normal' });
     }
 
-    const minHours = 10, maxHours = 24;
+    const cfg = (typeof settings !== 'undefined' && settings) ? settings : {};
+    let minHours = Number(cfg.envReplyMinH); if (!isFinite(minHours) || minHours <= 0) minHours = 10;
+    let maxHours = Number(cfg.envReplyMaxH); if (!isFinite(maxHours) || maxHours < minHours) maxHours = Math.max(minHours, 24);
+    let chance = Number(cfg.envReplyChance); if (!isFinite(chance)) chance = 100;
+    chance = Math.max(0, Math.min(100, chance));
+
+    const willReply = (Math.random() * 100) < chance;
     const randomHours = Math.random() * (maxHours - minHours) + minHours;
-    const replyTime = Date.now() + randomHours * 60 * 60 * 1000;
+    const replyTime = willReply ? Date.now() + randomHours * 60 * 60 * 1000 : 0;
     const newId = 'env_' + Date.now() + '_' + Math.random().toString(36).substr(2,4);
     envelopeData.outbox.push({
         id: newId, content: text,
         sentTime: Date.now(), replyTime,
-        status: 'pending'
+        status: willReply ? 'pending' : 'noreply'
     });
     saveEnvelopeData();
 
     cancelEnvelopeCompose();
     switchEnvTab('outbox');
-    showNotification(`信件已寄出，预计 ${Math.floor(randomHours)} 小时后收到回信 ✉️`, 'success');
+    if (willReply) showNotification(`信件已寄出，预计 ${Math.floor(randomHours)} 小时后收到回信 ✉️`, 'success');
+    else showNotification('信件已寄出 ✉️', 'success');
 }
 

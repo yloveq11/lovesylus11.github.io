@@ -192,7 +192,10 @@ autoSendInterval: 5,
         partnerPokeCustomSoundUrl: '',
         soundVolume: 0.15,
         bottomCollapseMode: false,
-        emojiMixEnabled: true
+        emojiMixEnabled: true,
+        envReplyChance: 100,
+        envReplyMinH: 10,
+        envReplyMaxH: 24
             };
         }
 
