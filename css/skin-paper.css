@@ -497,7 +497,7 @@ body{
 /* 小问卷 卡片（lq-sv3-mark） */
 .lq-survey{
   width: min(60%, 232px);
-  margin: 8px auto;
+  margin: 8px 28px 8px auto;
   padding: 9px 9px 8px;
   border: 1px solid rgba(255, 255, 255, .92);
   border-radius: 16px;
@@ -580,7 +580,7 @@ body{
   padding: 5px 8px;
   border-radius: 9px;
   background: rgba(255, 233, 240, .9);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0;
   line-height: 1.4;
   color: #b84361;
@@ -610,9 +610,9 @@ body{
   text-align: center;
 }
 .lq-survey .lq-survey-wait .vv-i{ background: #f4dee5; color: #b99aa4; font-size: 9px; }
-.lq-survey .vv-t{ flex: 1 1 auto; min-width: 0; word-break: break-word; }
+.lq-survey .vv-t{ flex: 1 1 auto; min-width: 0; word-break: break-word; text-wrap: balance; line-height: 1.35; }
 .lq-survey .vv-t b{ font-weight: 700; }
-.lq-survey .vv-s{ flex: 0 0 auto; font-size: 10px; opacity: .72; }
+.lq-survey .vv-s{ flex: 0 0 auto; margin-left: 2px; font-size: 9.5px; opacity: .72; white-space: nowrap; }
 
 /* 小表单弹层 */
 .lq-fmask{
