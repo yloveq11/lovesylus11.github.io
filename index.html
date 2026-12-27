@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=56">
+    <link rel="stylesheet" href="css/skin-paper.css?v=59">
 
     <style id="css-live-preview-style">
 </style>
@@ -3421,6 +3421,270 @@
 .tvx-fc:nth-child(11n+5){ transform:rotate(-.8deg); }
 .tvx-three-item{ width:128px; }
 .tvx-img-s{ width:128px; height:218px; }
+/* ——— LQSET-V2：设置页按「一条一行」重排 ——— */
+.lqst-sec{ margin:10px 0 22px; }
+.lqst-sec:empty{ display:none; }
+
+/* 面板本身：透明、无卡片 */
+#lqAvBody .modal.lq-inline{
+  position:static !important; inset:auto !important; top:auto !important; left:auto !important;
+  width:100% !important; height:auto !important; padding:0 !important; margin:0 !important;
+  background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  display:block !important; z-index:auto !important; animation:none !important; overflow:visible !important;
+}
+#lqAvBody .modal.lq-inline > .modal-content{
+  position:static !important; inset:auto !important; width:auto !important; max-width:none !important;
+  height:auto !important; max-height:none !important; margin:0 !important; padding:0 !important;
+  background:transparent !important; border:none !important; border-radius:0 !important;
+  box-shadow:none !important; transform:none !important; opacity:1 !important;
+  display:block !important; overflow:visible !important; animation:none !important;
+}
+
+/* 各面板的大标题统一成小灰标题 */
+#lqAvBody .modal.lq-inline .cs-header,
+#lqAvBody .modal.lq-inline .modal-title,
+#lqAvBody .modal.lq-inline .dm-topbar{
+  background:none !important; border:none !important; box-shadow:none !important;
+  padding:0 2px 6px !important; margin:0 !important; min-height:0 !important;
+  display:flex !important; align-items:center !important; gap:6px !important;
+}
+#lqAvBody .modal.lq-inline .cs-header-title,
+#lqAvBody .modal.lq-inline .modal-title,
+#lqAvBody .modal.lq-inline .dm-topbar-title{
+  font:600 12px/1.4 var(--font-family) !important; color:#8d8272 !important;
+  letter-spacing:1.2px !important; display:flex !important; align-items:center !important; gap:6px !important;
+}
+#lqAvBody .modal.lq-inline .modal-title i,
+#lqAvBody .modal.lq-inline .cs-header-title i,
+#lqAvBody .modal.lq-inline .dm-topbar-title i{ font-size:12px !important; opacity:.55 !important; }
+#lqAvBody .modal.lq-inline .cs-header-top{ margin:0 !important; padding:0 !important; }
+
+/* 聊天面板：不要标签页，五个面板全部摊开 */
+#lqAvBody .modal.lq-inline .cs-tabs{ display:none !important; }
+#lqAvBody .modal.lq-inline .cs-panels{ display:block !important; }
+#lqAvBody .modal.lq-inline .cs-panel{
+  display:block !important; height:auto !important; max-height:none !important;
+  overflow:visible !important; padding:0 !important; border:none !important; background:none !important;
+}
+
+/* 小节标题 */
+#lqAvBody .modal.lq-inline .cs-group-label,
+#lqAvBody .modal.lq-inline .settings-section-title{
+  font:500 11.5px/1.4 var(--font-family) !important; color:#a2988a !important;
+  margin:14px 0 6px !important; padding:0 4px !important; letter-spacing:.4px !important;
+  display:flex !important; align-items:center !important; gap:5px !important; background:none !important;
+}
+#lqAvBody .modal.lq-inline .settings-section-title i{ font-size:11px !important; opacity:.5 !important; }
+
+/* 列表容器：一张白卡装若干行 */
+#lqAvBody .modal.lq-inline .cs-card,
+#lqAvBody .modal.lq-inline .settings-item-list,
+#lqAvBody .modal.lq-inline .settings-section{
+  background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:14px !important; box-shadow:0 8px 22px rgba(60,48,32,.08) !important;
+  padding:0 14px !important; margin:0 0 2px !important; overflow:hidden !important;
+}
+#lqAvBody .modal.lq-inline .settings-section{ padding:0 14px 4px !important; }
+
+/* 行：左边名字，右边开关 */
+#lqAvBody .modal.lq-inline .setting-pill-row,
+#lqAvBody .modal.lq-inline .settings-item{
+  display:flex !important; align-items:center !important; gap:8px !important;
+  min-height:46px !important; padding:0 !important; margin:0 !important;
+  background:none !important; border:none !important; border-bottom:1px solid rgba(160,140,110,.11) !important;
+  border-radius:0 !important; box-shadow:none !important; width:auto !important;
+}
+#lqAvBody .modal.lq-inline .setting-pill-row:last-child,
+#lqAvBody .modal.lq-inline .settings-item:last-child{ border-bottom:none !important; }
+#lqAvBody .modal.lq-inline .setting-pill-icon{ display:none !important; }
+#lqAvBody .modal.lq-inline .setting-pill-label{
+  flex:1 !important; font-size:13.5px !important; color:#3d372f !important;
+  font-weight:400 !important; line-height:1.35 !important;
+}
+#lqAvBody .modal.lq-inline .setting-pill-label span{ font-size:10.5px !important; color:#a2988a !important; }
+#lqAvBody .modal.lq-inline .setting-pill-switch{ flex:0 0 auto !important; }
+
+/* 滑块行 */
+#lqAvBody .modal.lq-inline .cs-slider-row{
+  display:flex !important; align-items:center !important; gap:10px !important;
+  min-height:46px !important; padding:0 !important;
+  border-bottom:1px solid rgba(160,140,110,.11) !important;
+}
+#lqAvBody .modal.lq-inline .cs-slider-row:last-child{ border-bottom:none !important; }
+#lqAvBody .modal.lq-inline .cs-slider-label{
+  flex:0 0 76px !important; width:76px !important; font-size:13.5px !important; color:#3d372f !important;
+  white-space:nowrap !important;
+}
+#lqAvBody .modal.lq-inline .cs-slider-val{
+  flex:0 0 52px !important; width:52px !important; text-align:right !important;
+  font-size:11.5px !important; color:#a2988a !important;
+}
+#lqAvBody .modal.lq-inline .cs-slider-row input[type="range"]{ flex:1 1 auto !important; min-width:0 !important; }
+
+/* 时间戳：一排小胶囊 */
+#lqAvBody .modal.lq-inline .cs-time-grid{
+  display:flex !important; flex-wrap:wrap !important; gap:6px !important;
+  padding:10px 0 !important; border:none !important;
+}
+#lqAvBody .modal.lq-inline #time-format-options .settings-item{
+  flex:0 0 auto !important; min-height:0 !important; height:auto !important;
+  padding:7px 10px !important; border:none !important; border-radius:10px !important;
+  background:rgba(160,140,110,.10) !important; gap:5px !important;
+  font-size:11.5px !important; color:#6b6256 !important;
+}
+#lqAvBody .modal.lq-inline #time-format-options .settings-item i{ font-size:10px !important; opacity:.45 !important; }
+#lqAvBody .modal.lq-inline #time-format-options .settings-item.active{
+  background:rgba(var(--accent-color-rgb),.14) !important; color:var(--accent-color) !important;
+}
+
+/* 音效区：select / 输入框收紧 */
+#lqAvBody .modal.lq-inline .cs-sound-inner{ padding:0 !important; }
+#lqAvBody .modal.lq-inline .cs-sound-inner .cs-slider-row{ border-bottom:1px solid rgba(160,140,110,.11) !important; }
+#lqAvBody .modal.lq-inline select,
+#lqAvBody .modal.lq-inline input[type="text"]{
+  border-radius:9px !important; font-size:12px !important; min-height:34px !important;
+}
+
+/* 外观设置：四张卡改成四行 */
+#lqAvBody .modal.lq-inline #appearance-nav-grid{
+  display:block !important; padding:0 !important; gap:0 !important;
+  background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:14px !important; overflow:hidden !important;
+}
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card{
+  display:flex !important; align-items:center !important; gap:10px !important;
+  min-height:46px !important; padding:0 14px !important; margin:0 !important;
+  border:none !important; border-bottom:1px solid rgba(160,140,110,.11) !important;
+  border-radius:0 !important; background:none !important; box-shadow:none !important;
+  font-size:13.5px !important; color:#3d372f !important; text-align:left !important;
+}
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card:last-child{ border-bottom:none !important; }
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card i{
+  font-size:13px !important; width:16px !important; color:#a2988a !important;
+  margin:0 !important; opacity:1 !important; background:none !important;
+}
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card span{ flex:1 !important; font-size:13.5px !important; }
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card::after{
+  content:'' !important; flex:0 0 auto !important;
+  width:6px !important; height:6px !important; margin-right:2px !important;
+  border-right:1.4px solid #c9bfae !important; border-bottom:1.4px solid #c9bef0;
+  border-bottom-color:#c9bfae !important; transform:rotate(-45deg) !important;
+}
+#lqAvBody .modal.lq-inline #gallery-banner-entry{
+  background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:14px !important; box-shadow:none !important; min-height:52px !important;
+  padding:0 14px !important; margin:0 0 8px !important;
+}
+
+/* 高级功能：图标小一点，右侧箭头，行分隔 */
+#lqAvBody .modal.lq-inline #advanced-modal .settings-item,
+#lqAvBody .modal.lq-inline .settings-item{ font-size:13.5px !important; color:#3d372f !important; }
+/* 高级功能那个两列大图标网格 → 单列一行一项 */
+#lqAvBody .modal.lq-inline .settings-item-list,
+#lqAvBody .modal.lq-inline #advanced-modal .settings-item-list{
+  display:block !important; grid-template-columns:none !important;
+  background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:14px !important; overflow:hidden !important; padding:0 !important;
+}
+#lqAvBody .modal.lq-inline .settings-item-list .settings-item{
+  display:flex !important; flex-direction:row !important; align-items:center !important;
+  justify-content:flex-start !important; text-align:left !important; gap:9px !important;
+  min-height:46px !important; padding:0 14px !important; margin:0 !important;
+  border:none !important; border-bottom:1px solid rgba(160,140,110,.11) !important;
+  border-radius:0 !important; background:none !important; box-shadow:none !important;
+  font-size:13.5px !important; color:#3d372f !important;
+}
+#lqAvBody .modal.lq-inline .settings-item-list .settings-item:last-child{ border-bottom:none !important; }
+#lqAvBody .modal.lq-inline .settings-item-list .settings-item i{
+  font-size:13px !important; width:16px !important; height:auto !important; line-height:1 !important;
+  color:#a2988a !important; background:none !important; border-radius:0 !important; margin:0 !important;
+}
+#lqAvBody .modal.lq-inline .settings-item-list .settings-item span{ flex:1 1 auto !important; text-align:left !important; }
+#lqAvBody .modal.lq-inline #advanced-modal .settings-item i{
+  font-size:13px !important; width:16px !important; color:#a2988a !important;
+  background:none !important; box-shadow:none !important; margin:0 !important;
+}
+#lqAvBody .modal.lq-inline #advanced-modal .settings-item span{ flex:1 !important; }
+#lqAvBody .modal.lq-inline .settings-item-list .settings-item::after,
+#lqAvBody .modal.lq-inline #advanced-modal .settings-item::after{
+  content:'\203A' !important; display:block !important; flex:0 0 auto !important;
+  position:static !important; inset:auto !important; opacity:1 !important; transition:none !important;
+  width:auto !important; height:auto !important; box-sizing:border-box !important;
+  font:400 16px/1 var(--font-family) !important; color:#cfc5b4 !important;
+  border:none !important; background:none !important; transform:none !important;
+  margin:0 2px 0 0 !important; padding:0 !important;
+}
+
+/* 数据管理 */
+#lqAvBody .modal.lq-inline .dm-topbar-close,
+#lqAvBody .modal.lq-inline .dm-topbar-back{ display:none !important; }
+#lqAvBody .modal.lq-inline .dm-body{ padding:0 !important; }
+#lqAvBody .modal.lq-inline .dm-storage-card,
+#lqAvBody .modal.lq-inline .dm-card{
+  background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:14px !important; box-shadow:none !important; padding:14px !important; margin:0 0 12px !important;
+}
+#lqAvBody .modal.lq-inline .dm-stats-grid{ gap:8px !important; }
+#lqAvBody .modal.lq-inline .dm-stat-block{
+  background:rgba(160,140,110,.09) !important; border-radius:12px !important; padding:10px 8px !important;
+}
+
+/* 通用：面板里所有按钮/开关保持圆润 */
+#lqAvBody .modal.lq-inline .modal-btn{ border-radius:10px !important; }
+/* 问卷 / 拼字卡 已经提到顶部，这里那份不再重复显示 */
+#lqAvBody .modal.lq-inline #lq2-set-more{ display:none !important; }
+
+#lqAvBody .modal.lq-inline .modal-btn{
+  padding:5px 10px !important; font-size:11.5px !important; min-height:0 !important; line-height:1.4 !important;
+}
+
+/* 聊天设置标题旁那个小圆图标去掉 */
+#lqAvBody .modal.lq-inline .cs-header-icon{ display:none !important; }
+
+/* 时间戳一排不换行，可以左右滑 */
+#lqAvBody .modal.lq-inline .cs-time-grid{
+  flex-wrap:nowrap !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch !important;
+  padding:11px 0 !important;
+}
+#lqAvBody .modal.lq-inline .cs-time-grid::-webkit-scrollbar{ display:none !important; }
+
+/* 外观设置四张卡：横排一行（原来是竖着堆） */
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card{
+  flex-direction:row !important; justify-content:flex-start !important;
+  align-items:center !important; text-align:left !important;
+}
+#lqAvBody .modal.lq-inline #appearance-nav-grid .settings-card span{ flex:1 1 auto !important; text-align:left !important; }
+
+/* 聊天昵称：两个大卡改成两行 */
+#lqAvBody .modal.lq-inline .cs-name-row{
+  display:block !important; gap:0 !important;
+  background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:14px !important; overflow:hidden !important; padding:0 14px !important;
+}
+#lqAvBody .modal.lq-inline .cs-name-btn{
+  display:flex !important; flex-direction:row !important; align-items:center !important;
+  justify-content:flex-start !important; gap:9px !important; width:100% !important;
+  min-height:46px !important; padding:0 !important; margin:0 !important;
+  border:none !important; border-bottom:1px solid rgba(160,140,110,.11) !important;
+  border-radius:0 !important; background:none !important; box-shadow:none !important;
+  font-size:13.5px !important; color:#3d372f !important;
+}
+#lqAvBody .modal.lq-inline .cs-name-btn:last-child{ border-bottom:none !important; }
+#lqAvBody .modal.lq-inline .cs-name-btn i{
+  font-size:13px !important; width:16px !important; color:#a2988a !important;
+  background:none !important; margin:0 !important;
+}
+#lqAvBody .modal.lq-inline .cs-name-btn span{ flex:1 !important; text-align:left !important; }
+
+/* 任何还在用大卡片的地方都压成一行 */
+#lqAvBody .modal.lq-inline .settings-card{
+  display:flex !important; flex-direction:row !important; align-items:center !important;
+  justify-content:flex-start !important; gap:9px !important;
+  min-height:46px !important; padding:0 14px !important; margin:0 !important;
+  border:none !important; border-bottom:1px solid rgba(160,140,110,.11) !important;
+  border-radius:0 !important; background:none !important; box-shadow:none !important;
+  font-size:13.5px !important; color:#3d372f !important; text-align:left !important;
+}
 </style>
 </head>
 <body>
@@ -3944,9 +4208,9 @@
         if (!v) return;
         v.classList.remove('on');
         v.setAttribute('aria-hidden', 'true');
+        lqUnhostModal();
         var b = document.getElementById('lqAvBody');
         if (b) { b.classList.remove('lq-av-hosted'); b.innerHTML = ''; }
-        lqUnhostModal();
         APV_KEY = '';
     }
     window.lqClosePage = lqClosePage;
@@ -4571,6 +4835,44 @@
             '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" data-unit="' + unit + '">' +
             '</div>';
     }
+    function lqstFmtVal(fmt, v) {
+        v = Number(v) || 0;
+        if (fmt === 'sec') {
+            var s2 = v / 1000;
+            return s2 >= 60 ? (s2 / 60).toFixed(1) + '分' : (Math.round(s2 * 10) / 10) + 's';
+        }
+        if (fmt === 'pct') return Math.round(v) + '%';
+        if (fmt === 'int') return Math.round(v) + '句';
+        return String(v);
+    }
+
+    /* 直接读写 settings 的滑块（问卷等待、拼字卡句数这类） */
+    function lqstSlideS(id, key, name, desc, min, max, step, fmt) {
+        var s = (typeof settings !== 'undefined' && settings) ? settings : {};
+        var val = (typeof s[key] === 'number') ? s[key] : min;
+        return '<div class="lqst-slide">' +
+            '<div class="lqst-sl-top"><span class="lqst-sl-nm">' + name + '</span>' +
+                '<span class="lqst-sl-v" id="' + id + 'V">' + lqstFmtVal(fmt, val) + '</span></div>' +
+            (desc ? '<div class="lqst-sl-ds">' + desc + '</div>' : '') +
+            '<input type="range" id="' + id + '" data-skey="' + key + '" data-fmt="' + fmt + '"' +
+            ' min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '">' +
+            '</div>';
+    }
+
+    /* 直接读写 settings 的开关 */
+    function lqstSwitchS(id, key, name, desc) {
+        var s = (typeof settings !== 'undefined' && settings) ? settings : {};
+        var on = !!s[key];
+        return '<div class="lqst-row" style="cursor:default;">' +
+            '<span class="lqst-tx"><span class="lqst-nm">' + name + '</span>' +
+            (desc ? '<span class="lqst-ds">' + desc + '</span>' : '') + '</span>' +
+            '<label class="notif-toggle-switch" style="position:relative;display:inline-block;width:44px;height:24px;flex:0 0 auto;">' +
+                '<input type="checkbox" id="' + id + '" data-skey="' + key + '" data-kind="bool"' +
+                (on ? ' checked' : '') + ' style="opacity:0;width:0;height:0;">' +
+                '<span class="notif-toggle-slider"></span>' +
+            '</label></div>';
+    }
+
     function lqstRow(ic, name, desc, val, act) {
         return '<div class="lqst-row" data-lqst="' + act + '">' +
             '<span class="lqst-ic">' + ic + '</span>' +
@@ -4596,56 +4898,126 @@
 
         var h = '';
 
-        h += '<div class="lqst-group"><div class="lqst-hd">传 讯</div>' +
+        h += '<div class="lqst-group"><div class="lqst-hd">常 用 · 传 讯</div>' +
             lqstSlide('lqstMinS', '最快回复', '你发消息后，TA 最快多久回', minS, 0, 120, 1, ' 秒') +
             lqstSlide('lqstMaxS', '最慢回复', '再快也不会超过这个时间', maxS, 0, 300, 1, ' 秒') +
             lqstSlide('lqstNoRep', '不回复概率', 'TA 看完不回你的概率', noRep, 0, 100, 1, '%') +
             lqstSlide('lqstFont', '聊天字号', '消息文字大小', fs, 12, 22, 1, ' px') +
-            lqstRow(LQST_ICONS.chat, '气泡与字体样式', '打开完整聊天设置面板', '', 'panel') +
             '</div>';
 
         h += '<div class="lqst-group"><div class="lqst-hd">信 封 投 递</div>' +
             lqstSlide('lqstChance', '对方回信概率', '寄一封信，TA 有多大概率回你', chance, 0, 100, 5, '%') +
             lqstSlide('lqstMinH', '回信最快', '最快几小时收到回信', minH, 1, 72, 1, ' 小时') +
             lqstSlide('lqstMaxH', '回信最慢', '最慢几小时收到回信', maxH, 1, 120, 1, ' 小时') +
-            lqstRow(LQST_ICONS.mail, '去写信', '写一封新的信', '', 'letter') +
             '</div>';
 
-        h += '<div class="lqst-group"><div class="lqst-hd">功 能</div>' +
-            lqstRow(LQST_ICONS.app, '字卡库', '管理传讯用的字卡', '', 'cards') +
-            lqstRow(LQST_ICONS.app, '一起听', '和 TA 听歌', '', 'listen') +
-            lqstRow(LQST_ICONS.app, '问卷', '发问卷给她', '', 'survey') +
-            lqstRow(LQST_ICONS.app, '塔罗 / 占卜', '每日运势与抽牌', '', 'tarot') +
-            lqstRow(LQST_ICONS.app, '来电', '通话', '', 'call') +
-            lqstRow(LQST_ICONS.app, '心情', '记录心情', '', 'mood') +
-            lqstRow(LQST_ICONS.app, '纪念日', '倒数与纪念', '', 'date') +
+        /* 原来那个设置面板里的四块，原样搬到这里，平铺 */
+        /* 后来加的功能，放它们自己的参数，不放跳转 */
+        h += '<div class="lqst-group"><div class="lqst-hd">问 卷 · 拼 字 卡</div>' +
+            lqstSlideS('lqstSvMin', 'surveyDelayMin', '问卷 · 最短等待', '问卷发出去后，对方在这段时间里选答案', 1000, 60000, 1000, 'sec') +
+            lqstSlideS('lqstSvMax', 'surveyDelayMax', '问卷 · 最长等待', '', 1000, 300000, 1000, 'sec') +
+            lqstSwitchS('lqstMergeOn', 'cardMergeEnabled', '开启拼字卡', '对方有概率把几句字卡拼成一条发') +
+            lqstSlideS('lqstMergeChance', 'cardMergeChance', '拼的概率', '', 5, 100, 5, 'pct') +
+            lqstSlideS('lqstMergeMin', 'cardMergeMin', '最少几句', '', 2, 6, 1, 'int') +
+            lqstSlideS('lqstMergeMax', 'cardMergeMax', '最多几句', '', 2, 8, 1, 'int') +
             '</div>';
 
-        h += '<div class="lqst-group"><div class="lqst-hd">外 观</div>' +
-            lqstRow(LQST_ICONS.look, '深浅模式', dark ? '当前：深色' : '当前：浅色', dark ? '深色' : '浅色', 'theme') +
-            lqstRow(LQST_ICONS.look, '壁纸与装扮', '换壁纸、改桌面', '', 'skin') +
-            lqstRow(LQST_ICONS.app, '小组件', '桌面小组件管理', '', 'widget') +
-            '</div>';
+        h += lqstSec('chat');
+        h += lqstSec('look');
+        h += lqstSec('adv');
+        h += lqstSec('data');
 
-        h += '<div class="lqst-group"><div class="lqst-hd">其 他</div>' +
-            lqstRow(LQST_ICONS.more, '完整设置面板', '音效、头像、备份等全部选项', '', 'panel') +
+        h += '<div class="lqst-group"><div class="lqst-hd">维 护</div>' +
             lqstRow(LQST_ICONS.more, '清除缓存并更新', '上传了新文件但界面没变，点这里', '', 'purge') +
             '</div>';
 
-        h += '<div class="lqst-tip">拖动滑块即时生效，数值会自动保存</div>';
+        h += '<div class="lqst-tip">上面滑块改完立刻生效；下面是原来那个设置面板里的四块，原封不动全部铺在这里，一条一条往下滑就能改。</div>';
 
         host.innerHTML = h;
         lqstBind();
+        lqstMountPanels();
+    }
+
+    /* 原面板分区容器（面板自带标题，这里只留位置） */
+    function lqstSec(key) {
+        return '<div class="lqst-sec" data-lqslot="' + key + '"></div>';
+    }
+
+    /* 把原来四个设置面板整块搬进页面（DOM 直接搬，控件和事件原样保留） */
+    function lqstMountPanels() {
+        var MAP = [
+            ['chat', 'chat-settings', 'chat-modal'],
+            ['look', 'appearance-settings', 'appearance-modal'],
+            ['adv', 'advanced-settings', 'advanced-modal'],
+            ['data', 'data-settings', 'data-modal']
+        ];
+        for (var i = 0; i < MAP.length; i++) {
+            var slot = document.querySelector('[data-lqslot="' + MAP[i][0] + '"]');
+            var m = document.getElementById(MAP[i][2]);
+            if (!slot || !m) continue;
+            if (!m._lqHome) m._lqHome = m.parentNode;
+            try {
+                var card = document.getElementById(MAP[i][1]);
+                if (card) card.click();          /* 借原逻辑把开关/数值同步到界面 */
+            } catch (e) {}
+            try { if (typeof hideModal === 'function') hideModal(m); } catch (e2) {}
+            slot.appendChild(m);
+            m.classList.remove('lq-in-app');
+            m.classList.add('lq-inline');
+            m.style.display = 'block';
+            /* 面板底部的「返回 / 关闭」按钮在这里没用，直接按掉，免得误触 */
+            lqstKillChrome(m);
+            (function (panel) {
+                setTimeout(function () { lqstKillChrome(panel); }, 260);
+                setTimeout(function () { lqstKillChrome(panel); }, 900);
+            })(m);
+        }
+        try { document.body.style.overflow = ''; document.body.classList.remove('modal-open'); } catch (e) {}
+    }
+
+    /* 隐藏搬进来的面板里那些「返回 / 关闭 / ×」，它们在这个页面里没用 */
+    function lqstKillChrome(m) {
+        if (!m) return;
+        try {
+            var sel = '.modal-buttons, .cs-footer, #close-data, #back-data, .dm-topbar-close, .dm-topbar-back';
+            var btns = m.querySelectorAll(sel);
+            for (var k = 0; k < btns.length; k++) {
+                btns[k].style.setProperty('display', 'none', 'important');
+            }
+        } catch (e) {}
     }
 
     function LQST_round(n) { return Math.round(Number(n) || 0); }
 
     function lqstBind() {
         var host = document.getElementById('lqAvBody');
-        if (!host || host.__lqstBound) return;
-        host.__lqstBound = true;
+        if (!host) return;
 
-        function bindRange(id, apply, toVal) {
+        /* 直连 settings 的行，每次渲染重绑 */
+        try {
+            var sEls = host.querySelectorAll('[data-skey]');
+            for (var si2 = 0; si2 < sEls.length; si2++) {
+                (function (el) {
+                    var key = el.getAttribute('data-skey');
+                    var fmt = el.getAttribute('data-fmt') || '';
+                    var isBool = el.getAttribute('data-kind') === 'bool';
+                    el.addEventListener(isBool ? 'change' : 'input', function () {
+                        if (typeof settings === 'undefined' || !settings) return;
+                        if (isBool) {
+                            settings[key] = !!el.checked;
+                        } else {
+                            settings[key] = parseInt(el.value, 10) || 0;
+                            var vv = document.getElementById(el.id + 'V');
+                            if (vv) vv.textContent = lqstFmtVal(fmt, el.value);
+                        }
+                        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+                    });
+                })(sEls[si2]);
+            }
+        } catch (e) {}
+
+        /* 滑块每次重新渲染都要重绑（元素是新建的） */
+        function bindRange(id, apply) {
             var el = document.getElementById(id);
             var lab = document.getElementById(id + 'V');
             if (!el || !lab) return;
@@ -4661,6 +5033,15 @@
                 apply(v, true);
             });
         }
+        function maxSVal() { return Number((document.getElementById('lqstMaxS') || {}).value || 0); }
+        function syncMax(v) {
+            var m = document.getElementById('lqstMaxS');
+            if (m) { m.value = v; var l = document.getElementById('lqstMaxSV'); if (l) l.textContent = v + ' 秒'; }
+        }
+        function syncMinH(v) {
+            var m = document.getElementById('lqstMinH');
+            if (m) { m.value = v; var l = document.getElementById('lqstMinHV'); if (l) l.textContent = v + ' 小时'; }
+        }
 
         bindRange('lqstMinS', function (v, done) {
             if (maxSVal() < v) { lqSaveCfg({ replyDelayMin: v * 1000, replyDelayMax: v * 1000 }); syncMax(v); }
@@ -4669,7 +5050,7 @@
         });
         bindRange('lqstMaxS', function (v, done) {
             var mn = Number((document.getElementById('lqstMinS') || {}).value || 0);
-            if (v < mn) { lqSaveCfg({ replyDelayMax: mn * 1000 }); }
+            if (v < mn) lqSaveCfg({ replyDelayMax: mn * 1000 });
             else lqSaveCfg({ replyDelayMax: v * 1000 });
             if (done) lqSay('已保存');
         });
@@ -4687,41 +5068,24 @@
         });
         bindRange('lqstMinH', function (v, done) {
             var mx = Number((document.getElementById('lqstMaxH') || {}).value || 24);
-            if (mx < v) lqSaveCfg({ envReplyMinH: v, envReplyMaxH: v });
+            if (mx < v) { lqSaveCfg({ envReplyMinH: v, envReplyMaxH: v }); }
             else lqSaveCfg({ envReplyMinH: v });
             if (done) lqSay('已保存');
         });
         bindRange('lqstMaxH', function (v, done) {
             var mn = Number((document.getElementById('lqstMinH') || {}).value || 1);
-            if (v < mn) lqSaveCfg({ envReplyMaxH: mn });
+            if (v < mn) { lqSaveCfg({ envReplyMaxH: mn }); syncMinH(mn); }
             else lqSaveCfg({ envReplyMaxH: v });
             if (done) lqSay('已保存');
         });
 
-        function maxSVal() { return Number((document.getElementById('lqstMaxS') || {}).value || 0); }
-        function syncMax(v) {
-            var m = document.getElementById('lqstMaxS');
-            if (m) { m.value = v; var l = document.getElementById('lqstMaxSV'); if (l) l.textContent = v + ' 秒'; }
-        }
-
+        if (host.__lqstBound) return;
+        host.__lqstBound = true;
         host.addEventListener('click', function (e) {
             var row = e.target.closest('[data-lqst]');
             if (!row) return;
             var act = row.getAttribute('data-lqst');
-            if (act === 'panel') { lqstOpenPanel(); return; }
             if (act === 'purge') { lqPurge(); return; }
-            if (act === 'letter') { LQV.tab = 'write'; LQV.detail = null; lqOpenPage('letter'); return; }
-            if (act === 'theme') {
-                try { clickId('theme-toggle'); } catch (e2) {}
-                setTimeout(function () { lqClosePage(); setTimeout(function () { lqOpenPage('settings'); }, 90); }, 140);
-                return;
-            }
-            /* 其余统一交给桌面分发（skin / widget / listen 都在 lqTap 里处理） */
-            if (act === 'skin' || act === 'widget' || act === 'listen') {
-                lqClosePage();
-                setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
-                return;
-            }
             lqClosePage();
             setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
         });
@@ -4749,7 +5113,8 @@
         } catch (e) { go(); }
     }
 
-    function lqstOpenPanel() {        var ok = false;
+    function lqstOpenPanel() {
+        var ok = false;
         try { ok = lqHostModal('settings'); } catch (e) { ok = false; }
         if (!ok) { lqSay('完整面板打不开，去聊天页的设置里看'); return; }
         setTimeout(function () {
@@ -4775,12 +5140,13 @@
     function lqUnhostModal() {
         var v = document.getElementById('lqAppView');
         if (!v) return;
-        var hosted = v.querySelectorAll('.lq-in-app');
+        var hosted = v.querySelectorAll('.lq-in-app, .lq-inline');
         for (var i = 0; i < hosted.length; i++) {
             var m = hosted[i];
             var home = m._lqHome || document.body;
             try { home.appendChild(m); } catch (e) {}
             m.classList.remove('lq-in-app');
+            m.classList.remove('lq-inline');
             m.style.display = 'none';
             m.style.opacity = '';
         }
@@ -9072,7 +9438,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=33"></script> 
+    <script src="js/games.js?v=36"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -9950,6 +10316,9 @@
     </div>
 
 <script src="js/listen.js?v=33"></script>
+
+
+
 
 </body>
 </html>
