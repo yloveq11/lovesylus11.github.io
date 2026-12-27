@@ -453,10 +453,10 @@
 
 
 
-        /* 全宽卡片始终左右居中，忽略保存的 x */
+        /* 全宽卡片：左右各内缩 7px，永远居中，比占满整行小一点 */
         #loveq-desk-layer .lq-wg-wrap.lq-full{
-            left:0 !important;
-            right:0 !important;
+            left:7px !important;
+            right:7px !important;
             width:auto !important;
         }
         /* ===== 把原站弹窗装进 App 页 ===== */
@@ -4300,10 +4300,7 @@
         for (var _wi = 0; _wi < _ws.length; _wi++) {
             try { pushIcons(_ws[_wi]); } catch (e) {}
         }
-        for (var q = 0; q < gs.length; q++) {
-            ensureHeight(gs[q]);
-            try { compactPage(q); } catch (e) {}
-        }
+        for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
         try { lqHealIcons(); } catch (e) {}
@@ -4750,7 +4747,9 @@
                 var first = -1;
                 for (var m = 0; m < col.length; m++) {
                     var ay0 = col[m].offsetTop || 0;
-                    if (ay0 + col[m].offsetHeight > wy && ay0 < wyEnd) { first = m; break; }
+                    var ah0 = col[m].offsetHeight || 96;
+                    /* 只有和组件矩形真的重叠才动，避免每次渲染再往下推一格 */
+                    if (ay0 < wy + wh && ay0 + ah0 > wy) { first = m; break; }
                 }
                 if (first < 0) continue;
                 var yy = wyEnd;
@@ -4776,10 +4775,23 @@
 
     /* 点空白退出编辑 */
     if (pagesEl) {
+        var __tapT = 0, __tapX = 0, __tapY = 0;
         pagesEl.addEventListener('pointerdown', function (e) {
+            /* 双击桌面空白：把这一页的图标按手机那样压紧成 4 列，补掉空洞 */
+            var onEmpty = !(e.target.closest && e.target.closest('.lq-app,.lq-wg-wrap,.lq-wg-close,.lq-wg-edit'));
+            if (onEmpty && !draggingEl) {
+                var nowT = Date.now();
+                if (nowT - __tapT < 340 && Math.abs(e.clientX - __tapX) < 26 && Math.abs(e.clientY - __tapY) < 26) {
+                    __tapT = 0;
+                    try { compactPage(curPage()); } catch (err) {}
+                    try { loveqToast('这一页已经对齐了'); } catch (err) {}
+                    return;
+                }
+                __tapT = nowT; __tapX = e.clientX; __tapY = e.clientY;
+            }
             if (!layer.classList.contains('lq-edit')) return;
             if (draggingEl) return;
-            if (e.target.closest && e.target.closest('.lq-app,.lq-wg-wrap,.lq-wg-close,.lq-wg-edit')) return;
+            if (!onEmpty) return;
             layer.classList.remove('lq-edit');
         });
         var stTimer = null;
@@ -8074,6 +8086,6 @@
         </div>
     </div>
 
-<script src="js/listen.js?v=31"></script>
+<script src="js/listen.js?v=32"></script>
 </body>
 </html>
