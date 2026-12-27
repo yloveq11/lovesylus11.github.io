@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=61">
+    <link rel="stylesheet" href="css/skin-paper.css?v=62">
 
     <style id="css-live-preview-style">
 </style>
@@ -3440,6 +3440,35 @@
 .tvx-fc:nth-child(11n+5){ transform:rotate(-.8deg); }
 .tvx-three-item{ width:128px; }
 .tvx-img-s{ width:128px; height:218px; }
+/* ——— LQSET-V3：一个模块一个界面 ——— */
+.lqst-page-hd{ display:flex; align-items:center; gap:10px; margin:2px 2px 12px; flex:0 0 auto; }
+.lqst-page-hd .lqst-back{
+  flex:0 0 auto; margin-left:auto; width:auto; height:28px; padding:0 12px;
+  border:none; border-radius:14px; background:rgba(255,255,255,.62); color:#7a6a52;
+  font-size:12px; line-height:1; letter-spacing:.4px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  box-shadow:0 6px 16px rgba(60,48,32,.09);
+}
+/* 搬进页面后不要淡入动画的残留半透明 */
+#lqAvBody .modal.lq-inline, 
+#lqAvBody .modal.lq-inline .modal-content{
+  opacity:1 !important; transform:none !important; filter:none !important;
+}
+/* 面板自带的重复大标题在这里没意义，藏掉 */
+#lqAvBody .modal.lq-inline .cs-header,
+#lqAvBody .modal.lq-inline .modal-title,
+#lqAvBody .modal.lq-inline .dm-topbar{ display:none !important; }
+/* 时间戳别再被裁，放不下就换行 */
+#lqAvBody .modal.lq-inline .cs-time-grid{
+  display:flex !important; flex-wrap:wrap !important; overflow:visible !important;
+  gap:8px !important; height:auto !important;
+}
+#lqAvBody .modal.lq-inline .cs-time-grid > *{ flex:0 0 auto !important; }
+.lqst-page-hd .lqst-back:active{ transform:scale(.94); }
+.lqst-page-hd .lqst-page-tt{ font-size:15px; font-weight:600; color:#4a3f2f; letter-spacing:.5px; }
+.lqst-page-hd .lqst-page-ds{ font-size:11px; color:#a09484; margin-left:auto; }
+.lqst-row .lqst-go{ color:#c3b7a4; font-size:15px; flex:0 0 auto; }
+
 /* ——— LQSET-V2：设置页按「一条一行」重排 ——— */
 .lqst-sec{ margin:10px 0 22px; }
 .lqst-sec:empty{ display:none; }
@@ -4901,9 +4930,60 @@
             '</div>';
     }
 
+    var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
+
+    var LQST_MODS = [
+        ['传 讯 · 字 卡', [
+            ['chat', '常用 · 传讯', '回复速度、不回复概率、聊天字号'],
+            ['env', '信封投递', '对方回信概率、回信时间'],
+            ['survey', '问卷 · 拼字卡', '问卷等待时间、拼字卡句数']
+        ]],
+        ['界 面 · 声 音', [
+            ['chatp', '聊天设置', '已读回执、回复样式、时间格式'],
+            ['sound', '消息音效', '收发消息的提示音'],
+            ['show', '显示 · 昵称', '气泡显示、梦角与我的名字'],
+            ['look', '外观设置', '主题、字体背景、气泡样式、头像']
+        ]],
+        ['高 级 · 数 据', [
+            ['adv', '高级功能', '自定义回复、统计、纪念日、心情等'],
+            ['data', '数据管理', '存储占用、备份与恢复'],
+            ['maint', '维护', '清除缓存并更新']
+        ]]
+    ];
+
+    var LQST_TITLES = {
+        chat: ['常用 · 传讯', '聊天里最常用的几个数值'],
+        env: ['信封投递', '寄信之后对方怎么回'],
+        survey: ['问卷 · 拼字卡', '问卷等你多久、字卡怎么拼'],
+        chatp: ['聊天设置', '显示与节奏相关的开关'],
+        sound: ['消息音效', '发消息和收消息的提示音'],
+        show: ['显示 · 昵称', '气泡里显示什么、叫你什么'],
+        look: ['外观设置', '主题、字体背景、气泡、头像'],
+        adv: ['高级功能', '各功能的总开关'],
+        data: ['数据管理', '存储、备份、恢复'],
+        maint: ['维护', '清缓存之类的杂事']
+    };
+
+    function lqstMod(ic, name, desc, key) {
+        return '<div class="lqst-row" data-lqstmod="' + key + '">' +
+            '<span class="lqst-ic">' + ic + '</span>' +
+            '<span class="lqst-tx"><span class="lqst-nm">' + name + '</span>' +
+                (desc ? '<span class="lqst-ds">' + desc + '</span>' : '') + '</span>' +
+            '<span class="lqst-go">›</span>' +
+            '</div>';
+    }
+
+    function lqstGoto(key) {
+        LQST_PAGE = key || null;
+        renderSettingsApp();
+    }
+
     function renderSettingsApp() {
         var host = document.getElementById('lqAvBody');
         if (!host) return;
+
+        /* 先把上次搬进来的面板放回原位，否则下面清空会被一起销毁 */
+        lqstUnmountPanels();
 
         var minS = Math.round(lqCfg('replyDelayMin', 3000) / 1000);
         var maxS = Math.round(lqCfg('replyDelayMax', 7000) / 1000);
@@ -4912,49 +4992,76 @@
         var minH = LQST_round(lqCfg('envReplyMinH', 10));
         var maxH = LQST_round(lqCfg('envReplyMaxH', 24));
         var fs = lqCfg('fontSize', 16);
-        var dark = false;
-        try { dark = !!(settings && settings.isDarkMode); } catch (e) {}
 
         var h = '';
 
-        h += '<div class="lqst-group"><div class="lqst-hd">常 用 · 传 讯</div>' +
-            lqstSlide('lqstMinS', '最快回复', '你发消息后，TA 最快多久回', minS, 0, 120, 1, ' 秒') +
-            lqstSlide('lqstMaxS', '最慢回复', '再快也不会超过这个时间', maxS, 0, 300, 1, ' 秒') +
-            lqstSlide('lqstNoRep', '不回复概率', 'TA 看完不回你的概率', noRep, 0, 100, 1, '%') +
-            lqstSlide('lqstFont', '聊天字号', '消息文字大小', fs, 12, 22, 1, ' px') +
-            '</div>';
+        /* ===== 首页：只有模块列表 ===== */
+        if (!LQST_PAGE) {
+            for (var g = 0; g < LQST_MODS.length; g++) {
+                h += '<div class="lqst-group"><div class="lqst-hd">' + LQST_MODS[g][0] + '</div>';
+                var items = LQST_MODS[g][1];
+                for (var k = 0; k < items.length; k++) {
+                    var ico = LQST_ICONS.more;
+                    var kk = items[k][0];
+                    if (kk === 'chat' || kk === 'chatp') ico = LQST_ICONS.chat;
+                    else if (kk === 'env') ico = LQST_ICONS.mail;
+                    else if (kk === 'look' || kk === 'show') ico = LQST_ICONS.look;
+                    else if (kk === 'survey' || kk === 'sound') ico = LQST_ICONS.app;
+                    h += lqstMod(ico, items[k][1], items[k][2], kk);
+                }
+                h += '</div>';
+            }
+            h += '<div class="lqst-tip">点任意一行进去改，改完点左上角返回。这里只放这个功能自己的数值和开关。</div>';
+            host.innerHTML = h;
+            lqstBind();
+            return;
+        }
 
-        h += '<div class="lqst-group"><div class="lqst-hd">信 封 投 递</div>' +
-            lqstSlide('lqstChance', '对方回信概率', '寄一封信，TA 有多大概率回你', chance, 0, 100, 5, '%') +
-            lqstSlide('lqstMinH', '回信最快', '最快几小时收到回信', minH, 1, 72, 1, ' 小时') +
-            lqstSlide('lqstMaxH', '回信最慢', '最慢几小时收到回信', maxH, 1, 120, 1, ' 小时') +
-            '</div>';
+        /* ===== 模块页 ===== */
+        var tt = LQST_TITLES[LQST_PAGE] || ['设置', ''];
+        h += '<div class="lqst-page-hd">' +
+                '<span class="lqst-page-tt">' + tt[0] + '</span>' +
+                '<button class="lqst-back" id="lqstBack" type="button">‹ 返回</button>' +
+             '</div>';
 
-        /* 原来那个设置面板里的四块，原样搬到这里，平铺 */
-        /* 后来加的功能，放它们自己的参数，不放跳转 */
-        h += '<div class="lqst-group"><div class="lqst-hd">问 卷 · 拼 字 卡</div>' +
-            lqstSlideS('lqstSvMin', 'surveyDelayMin', '问卷 · 最短等待', '问卷发出去后，对方在这段时间里选答案', 1000, 60000, 1000, 'sec') +
-            lqstSlideS('lqstSvMax', 'surveyDelayMax', '问卷 · 最长等待', '', 1000, 300000, 1000, 'sec') +
-            lqstSwitchS('lqstMergeOn', 'cardMergeEnabled', '开启拼字卡', '对方有概率把几句字卡拼成一条发') +
-            lqstSlideS('lqstMergeChance', 'cardMergeChance', '拼的概率', '', 5, 100, 5, 'pct') +
-            lqstSlideS('lqstMergeMin', 'cardMergeMin', '最少几句', '', 2, 6, 1, 'int') +
-            lqstSlideS('lqstMergeMax', 'cardMergeMax', '最多几句', '', 2, 8, 1, 'int') +
-            '</div>';
-
-        h += lqstSec('chat');
-        h += lqstSec('look');
-        h += lqstSec('adv');
-        h += lqstSec('data');
-
-        h += '<div class="lqst-group"><div class="lqst-hd">维 护</div>' +
-            lqstRow(LQST_ICONS.more, '清除缓存并更新', '上传了新文件但界面没变，点这里', '', 'purge') +
-            '</div>';
-
-        h += '<div class="lqst-tip">上面滑块改完立刻生效；下面是原来那个设置面板里的四块，原封不动全部铺在这里，一条一条往下滑就能改。</div>';
+        if (LQST_PAGE === 'chat') {
+            h += '<div class="lqst-group">' +
+                lqstSlide('lqstMinS', '最快回复', '你发消息后，TA 最快多久回', minS, 0, 120, 1, ' 秒') +
+                lqstSlide('lqstMaxS', '最慢回复', '再快也不会超过这个时间', maxS, 0, 300, 1, ' 秒') +
+                lqstSlide('lqstNoRep', '不回复概率', 'TA 看完不回你的概率', noRep, 0, 100, 1, '%') +
+                lqstSlide('lqstFont', '聊天字号', '消息文字大小', fs, 12, 22, 1, ' px') +
+                '</div>';
+        } else if (LQST_PAGE === 'env') {
+            h += '<div class="lqst-group">' +
+                lqstSlide('lqstChance', '对方回信概率', '寄一封信，TA 有多大概率回你', chance, 0, 100, 5, '%') +
+                lqstSlide('lqstMinH', '回信最快', '最快几小时收到回信', minH, 1, 72, 1, ' 小时') +
+                lqstSlide('lqstMaxH', '回信最慢', '最慢几小时收到回信', maxH, 1, 120, 1, ' 小时') +
+                '</div>';
+        } else if (LQST_PAGE === 'survey') {
+            h += '<div class="lqst-group">' +
+                lqstSlideS('lqstSvMin', 'surveyDelayMin', '问卷 · 最短等待', '发出去后，对方在这段时间里选答案', 1000, 60000, 1000, 'sec') +
+                lqstSlideS('lqstSvMax', 'surveyDelayMax', '问卷 · 最长等待', '超过这个时间就不再等你', 1000, 300000, 1000, 'sec') +
+                '</div>' +
+                '<div class="lqst-group"><div class="lqst-hd">拼 字 卡</div>' +
+                lqstSwitchS('lqstMergeOn', 'cardMergeEnabled', '开启拼字卡', '对方有概率把几句字卡拼成一条发') +
+                lqstSlideS('lqstMergeChance', 'cardMergeChance', '拼的概率', '', 5, 100, 5, 'pct') +
+                lqstSlideS('lqstMergeMin', 'cardMergeMin', '最少几句', '', 2, 6, 1, 'int') +
+                lqstSlideS('lqstMergeMax', 'cardMergeMax', '最多几句', '', 2, 8, 1, 'int') +
+                '</div>';
+        } else if (LQST_PAGE === 'maint') {
+            h += '<div class="lqst-group"><div class="lqst-hd">维 护</div>' +
+                lqstRow(LQST_ICONS.more, '清除缓存并更新', '上传了新文件但界面没变，点这里', '', 'purge') +
+                '</div>' +
+                '<div class="lqst-tip">清理之后会自动刷新一次页面。</div>';
+        } else {
+            h += lqstSec(LQST_PAGE);
+        }
 
         host.innerHTML = h;
         lqstBind();
-        lqstMountPanels();
+        if (LQST_PAGE !== 'chat' && LQST_PAGE !== 'env' && LQST_PAGE !== 'survey' && LQST_PAGE !== 'maint') {
+            lqstMountPanels(LQST_PAGE);
+        }
     }
 
     /* 原面板分区容器（面板自带标题，这里只留位置） */
@@ -4962,43 +5069,97 @@
         return '<div class="lqst-sec" data-lqslot="' + key + '"></div>';
     }
 
-    /* 把原来四个设置面板整块搬进页面（DOM 直接搬，控件和事件原样保留） */
-    function lqstMountPanels() {
-        var MAP = [
-            ['chat', 'chat-settings', 'chat-modal'],
-            ['look', 'appearance-settings', 'appearance-modal'],
-            ['adv', 'advanced-settings', 'advanced-modal'],
-            ['data', 'data-settings', 'data-modal']
-        ];
-        for (var i = 0; i < MAP.length; i++) {
-            var slot = document.querySelector('[data-lqslot="' + MAP[i][0] + '"]');
-            var m = document.getElementById(MAP[i][2]);
-            if (!slot || !m) continue;
-            if (!m._lqHome) m._lqHome = m.parentNode;
-            try {
-                var card = document.getElementById(MAP[i][1]);
-                if (card) card.click();          /* 借原逻辑把开关/数值同步到界面 */
-            } catch (e) {}
-            try { if (typeof hideModal === 'function') hideModal(m); } catch (e2) {}
-            slot.appendChild(m);
+    /* 一次只搬一个模块要的面板进来 */
+    var LQST_PANELMAP = {
+        chatp: ['chat-modal', 'chat-settings', ['cs-panel-chat', 'cs-panel-rhythm']],
+        sound: ['chat-modal', 'chat-settings', ['cs-panel-sound']],
+        show: ['chat-modal', 'chat-settings', ['cs-panel-display', 'cs-panel-names']],
+        look: ['appearance-modal', 'appearance-settings', null],
+        adv: ['advanced-modal', 'advanced-settings', null],
+        data: ['data-modal', 'data-settings', null]
+    };
+
+    function lqstUnmountPanels() {
+        var ids = ['chat-modal', 'appearance-modal', 'advanced-modal', 'data-modal'];
+        for (var i = 0; i < ids.length; i++) {
+            var m = document.getElementById(ids[i]);
+            if (!m || !m._lqHome) continue;
+            if (m.parentNode !== m._lqHome) {
+                try { m._lqHome.appendChild(m); } catch (e) {}
+            }
+            m.classList.remove('lq-inline');
             m.classList.remove('lq-in-app');
-            m.classList.add('lq-inline');
-            m.style.display = 'block';
-            /* 面板底部的「返回 / 关闭」按钮在这里没用，直接按掉，免得误触 */
-            lqstKillChrome(m);
-            (function (panel) {
-                setTimeout(function () { lqstKillChrome(panel); }, 260);
-                setTimeout(function () { lqstKillChrome(panel); }, 900);
-            })(m);
+            m.style.display = 'none';
+            try {
+                var ps = m.querySelectorAll('.cs-panel');
+                for (var k = 0; k < ps.length; k++) ps[k].style.removeProperty('display');
+            } catch (e2) {}
         }
-        try { document.body.style.overflow = ''; document.body.classList.remove('modal-open'); } catch (e) {}
+    }
+
+    function lqstMountPanels(key) {
+        var cfg = LQST_PANELMAP[key];
+        if (!cfg) return;
+        var slot = document.querySelector('[data-lqslot="' + key + '"]');
+        var m = document.getElementById(cfg[0]);
+        if (!slot || !m) return;
+
+        if (!m._lqHome) m._lqHome = m.parentNode;
+        try {
+            var card = document.getElementById(cfg[1]);
+            if (card) card.click();          /* 借原逻辑把开关/数值同步进面板 */
+        } catch (e) {}
+        try { if (typeof hideModal === 'function') hideModal(m); } catch (e2) {}
+
+        slot.appendChild(m);
+        m.classList.remove('lq-in-app');
+        m.classList.add('lq-inline');
+        m.style.display = 'block';
+
+        /* 只要这个模块对应的一两个标签页，其它藏掉 */
+        if (cfg[2]) {
+            var all = m.querySelectorAll('.cs-panel');
+            for (var i2 = 0; i2 < all.length; i2++) {
+                var keep = false;
+                for (var j2 = 0; j2 < cfg[2].length; j2++) {
+                    if (all[i2].id === cfg[2][j2]) { keep = true; break; }
+                }
+                if (keep) all[i2].style.removeProperty('display');
+                else all[i2].style.setProperty('display', 'none', 'important');
+            }
+        }
+
+        var tg = m.querySelector('#time-format-options');
+        if (tg) {
+            tg.style.setProperty('display', 'grid', 'important');
+            tg.style.setProperty('grid-template-columns', '1fr 1fr', 'important');
+            tg.style.setProperty('gap', '8px', 'important');
+            tg.style.setProperty('overflow', 'visible', 'important');
+            tg.style.setProperty('height', 'auto', 'important');
+            tg.style.setProperty('width', '100%', 'important');
+            tg.style.setProperty('flex-wrap', 'wrap', 'important');
+        }
+
+        lqstKillChrome(m);
+        (function (panel) {
+            setTimeout(function () {
+                lqstKillChrome(panel);
+                var t2 = panel.querySelector('#time-format-options');
+                if (t2) {
+                    t2.style.setProperty('display', 'grid', 'important');
+                    t2.style.setProperty('grid-template-columns', '1fr 1fr', 'important');
+                }
+            }, 260);
+            setTimeout(function () { lqstKillChrome(panel); }, 900);
+        })(m);
+        try { document.body.style.overflow = ''; document.body.classList.remove('modal-open'); } catch (e3) {}
     }
 
     /* 隐藏搬进来的面板里那些「返回 / 关闭 / ×」，它们在这个页面里没用 */
     function lqstKillChrome(m) {
         if (!m) return;
         try {
-            var sel = '.modal-buttons, .cs-footer, #close-data, #back-data, .dm-topbar-close, .dm-topbar-back';
+            var sel = '.modal-buttons, .cs-footer, #close-data, #back-data, .dm-topbar-close, .dm-topbar-back, .cs-header, .cs-header-title, .modal-title';
             var btns = m.querySelectorAll(sel);
             for (var k = 0; k < btns.length; k++) {
                 btns[k].style.setProperty('display', 'none', 'important');
@@ -5101,6 +5262,10 @@
         if (host.__lqstBound) return;
         host.__lqstBound = true;
         host.addEventListener('click', function (e) {
+            var bk = e.target.closest('#lqstBack');
+            if (bk) { lqstGoto(null); return; }
+            var md = e.target.closest('[data-lqstmod]');
+            if (md) { lqstGoto(md.getAttribute('data-lqstmod')); return; }
             var row = e.target.closest('[data-lqst]');
             if (!row) return;
             var act = row.getAttribute('data-lqst');
@@ -9470,7 +9635,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=38"></script> 
+    <script src="js/games.js?v=39"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -10348,6 +10513,10 @@
     </div>
 
 <script src="js/listen.js?v=33"></script>
+
+
+
+
 
 
 
