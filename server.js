@@ -1,10 +1,19 @@
 /* loveq 本地服务：静态站点 + 网易云 API 同源代理 + 音频中转 */
+const fs = require('fs')
 const path = require('path')
 const http = require('http')
 const express = require('express')
 const { serveNcmApi } = require('NeteaseCloudMusicApi')
 
-const SITE_DIR = path.resolve(__dirname, '..', 'site')
+/* 兼容两种放法：
+   1) 压缩包：loveq-server/server.js 与 ../site 同级
+   2) 直接传到仓库根目录：index.html 和 server.js 放在一起 */
+const SITE_DIR = [
+  path.resolve(__dirname, 'site'),
+  __dirname,
+  path.resolve(__dirname, '..', 'site')
+].find((dir) => fs.existsSync(path.join(dir, 'index.html')) && fs.existsSync(path.join(dir, 'js')))
+  || path.resolve(__dirname, '..', 'site')
 const PORT = Number(process.env.PORT || 8080)
 const API_PORT = Number(process.env.API_PORT || 39000)
 
@@ -55,6 +64,13 @@ app.get('/audio', async (req, res) => {
 })
 
 /* ---------- 静态站点 ---------- */
+/* 网站文件放在仓库根目录时，别把服务端文件、日志、依赖目录也当静态资源发出去 */
+const BLOCK = /^\/(?:server\.js|package(?:-lock)?\.json|server\.log|ncm\.log|启动一起听\.bat|node_modules|shots|verify\d*\.js|shot\.js|wide\.js|flicker\d*\.js)(?:\/|$)/i
+app.use((req, res, next) => {
+  if (BLOCK.test(req.path)) return res.status(404).type('txt').send('Not found')
+  next()
+})
+
 app.use(express.static(SITE_DIR, {
   etag: false,
   lastModified: false,
@@ -74,6 +90,7 @@ async function start() {
     }))
     console.log('')
     console.log('  loveq 已启动')
+    console.log('  站点目录：' + SITE_DIR)
     console.log('  本机打开：http://localhost:' + PORT)
     lan.forEach((ip) => console.log('  同一 Wi-Fi 打开：http://' + ip + ':' + PORT))
     console.log('  （手机和电脑要在同一个 Wi-Fi；保持这个窗口不要关）')

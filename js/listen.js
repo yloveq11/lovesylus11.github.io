@@ -12,6 +12,7 @@
     var AKEY = 'q2_ncm_v1';
     var CHATKEY = 'q2_listen_chat_v1';
     var API_BASE = window.LQ_API_BASE || '/api';
+    var IS_STATIC = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
 
     var DEF = {
         auto: true,
@@ -1114,7 +1115,9 @@
             qr.active = true;
             qrTimer = setInterval(checkQr, 2000);
         }).catch(function () {
-            qr.status = '二维码生成失败，请点刷新重试';
+            qr.status = IS_STATIC
+                ? '线上静态页面不能扫码登录：请在电脑上双击「启动一起听.bat」，用 http://localhost:8080/ 打开再登录'
+                : '二维码生成失败，请点刷新重试';
             qr.active = false;
             paintQr();
         });

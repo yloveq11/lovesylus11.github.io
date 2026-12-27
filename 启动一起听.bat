@@ -21,13 +21,19 @@ if not errorlevel 1 (
   exit /b 0
 )
 
-if not exist "node_modules\NeteaseCloudMusicApi" (
+if not exist "node_modules\NeteaseCloudMusicApi\package.json" (
   echo 第一次启动，正在安装依赖，请稍候……
   call npm install --no-audit --no-fund
   if errorlevel 1 (
-    echo 依赖安装失败，请检查网络后重试。
-    pause
-    exit /b 1
+    echo.
+    echo 安装失败，改用国内镜像再试一次……
+    call npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
+    if errorlevel 1 (
+      echo.
+      echo 依赖安装失败，请检查网络或代理后重试。
+      pause
+      exit /b 1
+    )
   )
 )
 
@@ -56,6 +62,11 @@ if "%READY%"=="1" (
 )
 
 echo.
-echo 启动失败，请查看 server.log 里的错误信息。
+echo 启动失败，server.log 的最后几行：
+if exist server.log (
+  powershell -NoProfile -Command "Get-Content -LiteralPath 'server.log' -Tail 20 -Encoding UTF8"
+)
+echo.
+echo 请把上面的内容截图发我，我帮你看具体卡在哪。
 pause
 exit /b 1

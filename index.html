@@ -1653,7 +1653,7 @@
             background-color:#05070c;
             background-size:cover; background-position:center;
             color:#fff; overflow:hidden;
-            opacity:0; pointer-events:none; transition:opacity .28s ease;
+            visibility:hidden; pointer-events:none;
             font-family:inherit;
         }
         /* 自定义背景图时压一层遮罩，保证字看得清 */
@@ -1700,7 +1700,12 @@
             border-color:rgba(27,31,39,.14);
             color:#1b1f27;
         }
-        #loveq-desk-layer .lq-listen.on{ opacity:1; pointer-events:auto; }
+        #loveq-desk-layer .lq-listen.on{ visibility:visible; pointer-events:auto; }
+        @keyframes lqLsIn{ from{ opacity:0; transform:translateY(7px); } to{ opacity:1; transform:none; } }
+        #loveq-desk-layer .lq-listen.on .lq-ls-top,
+        #loveq-desk-layer .lq-listen.on .lq-ls-stage,
+        #loveq-desk-layer .lq-listen.on .lq-ls-ctrl,
+        #loveq-desk-layer .lq-listen.on .lq-ls-foot{ animation:lqLsIn .22s ease both; }
         #loveq-desk-layer .lq-listen .lq-ls-stars{
             position:absolute; inset:0; pointer-events:none; opacity:.55;
             background-image:
@@ -1724,7 +1729,6 @@
             width:34px;height:34px;border-radius:50%;border:none;flex:0 0 auto;
             background:rgba(255,255,255,.10);color:#fff;font-size:16px;line-height:1;
             display:flex;align-items:center;justify-content:center;cursor:pointer;
-            backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
         }
         #loveq-desk-layer .lq-ls-info{ flex:1; min-width:0; text-align:center; }
         #loveq-desk-layer .lq-ls-info b{
@@ -1780,10 +1784,11 @@
             position:relative; z-index:2;
             width:clamp(168px, 42vh, 214px); height:clamp(168px, 42vh, 214px); margin:auto; border-radius:50%;
             background:
-                repeating-radial-gradient(circle at 50% 50%, #14161c 0 2px, #0d0f14 2px 4px);
+                radial-gradient(circle at 50% 42%, #20242d 0%, #12151b 38%, #0a0c11 68%, #05070b 100%);
             box-shadow:0 18px 50px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
             display:flex; align-items:center; justify-content:center;
             animation:lqSpin 22s linear infinite; animation-play-state:paused;
+            transform:translateZ(0); backface-visibility:hidden; will-change:transform;
         }
         #loveq-desk-layer .lq-ls-disc.spinning{ animation-play-state:running; }
         @keyframes lqSpin{ to{ transform:rotate(360deg); } }
@@ -1827,8 +1832,7 @@
         }
         #loveq-desk-layer .lq-ls-ctrl button.main{
             width:58px;height:58px;border-radius:50%;
-            background:rgba(255,255,255,.14);
-            backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+            background:rgba(255,255,255,.16);
             font-size:22px;
         }
         #loveq-desk-layer .lq-ls-ctrl button svg{ width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round; }
@@ -1837,8 +1841,7 @@
             position:relative; z-index:2;
             margin:0 24px calc(14px + env(safe-area-inset-bottom,0px));
             padding:11px 0; border-radius:22px; border:1px solid rgba(255,255,255,.22);
-            background:rgba(255,255,255,.10); color:#fff; font-size:13px;
-            backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+            background:rgba(255,255,255,.13); color:#fff; font-size:13px;
             cursor:pointer;
         }
         #loveq-desk-layer .lq-ls-invite:active{ background:rgba(255,255,255,.18); }
@@ -2080,9 +2083,9 @@
             position:absolute; inset:0; z-index:270;
             background:#0b0e15; color:#fff;
             display:flex; flex-direction:column;
-            opacity:0; pointer-events:none; transition:opacity .24s;
+            visibility:hidden; pointer-events:none;
         }
-        #loveq-desk-layer .lq-ls-drawer.on{ opacity:1; pointer-events:auto; }
+        #loveq-desk-layer .lq-ls-drawer.on{ visibility:visible; pointer-events:auto; }
         #loveq-desk-layer .lq-ls-dhead{
             display:flex; align-items:center; justify-content:space-between;
             padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px;
@@ -2344,11 +2347,10 @@
             position:absolute; inset:0; z-index:40;
             display:flex; flex-direction:column;
             background:radial-gradient(120% 70% at 18% 0%, #1d2436 0%, #0a0d14 58%, #05070c 100%);
-            color:#fff; opacity:0; pointer-events:none;
-            transition:opacity .28s ease;
+            color:#fff; visibility:hidden; pointer-events:none;
             font-family:inherit;
         }
-        #loveq-desk-layer .lq-ls-lyric.on{ opacity:1; pointer-events:auto; }
+        #loveq-desk-layer .lq-ls-lyric.on{ visibility:visible; pointer-events:auto; }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-lyric{
             background:linear-gradient(180deg,#fbfcff 0%,#eef1f8 100%);
             color:#1b1f27;
@@ -2708,10 +2710,9 @@
             width:min(322px, calc(100% - 36px));
             padding:13px 14px 11px; border-radius:20px;
             display:flex; flex-direction:column; align-items:stretch; gap:0;
-            background:rgba(24,28,40,.95);
+            background:rgba(24,28,40,.97);
             border:1px solid rgba(255,255,255,.1);
             box-shadow:0 16px 44px rgba(0,0,0,.42);
-            backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
         }
         #loveq-desk-layer .lq-ls-inv.on{ transform:translate(-50%,0); }
         #loveq-desk-layer .lq-ls-inv-top{ display:flex; align-items:center; gap:10px; }
@@ -7999,6 +8000,6 @@
         </div>
     </div>
 
-<script src="js/listen.js?v=27"></script>
+<script src="js/listen.js?v=28"></script>
 </body>
 </html>
