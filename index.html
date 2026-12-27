@@ -3047,6 +3047,80 @@
           line-height:1.4; max-width:100%; }
         #loveq-desk-layer .duo-loc{ margin-top:auto; font-size:6.5px; color:#b0b0b8; letter-spacing:.04em; }
 
+
+        /* ================= 焱焱 12-27 反馈修正（lq-fix1227-mark） ================= */
+
+        /* ① 无框组件：彻底去掉那一圈白边 + 毛玻璃 */
+        #loveq-desk-layer .lq-wg.lq-dav,
+        #loveq-desk-layer .lq-wg.lq-mint,
+        #loveq-desk-layer .lq-wg.lq-panel,
+        #loveq-desk-layer .lq-wg.lq-pol3,
+        #loveq-desk-layer .lq-wg.lq-cfc,
+        #loveq-desk-layer .lq-wg.lq-clockw{
+            background:transparent !important;
+            border:0 !important;
+            box-shadow:none !important;
+            border-radius:0 !important;
+            -webkit-backdrop-filter:none !important;
+            backdrop-filter:none !important;
+        }
+        #loveq-desk-layer .lq-wg.lq-pol3::after,
+        #loveq-desk-layer .lq-wg.lq-cfc::after,
+        #loveq-desk-layer .lq-wg.lq-clockw::after{ content:none !important; }
+
+        /* ② 组件4：左边时间和右边头像拉近 */
+        #loveq-desk-layer .lq-mint{
+            display:flex !important; align-items:center !important;
+            justify-content:center !important; gap:20px !important;
+        }
+        #loveq-desk-layer .lq-mint .mint-l{ flex:0 0 auto !important; padding-left:0 !important; }
+        #loveq-desk-layer .lq-mint .mint-r{ flex:0 0 auto !important; }
+
+        /* ③ 三连照片：三张可以左右滑 */
+        #loveq-desk-layer .pol3-row{
+            display:flex !important; align-items:center !important;
+            justify-content:flex-start !important; gap:10px !important;
+            height:104px !important; padding:0 19% !important;
+            box-sizing:border-box !important;
+            overflow-x:auto !important; overflow-y:hidden !important;
+            scroll-snap-type:x mandatory !important;
+            -webkit-overflow-scrolling:touch;
+            touch-action:pan-x;
+            scrollbar-width:none;
+            position:relative; z-index:2;
+        }
+        #loveq-desk-layer .pol3-row::-webkit-scrollbar{ display:none; }
+        #loveq-desk-layer .pol3-row .pol3-p{
+            flex:0 0 62% !important; width:62% !important;
+            height:100px !important; border-radius:10px !important;
+            transform:none !important;
+            scroll-snap-align:center;
+        }
+        #loveq-desk-layer .pol3-dots i{ transition:background .2s, width .2s; }
+        #loveq-desk-layer .pol3-dots i.on{ background:#6b6d7a !important; width:18px !important; }
+
+        /* ④ 透明度：每张卡都能在编辑里调 */
+        #loveq-desk-layer .lq-wg{ opacity:var(--wg-op,1); }
+        #loveq-desk-layer .lq-ed-field input[type=range]{
+            flex:1 1 auto; min-width:96px; height:18px; accent-color:#b3804f;
+        }
+        #loveq-desk-layer .lq-ed-field input[type=range] + b{ font-weight:600; color:#8a6a44; }
+
+        /* ⑤ 时钟头像卡：胶囊文字不换行、不溢出 */
+        #loveq-desk-layer .cfc-pills{ flex:1 1 auto; min-width:0; display:flex;
+            flex-direction:column; gap:4px; overflow:hidden; }
+        #loveq-desk-layer .cfc-pill{ max-width:100%; overflow:hidden; box-sizing:border-box; }
+        #loveq-desk-layer .cfc-pill b,
+        #loveq-desk-layer .cfc-pill i{
+            display:block; font-style:normal; white-space:nowrap;
+            overflow:hidden; text-overflow:ellipsis; max-width:100%;
+        }
+        #loveq-desk-layer .cfc-pill em{ font-style:normal; flex:0 0 auto; }
+
+        /* ⑥ 三连照片的小圆点，看得见一点 */
+        #loveq-desk-layer .pol3-dots{ margin:9px 0 7px !important; }
+        #loveq-desk-layer .pol3-dots i{ width:12px !important; height:3px !important;
+            border-radius:2px !important; background:rgba(120,126,146,.34) !important; }
 </style>
 
 </head>
@@ -4329,8 +4403,29 @@
             if (isNaN(t)) return 0;
             return Math.max(0, Math.floor((Date.now() - t) / 86400000));
         }
+        function lqOp(w) {
+            var v = (w && w.op != null && w.op !== '') ? Number(w.op) : 100;
+            if (!isFinite(v)) v = 100;
+            if (v > 100) v = 100;
+            if (v < 20) v = 20;
+            return v / 100;
+        }
+        function lqPol3Scroll(el) {
+            try {
+                var dots = el.parentNode.querySelectorAll('.pol3-dots i');
+                var step = Math.max(1, el.clientWidth * 0.62);
+                var n = Math.round(el.scrollLeft / step);
+                if (n < 0) n = 0;
+                if (n > 2) n = 2;
+                for (var k = 0; k < dots.length; k++) dots[k].className = (k === n ? 'on' : '');
+            } catch (e) {}
+        }
+        try { window.lqPol3Scroll = lqPol3Scroll; } catch (e) {}
+
         function cAttr(w) {
-            return w.c ? ' data-c="' + w.c + '" style="--wg-c:' + w.c + '"' : '';
+            var head = (w && w.c) ? ' data-c="' + w.c + '"' : '';
+            var deco = (w && w.c) ? ('--wg-c:' + w.c + ';') : '';
+            return head + ' style="' + deco + '--wg-op:' + lqOp(w) + '"';
         }
         function wgInnerNew(w) {
             if (w.type === 'rcgray') {
@@ -4472,8 +4567,9 @@
                     + '<div class="pcard-loc">★ ' + esc(w.tag || 'France') + '</div></div></div>';
             }
             if (w.type === 'pol3') {
-                return '<div class="lq-wg lq-frostcard lq-pol3"' + cAttr(w) + '>'
-                    + '<div class="pol3-row"><span class="pol3-p p1"' + bgImg(w.img) + '></span>'
+                return '<div class="lq-wg lq-pol3"' + cAttr(w) + '>'
+                    + '<div class="pol3-row" onpointerdown="event.stopPropagation()" onscroll="lqPol3Scroll(this)">'
+                    + '<span class="pol3-p p1"' + bgImg(w.img) + '></span>'
                     + '<span class="pol3-p p2"' + bgImg(w.img2) + '></span>'
                     + '<span class="pol3-p p3"' + bgImg(w.img3) + '></span></div>'
                     + '<div class="pol3-tag">' + esc(w.tag || '★ WinterStarRing') + '</div>'
@@ -4484,7 +4580,7 @@
                     + '<span>🔋 <b data-live="bat" style="font-weight:600">--</b></span></div></div>';
             }
             if (w.type === 'cfc') {
-                return '<div class="lq-wg lq-frostcard lq-cfc"' + cAttr(w) + '>'
+                return '<div class="lq-wg lq-cfc"' + cAttr(w) + '>'
                     + '<div class="cfc-time" data-live="hms">' + statHMS() + '</div>'
                     + '<div class="cfc-mid"><div class="cfc-avwrap">'
                     + (w.tag ? '<span class="cfc-bubble">' + esc(w.tag) + '</span>' : '')
@@ -4506,8 +4602,7 @@
                     + '<span>' + esc(w.tag || '我紧靠右') + '</span></div></div>';
             }
             if (w.type === 'clockw') {
-                return '<div class="lq-wg lq-frostcard lq-clockw"' + cAttr(w) + '>'
-                    + '<span class="clockw-bg"' + bgImg(w.img) + '></span>'
+                return '<div class="lq-wg lq-clockw"' + cAttr(w) + '>'
                     + '<div class="clockw-top"><span data-live="md">' + statMD() + '</span>'
                     + '<span data-live="wd">' + statWD() + '</span>'
                     + '<span data-live="temp">--</span></div>'
@@ -5274,7 +5369,7 @@
         pol3:   { c: '#44454f', imgs: 3, names: ['照片 1', '照片 2', '照片 3'], f: [['tag', '小标签'], ['title', '标题']] },
         cfc:    { c: '#40414b', imgs: 1, names: ['头像'], f: [['tag', '左上小气泡'], ['title', '胶囊 1'], ['text', '胶囊 2']] },
         annow:  { c: '#ffffff', imgs: 3, names: ['头像 1', '头像 2', '背景图'], date: 1, f: [['title', '左边的话'], ['tag', '右边的话']] },
-        clockw: { c: '#4b4c56', imgs: 1, names: ['背景图'], f: [] },
+        clockw: { c: '#4b4c56', imgs: 0, f: [] },
         rcgray: { c: '#1f1f1f', imgs: 2, names: ['背景照片', '唱片封面'], f: [['tag','文字 1（唱片下方）'],['title','文字 2（播放卡标题）'],['text','文字 3（小爱心）']] },
         rcbutr: { c: '#2a2a2a', imgs: 2, names: ['背景照片', '唱片中间封面'], f: [['title','名称'],['tag','名称 2']] },
         dav:    { c: '#41414b', imgs: 2, names: ['照片 1', '照片 2'], f: [['title','名称'],['tag','名称 2']] },
@@ -5312,9 +5407,17 @@
             html += '<label class="lq-ed-field"><span>' + label + '</span><input data-fk="' + k + '" value="'
                 + String(val).replace(/"/g, '&quot;') + '"></label>';
         }
+        var _opv = Math.round(lqOp(w) * 100);
+        html += '<label class="lq-ed-field lq-ed-op"><span>透明度 <b id="lqOpVal">' + _opv + '%</b></span>'
+            + '<input type="range" min="20" max="100" step="5" data-fk="op" value="' + _opv + '"'
+            + ' oninput="var t=document.getElementById(\'lqOpVal\');if(t)t.textContent=this.value+\'%\';">'
+            + '</label>';
         html += '<label class="lq-ed-field lq-ed-color"><span>字体颜色</span>'
             + '<input type="color" data-fk="c" value="' + (w.c || sp.c || '#4b4c57') + '"></label>';
         if (!sp.imgs && !sp.date && !sp.f.length) {
+            html = '<p class="lq-wg-tip" style="margin:0 0 10px">这个卡片不用填字</p>' + html;
+        }
+        if (0) {
             html = '<p class="lq-wg-tip">这个卡片不用设置，直接就是时钟/心跳线</p>';
         }
         body.innerHTML = html;
@@ -5463,7 +5566,7 @@
             id: 'w' + Date.now().toString(36),
             type: type, tag: t.tag || '', title: t.title || '', text: t.text || '',
             img: '', img2: '', img3: '', date: t.date || '',
-            note2: t.note2 || '', loc: t.loc || '', c: '',
+            note2: t.note2 || '', loc: t.loc || '', c: '', op: 100,
             p: cur, x: nx, y: ny
         };
         widgets.push(w);
