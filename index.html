@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=46">
+    <link rel="stylesheet" href="css/skin-paper.css?v=51">
 
     <style id="css-live-preview-style">
 </style>
@@ -8041,7 +8041,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=26"></script>
+    <script src="js/core.js?v=27"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -8052,7 +8052,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=24"></script> 
+    <script src="js/games.js?v=28"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -8432,8 +8432,9 @@
         ], function (d) {
             var amt = parseFloat(d.amount);
             if (!amt || amt <= 0) { toast('金额要填数字'); return; }
+            var mid = Date.now() + Math.random();
             pushMsg({
-                id: Date.now() + Math.random(),
+                id: mid,
                 sender: 'user',
                 text: isRP ? '[红包]' : '[转账]',
                 timestamp: new Date(),
@@ -8446,8 +8447,94 @@
                 favorited: false,
                 note: null
             });
+            lqMoneyWaitAccept(mid, isRP, amt);
         });
     }
+
+    /* ---------- 红包 / 转账：对方收下 + 可能回一个 ---------- */
+    var LQ_MONEY_THANKS = [
+        '收下了，谢谢。',
+        '收到了。',
+        '嗯，我收下了。',
+        '谢谢，你的心意我收到了。',
+        '收好啦。',
+        '那我就收下咯。'
+    ];
+
+    function lqMoneyFind(id) {
+        try {
+            if (!Array.isArray(messages)) return -1;
+            return messages.findIndex(function (m) { return String(m.id) === String(id); });
+        } catch (e) { return -1; }
+    }
+
+    function lqMoneyWaitAccept(id, isRP, amt) {
+        var wait = 8000 + Math.random() * 20000;
+        setTimeout(function () { lqMoneyAccept(id, isRP, amt); }, wait);
+    }
+
+    function lqMoneyAccept(id, isRP, amt) {
+        var i = lqMoneyFind(id);
+        if (i < 0) return;
+        if (messages[i].moneyTaken) return;
+        messages[i].moneyTaken = true;
+        messages[i].moneyTakenAt = Date.now();
+        try {
+            if (typeof renderMessages === 'function') renderMessages();
+            if (typeof throttledSaveData === 'function') throttledSaveData();
+        } catch (e) {}
+
+        var nm = (S() && S().partnerName) ? S().partnerName : 'TA';
+        pushMsg({
+            id: Date.now() + Math.random(),
+            sender: 'partner',
+            text: LQ_MONEY_THANKS[Math.floor(Math.random() * LQ_MONEY_THANKS.length)],
+            timestamp: new Date(),
+            status: 'read',
+            type: 'normal'
+        });
+
+        /* 礼尚往来：约三成概率回一个小红包/转账 */
+        if (Math.random() < 0.32) {
+            setTimeout(function () {
+                var back = Math.max(1, Math.round(amt * (0.5 + Math.random() * 0.9) * 100) / 100);
+                var isRP2 = Math.random() < 0.6;
+                pushMsg({
+                    id: Date.now() + Math.random(),
+                    sender: 'partner',
+                    text: isRP2 ? '[红包]' : '[转账]',
+                    timestamp: new Date(),
+                    status: 'read',
+                    type: 'lq-money',
+                    moneyKind: isRP2 ? 'redpacket' : 'transfer',
+                    moneyAmount: back.toFixed(2),
+                    moneyNote: isRP2 ? '这个给你。' : '',
+                    moneyTaken: false,
+                    favorited: false,
+                    note: null
+                });
+            }, 4000 + Math.random() * 9000);
+        }
+    }
+
+    /* 刷新进来时：把「已经过了很久还没收」的补成已收 */
+    setTimeout(function () {
+        try {
+            if (!Array.isArray(messages)) return;
+            var changed = false;
+            messages.forEach(function (m) {
+                if (m && m.type === 'lq-money' && m.sender === 'user' && !m.moneyTaken) {
+                    var ts = new Date(m.timestamp).getTime();
+                    if (Date.now() - ts > 90000) { m.moneyTaken = true; changed = true; }
+                }
+            });
+            if (changed) {
+                if (typeof renderMessages === 'function') renderMessages();
+                if (typeof throttledSaveData === 'function') throttledSaveData();
+            }
+        } catch (e) {}
+    }, 4500);
+
 
     /* ---------- 问卷 ---------- */
     var TPL_KEY = 'q2_survey_templates';

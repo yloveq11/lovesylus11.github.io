@@ -983,13 +983,16 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     if (msg.type === 'lq-money') {
         const isRP = msg.moneyKind === 'redpacket';
         const taken = !!msg.moneyTaken;
+        const mine = msg.sender === 'user';
         const row = document.createElement('div');
-        row.className = 'lq-mcard-row';
+        row.className = 'lq-mcard-row' + (mine ? '' : ' is-them');
         row.dataset.id = msg.id;
 
         let avSrc = '';
         try {
-            const avImg = document.querySelector('#my-avatar img');
+            const sel = mine ? '#my-avatar img'
+                             : '#partner-avatar img, .partner-avatar img, .message-avatar img';
+            const avImg = document.querySelector(sel);
             if (avImg && avImg.src) avSrc = avImg.src;
         } catch (e) {}
         const avHtml = avSrc ? '<img src="' + avSrc + '" alt="">' : '<i class="fas fa-user"></i>';
@@ -997,7 +1000,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const note = (msg.moneyNote || '').trim();
         const amt = msg.moneyAmount || '0.00';
         const title = isRP ? (note || '恭喜发财，大吉大利') : ('¥' + amt);
-        const sub = isRP ? '' : '你发起了一笔转账';
+        const sub = isRP ? '' : (mine ? '你发起了一笔转账' : '对方给你转了一笔');
 
         row.innerHTML =
             '<div class="lq-mcard ' + (isRP ? 'is-rp' : 'is-tr') + (taken ? ' is-taken' : '') + '">' +
@@ -1018,7 +1021,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             '<div class="lq-mcard-avatar">' + avHtml + '</div>';
 
         const cardEl = row.querySelector('.lq-mcard');
-        if (cardEl) {
+        if (cardEl && !mine) {
             cardEl.onclick = function () {
                 if (msg.moneyTaken) return;
                 const idx = messages.findIndex(function (m) { return String(m.id) === String(msg.id); });

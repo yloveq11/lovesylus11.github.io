@@ -1062,3 +1062,275 @@ body{
 .input-area .send-btn i{ display: none !important; }
 .input-area .send-btn::after{ content: "发送"; font-size: 14px; line-height: 1; }
 .input-area .send-btn:active{ background: #06AD56 !important; }
+
+
+/* ================= 占卜牌面与解读（dv-mark） ================= */
+.dv-head{ text-align:center; font-size:12px; color:var(--text-secondary); margin-bottom:14px; letter-spacing:.4px; }
+.dv-head i{ color:var(--accent-color); margin-right:4px; }
+.dv-qshow{ text-align:center; font-size:12px; color:var(--accent-color); margin-bottom:10px; padding:6px 10px;
+  background:rgba(var(--accent-color-rgb),.07); border-radius:8px; line-height:1.5; }
+.dv-facerow{ display:flex; gap:10px; justify-content:center; align-items:flex-start; }
+.dv-facecell{ display:flex; flex-direction:column; align-items:center; min-width:0; flex:0 0 auto; }
+.dv-poslabel{ font-size:10px; color:var(--text-secondary); margin-bottom:6px; letter-spacing:.3px; white-space:nowrap; }
+
+.dv-tcard{
+  width:96px; height:156px; border-radius:9px; padding:4px;
+  background:linear-gradient(160deg,#2b3150,#171b2c 70%);
+  border:1.5px solid #c9a86a;
+  box-shadow:0 6px 16px rgba(0,0,0,.28), inset 0 0 0 1px rgba(201,168,106,.22);
+  position:relative; overflow:hidden; flex:0 0 auto;
+}
+.dv-tcard::before{
+  content:''; position:absolute; inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.26) 1px, transparent 1px);
+  background-size:11px 11px; opacity:.5;
+}
+.dv-tcard-in{ position:relative; z-index:1; height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:6px 2px; }
+.dv-tcard.dv-rev .dv-artwrap{ transform:rotate(180deg); }
+.dv-corner{ position:absolute; font-size:8px; line-height:1.1; color:#c9a86a; letter-spacing:.4px; font-weight:700; z-index:2; }
+.dv-tl{ top:7px; left:7px; }
+.dv-br{ bottom:7px; right:7px; transform:rotate(180deg); }
+.dv-tcard.dv-rev .dv-tl{ top:auto; bottom:7px; left:auto; right:7px; }
+.dv-tcard.dv-rev .dv-br{ bottom:auto; top:7px; right:auto; left:7px; }
+.dv-glow{ position:absolute; width:74px; height:74px; border-radius:50%; top:50%; left:50%;
+  transform:translate(-50%,-58%); filter:blur(2px); }
+.dv-glyph{ font-size:34px; line-height:1; position:relative; z-index:1;
+  filter:drop-shadow(0 0 6px rgba(255,255,255,.25)); }
+.dv-tname{ margin-top:9px; font-size:11px; font-weight:700; color:#f3e9d2; letter-spacing:.5px;
+  position:relative; z-index:1; }
+.dv-teng{ margin-top:2px; font-size:7px; color:rgba(243,233,210,.55); letter-spacing:.2px;
+  position:relative; z-index:1; text-align:center; line-height:1.2; max-width:84px; }
+.dv-tcard.dv-big{ width:118px; height:190px; }
+.dv-tcard.dv-big .dv-glyph{ font-size:44px; }
+.dv-tcard.dv-big .dv-tname{ font-size:13px; }
+.dv-tcard.dv-big .dv-teng{ font-size:8px; max-width:104px; }
+
+.dv-lcard{
+  width:96px; height:148px; border-radius:8px; padding:5px;
+  background:linear-gradient(170deg,#fbf7ec,#f2ebdb);
+  border:1.5px solid #33312c;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+  position:relative; flex:0 0 auto;
+}
+.dv-lcard-in{ position:relative; height:100%; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; border:1px solid rgba(51,49,44,.32); border-radius:5px; padding:4px 2px; }
+.dv-lnum{ position:absolute; top:3px; left:5px; font-size:8px; font-weight:700; color:#33312c; }
+.dv-lglyph{ font-size:30px; line-height:1; }
+.dv-lname{ margin-top:8px; font-size:11px; font-weight:700; color:#2b2a26; letter-spacing:.5px; }
+.dv-lkw{ margin-top:3px; font-size:7.5px; color:rgba(43,42,38,.62); text-align:center; line-height:1.25; max-width:80px; }
+.dv-lcard.dv-big{ width:118px; height:180px; }
+.dv-lcard.dv-big .dv-lglyph{ font-size:38px; }
+.dv-lcard.dv-big .dv-lname{ font-size:13px; }
+.dv-lcard.dv-big .dv-lkw{ font-size:8.5px; max-width:100px; }
+
+.dv-state{ margin-top:6px; font-size:9.5px; color:var(--text-secondary); letter-spacing:.3px; }
+
+.dv-interps{ display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.dv-interp{ border-radius:12px; background:rgba(var(--accent-color-rgb),.035);
+  border:1px solid rgba(var(--accent-color-rgb),.13); padding:10px 11px; }
+.dv-interp-h{ font-size:11.5px; font-weight:700; color:var(--text-primary); margin-bottom:7px;
+  display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.dv-interp-h i{ color:var(--accent-color); font-size:10px; }
+.dv-statein{ font-size:9px; font-weight:500; color:var(--accent-color);
+  background:rgba(var(--accent-color-rgb),.11); padding:1.5px 7px; border-radius:20px; margin-left:auto; white-space:nowrap; }
+.dv-sec{ margin-top:7px; }
+.dv-sec-t{ font-size:9.5px; color:var(--accent-color); letter-spacing:.4px; margin-bottom:2px; font-weight:600; }
+.dv-sec-b{ font-size:11px; line-height:1.7; color:var(--text-secondary); }
+.dv-sec-accent{ background:rgba(var(--accent-color-rgb),.07); border-left:2px solid var(--accent-color);
+  border-radius:0 8px 8px 0; padding:7px 9px; margin-top:9px; }
+.dv-sec-accent .dv-sec-b{ color:var(--text-primary); }
+.dv-sec-accent .dv-sec-t{ margin-bottom:3px; }
+
+/* 对方发来的红包 / 转账（靠左，无尖角） */
+.lq-mcard-row.is-them{ justify-content: flex-start; flex-direction: row-reverse; }
+.lq-mcard-row.is-them .lq-mcard::after{ display: none; }
+.lq-mcard-row.is-them .lq-mcard{ box-shadow: 0 2px 10px rgba(0, 0, 0, .07); }
+
+
+/* ================= 塔罗牌面·金色线稿（dv-art-mark） ================= */
+.dv-tcard{
+  width:106px; height:176px; border-radius:6px; padding:0;
+  background:
+    radial-gradient(ellipse at 50% 16%, rgba(201,168,106,.22), transparent 64%),
+    linear-gradient(168deg,#1d2439 0%,#121728 56%,#1a2034 100%);
+  border:1.5px solid #b8935f;
+  box-shadow:0 8px 22px rgba(0,0,0,.34),
+             inset 0 0 0 1px rgba(201,168,106,.32),
+             inset 0 0 30px rgba(0,0,0,.55);
+  position:relative; flex:0 0 auto; overflow:hidden;
+}
+.dv-tcard::after{
+  content:''; position:absolute; inset:4px; border:1px solid rgba(201,168,106,.32);
+  border-radius:3px; pointer-events:none; z-index:2;
+}
+.dv-tcard::before{
+  content:''; position:absolute; inset:0;
+  background-image:radial-gradient(rgba(255,240,210,.10) 1px, transparent 1px);
+  background-size:9px 9px; opacity:.45; z-index:0;
+}
+.dv-tcard-in{
+  position:relative; z-index:1; height:100%;
+  display:flex; flex-direction:column; align-items:center;
+  padding:9px 6px 7px;
+}
+
+.dv-orn-top{
+  width:34px; height:9px; flex:0 0 auto; margin-bottom:3px;
+  border-top:1px solid rgba(201,168,106,.55);
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  position:relative;
+}
+.dv-orn-top::after{
+  content:''; position:absolute; left:50%; top:-3px; width:3px; height:3px;
+  transform:translateX(-50%) rotate(45deg); background:#c9a86a;
+}
+
+.dv-artwrap{
+  flex:1 1 auto; width:100%; min-height:0;
+  display:flex; align-items:center; justify-content:center;
+  color:#e0c795; padding:1px 0 2px;
+}
+.dv-artwrap .dv-art{ width:100%; height:100%; display:block;
+  filter:drop-shadow(0 0 3px rgba(224,199,149,.28)); }
+
+.dv-tname{
+  flex:0 0 auto; margin-top:2px; font-size:10.5px; font-weight:700;
+  color:#f0e2c4; letter-spacing:1.2px; line-height:1.2;
+}
+.dv-teng{
+  flex:0 0 auto; margin-top:1px; font-size:6.5px; color:rgba(240,226,196,.5);
+  letter-spacing:.3px; line-height:1.15; text-align:center;
+  max-width:100%; padding:0 3px; box-sizing:border-box;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.dv-corner{
+  position:absolute; font-size:7px; line-height:1; color:#c9a86a;
+  letter-spacing:.3px; font-weight:700; z-index:3; opacity:.9;
+}
+.dv-tl{ top:7px; left:8px; }
+.dv-br{ bottom:7px; right:8px; transform:rotate(180deg); }
+.dv-tcard.dv-rev .dv-tl{ top:auto; bottom:7px; left:auto; right:8px; }
+.dv-tcard.dv-rev .dv-br{ bottom:auto; top:7px; right:auto; left:8px; }
+
+.dv-tcard.dv-big{ width:148px; height:246px; }
+.dv-tcard.dv-big .dv-tcard-in{ padding:12px 9px 10px; }
+.dv-tcard.dv-big .dv-orn-top{ width:46px; height:12px; }
+.dv-tcard.dv-big .dv-tname{ font-size:13px; letter-spacing:1.6px; }
+.dv-tcard.dv-big .dv-teng{ font-size:8px; max-width:124px; }
+.dv-tcard.dv-big .dv-corner{ font-size:8.5px; }
+
+/* 雷诺曼牌：做成旧卡纸的样子 */
+.dv-lcard{
+  width:106px; height:172px; border-radius:5px; padding:5px;
+  background:linear-gradient(172deg,#fdfaf1 0%,#f4ecda 62%,#eee4cf 100%);
+  border:1px solid #57534a;
+  box-shadow:0 6px 16px rgba(0,0,0,.20), inset 0 0 0 3px #fdfaf1, inset 0 0 0 4px #57534a;
+  position:relative; flex:0 0 auto;
+}
+.dv-lcard-in{
+  position:relative; height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:16px 4px 8px;
+}
+.dv-lnum{
+  position:absolute; top:6px; left:7px; font-size:9px; font-weight:700;
+  color:#3c382f; letter-spacing:.5px;
+}
+.dv-lglyph{ font-size:34px; line-height:1; filter:grayscale(1) sepia(.45) contrast(.95) brightness(.84); }
+.dv-lname{
+  margin-top:11px; font-size:12px; font-weight:700; color:#2b2822; letter-spacing:2px;
+  border-top:1px solid rgba(60,56,47,.35); padding-top:6px;
+}
+.dv-lkw{
+  margin-top:4px; font-size:7.5px; color:rgba(43,40,34,.6); text-align:center;
+  line-height:1.3; max-width:86px; letter-spacing:.3px;
+}
+.dv-lcard.dv-big{ width:140px; height:226px; }
+.dv-lcard.dv-big .dv-lglyph{ font-size:46px; }
+.dv-lcard.dv-big .dv-lname{ font-size:14px; letter-spacing:3px; }
+.dv-lcard.dv-big .dv-lkw{ font-size:8.5px; max-width:112px; }
+
+
+/* 抽牌结果里的牌：铺满容器，三张不溢出 */
+.tarot-row{ gap:7px !important; max-width:100%; box-sizing:border-box; }
+.tarot-row > div{ min-width:0 !important; }
+.tarot-row .dv-tcard{ width:100% !important; height:100% !important; }
+.tarot-row .dv-tcard-in{ padding:7px 5px 5px !important; }
+.tarot-row .dv-tname{ font-size:9.5px !important; letter-spacing:.4px !important; }
+.tarot-row .dv-teng{ font-size:5.5px !important; }
+.tarot-row .dv-corner{ font-size:6px !important; top:5px !important; left:6px !important; }
+.tarot-row .dv-corner.dv-br{ bottom:5px !important; right:6px !important; }
+.tarot-row .dv-orn-top{ width:24px !important; height:7px !important; }
+.tarot-row.single-card .dv-tcard-in{ padding:10px 7px 8px !important; }
+.tarot-row.single-card .dv-tname{ font-size:13px !important; letter-spacing:1.4px !important; }
+.tarot-row.single-card .dv-teng{ font-size:7px !important; }
+.tarot-row.single-card .dv-orn-top{ width:40px !important; height:10px !important; }
+
+/* 塔罗/雷诺曼弹层整体不要横向溢出 */
+#fortune-lenormand-modal .h-modal-body,
+#fortune-lenormand-modal .lenormand-body{ max-width:100%; overflow-x:hidden; box-sizing:border-box; }
+
+
+/* 每日运势 / 雷诺曼 牌面横排：三张不溢出 */
+.dv-facerow{ display:flex; justify-content:center; align-items:flex-start; gap:8px;
+             max-width:100%; box-sizing:border-box; padding:2px 2px 0; }
+.dv-facerow .dv-facecell{ flex:0 1 auto; min-width:0; max-width:106px;
+                          display:flex; flex-direction:column; align-items:center; }
+.dv-facerow .dv-facecell:only-child{ max-width:150px; }
+.dv-facerow .dv-tcard{ width:100% !important; height:auto !important; aspect-ratio:13/22; }
+.dv-facerow .dv-lcard{ width:100% !important; height:auto !important; aspect-ratio:13/21; }
+.dv-facerow .dv-tname{ font-size:9.5px; letter-spacing:.4px; }
+.dv-facerow .dv-teng{ font-size:5.5px; }
+.dv-facerow .dv-lname{ font-size:11px; letter-spacing:1.4px; }
+.dv-facerow .dv-lkw{ font-size:7px; }
+.dv-facerow .dv-lglyph{ font-size:30px; }
+.dv-facerow .dv-poslabel{ font-size:10px; }
+
+
+/* ================= 塔罗牌面：真实牌图 ================= */
+.dv-tcard.dv-imgcard{
+  display:flex; flex-direction:column; padding:0; overflow:hidden;
+  background:#0b0f1c; border:1.5px solid #b8935f; border-radius:5px;
+  box-shadow:0 8px 22px rgba(0,0,0,.34), 0 0 0 1px rgba(201,168,106,.22);
+}
+.dv-imgcard::before, .dv-imgcard::after{ display:none !important; }
+.dv-imgcard .dv-imgbox{
+  flex:1 1 auto; min-height:0; overflow:hidden;
+  display:flex; align-items:center; justify-content:center; background:#fdfcf8;
+}
+.dv-imgcard .dv-imgbox img{ width:100%; height:100%; object-fit:cover; display:block; }
+.dv-imgcard.dv-rev .dv-imgbox img{ transform:rotate(180deg); }
+.dv-imgcard .dv-imgcap{
+  flex:0 0 auto; margin:0; padding:2px 3px 3px; font-size:8.5px; letter-spacing:.4px;
+  color:#f0e2c4; background:#0b0f1c; text-align:center; line-height:1.35;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.dv-imgcard.dv-big .dv-imgcap{ font-size:11px; padding:3px 3px 4px; }
+
+
+/* 牌图加载：骨架微光 → 淡入；失败兜底显示牌名 */
+.dv-imgcard .dv-imgbox{
+  position:relative; background:#0b0f1c;
+}
+.dv-imgcard .dv-imgbox::before{
+  content:''; position:absolute; inset:0; z-index:0;
+  background:linear-gradient(120deg,#121a2c 0%,#1b2438 45%,#121a2c 100%);
+  background-size:220% 100%; animation:lqCardShimmer 1.5s ease-in-out infinite;
+}
+.dv-imgcard .dv-imgbox.is-loaded::before{ display:none; }
+.dv-imgcard .dv-imgbox img{
+  position:relative; z-index:1; opacity:0; transition:opacity .28s ease;
+}
+.dv-imgcard .dv-imgbox.is-loaded img{ opacity:1; }
+@keyframes lqCardShimmer{
+  0%{ background-position:0% 0; }
+  100%{ background-position:220% 0; }
+}
+.dv-imgcard .dv-imgbox.is-failed::after{
+  content:attr(data-name); position:relative; z-index:1;
+  font-size:11px; color:rgba(240,226,196,.75); letter-spacing:1px;
+  text-align:center; padding:0 8px; line-height:1.5;
+}
+.dv-imgcard .dv-imgbox img{ -webkit-user-drag:none; user-select:none;
+  -webkit-touch-callout:none; pointer-events:none; }
+.dv-imgcard{ touch-action:manipulation; }

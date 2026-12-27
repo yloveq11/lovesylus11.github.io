@@ -657,19 +657,13 @@ function cardHTML(card, position, labelOverride) {
         
         drawnCards.push({ name: card.name, keyword: card.keyword, position: posLabel, isReversed, meaning });
 
-        const frontContent = card.img 
-            ? `<img src="${card.img}" style="width: 100%; height: 100%; object-fit: cover; ${isReversed ? 'transform: rotate(180deg);' : ''}">`
-            : `<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; background:var(--primary-bg); color:var(--text-secondary);">
-                 <i class="fas ${card.icon}" style="font-size:40px; margin-bottom:10px; ${isReversed ? 'transform: rotate(180deg);' : ''}"></i>
-                 <div style="font-size:14px; font-weight:bold;">${card.name}</div>
-                 <div style="font-size:10px; margin-top:5px;"></div>
-               </div>`;
+        const frontContent = tarotFaceHTML(card, isReversed, currentTarotSpread === 'single' ? 'big' : 'small');
 
 return `
         <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <div class="tarot-container-3d tarot-responsive" style="margin-bottom: 10px; cursor: pointer;" onclick="this.classList.toggle('flipped');">
                 <div class="tarot-card-inner">
-                    <div class="tarot-face tarot-front" style="padding: 0; overflow: hidden; border: 2px solid var(--border-color); background: var(--secondary-bg);">
+                    <div class="tarot-face tarot-front" style="padding:0; overflow:visible; border:none; background:transparent; border-radius:0;">
                         ${frontContent}
                     </div>
 
@@ -1728,3 +1722,450 @@ function initComboMenu() {
     };
 
 })();
+
+/* ================= 占卜模块增强（自绘牌面 + 详细解读） =================
+   覆盖 games.js 原有的 renderDailyFortune / startTarotDraw / startLenormandDraw
+   牌面全部用 CSS+emoji 自绘，不依赖任何外链图片
+   ============================================================ */
+
+var TAROT_GLYPH = {
+    '愚人': '🎒', '魔术师': '✨', '女祭司': '🌙', '女帝': '🌾', '皇帝': '👑',
+    '教皇': '⛪', '恋人': '💞', '战车': '🏇', '力量': '🦁', '隐士': '🔦',
+    '命运之轮': '🎡', '正义': '⚖️', '倒吊人': '🙃', '死神': '💀', '节制': '🏺',
+    '恶魔': '😈', '高塔': '🗼', '星星': '⭐', '月亮': '🌜', '太阳': '☀️',
+    '审判': '📯', '世界': '🌍'
+};
+
+var TAROT_SUIT = {
+    wands:     { glyph: '🔥', color: '#c96a3c' },
+    cups:      { glyph: '🏆', color: '#4a7fb5' },
+    swords:    { glyph: '⚔️', color: '#6b7280' },
+    pentacles: { glyph: '🪙', color: '#3f8a5c' }
+};
+
+var TAROT_TYPE_ADVICE = {
+    major:     '大阿卡纳出现，说明这不是小事，是命运层面的一个转折点。就算现在看不清全貌，它也在推着你往该去的方向走。',
+    wands:     '权杖是火，讲的是「做」。想再多不如先动一步，热情就是这张牌的燃料。',
+    cups:      '圣杯是水，讲的是「感受」。先照顾好自己的情绪，答案会从心里浮上来。',
+    swords:    '宝剑是风，讲的是「想」和「说」。把话说清楚、把事情想明白，比硬扛有用。',
+    pentacles: '星币是土，讲的是「落地」。身体、钱、日常的安稳，先稳住这些再谈其他。'
+};
+
+function dvStateWord(rev) { return rev ? '逆位' : '正位'; }
+function dvStateAdvice(rev) {
+    return rev
+        ? '牌翻过来了，意思是这股能量被卡住、或者走反了方向。别急着往前推，先看看卡在哪儿。'
+        : '能量是通的，顺着走就好，别自己跟自己较劲。';
+}
+
+/* ---------- 塔罗自绘牌面 ---------- */
+function tarotFaceHTML(card, isReversed, size) {
+    var suf = TAROT_SUIT[card.type];
+    var glyph = TAROT_GLYPH[card.name] || (suf ? suf.glyph : '🌟');
+    var color = suf ? suf.color : '#c9a86a';
+    var cls = 'dv-tcard' + (size === 'big' ? ' dv-big' : '') + (isReversed ? ' dv-rev' : '');
+    var num = card.num || '';
+    return '<div class="' + cls + '">' +
+      '<div class="dv-tcard-in">' +
+        '<span class="dv-corner dv-tl">' + num + '</span>' +
+        '<span class="dv-corner dv-br">' + num + '</span>' +
+        '<div class="dv-glow" style="background:radial-gradient(circle, ' + color + '66, transparent 70%)"></div>' +
+        '<div class="dv-glyph">' + glyph + '</div>' +
+        '<div class="dv-tname">' + card.name + '</div>' +
+        '<div class="dv-teng">' + (card.eng || '') + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ---------- 雷诺曼自绘牌面 ---------- */
+function lenoFaceHTML(card, size) {
+    var cls = 'dv-lcard' + (size === 'big' ? ' dv-big' : '');
+    return '<div class="' + cls + '">' +
+      '<div class="dv-lcard-in">' +
+        '<span class="dv-lnum">' + (card.num < 10 ? '0' + card.num : card.num) + '</span>' +
+        '<div class="dv-lglyph">' + card.icon + '</div>' +
+        '<div class="dv-lname">' + card.name + '</div>' +
+        '<div class="dv-lkw">' + (card.keyword || '').replace(/·/g, ' · ') + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ---------- 解读块 ---------- */
+function dvBlock(title, text, tone) {
+    return '<div class="dv-sec' + (tone ? ' dv-sec-' + tone : '') + '">' +
+             '<div class="dv-sec-t">' + title + '</div>' +
+             '<div class="dv-sec-b">' + text + '</div>' +
+           '</div>';
+}
+
+/* ---------- 每日运势（重写，强健版） ---------- */
+window.renderDailyFortune = function (todayKey) {
+    var el = document.getElementById('fortune-sub-daily');
+    if (!el) return;
+
+    var storageKey = 'lq_daily_fortune_v2_' + todayKey;
+    var dailyData = null;
+    try {
+        var raw = localStorage.getItem(storageKey);
+        if (raw) dailyData = JSON.parse(raw);
+    } catch (e) {}
+
+    if (!dailyData || !dailyData.cards || dailyData.cards.length !== 3) {
+        var deck = ALL_78_TAROT_CARDS.slice();
+        for (var i = deck.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+        }
+        var drawn = deck.slice(0, 3).map(function (c) {
+            return { name: c.name, type: c.type, keyword: c.keyword, eng: c.eng, num: c.num,
+                     upright: c.upright, reversed: c.reversed,
+                     isUpright: Math.random() > 0.45 };
+        });
+        dailyData = { day: todayKey, cards: drawn };
+        try { localStorage.setItem(storageKey, JSON.stringify(dailyData)); } catch (e) {}
+    }
+
+    var posLabels = ['过去 · 根源', '现在 · 核心', '未来 · 启示'];
+    var faces = '', interps = '';
+
+    dailyData.cards.forEach(function (card, idx) {
+        var rev = !card.isUpright;
+        var meaning = rev ? card.reversed : card.upright;
+        var advice = dvStateAdvice(rev) + ' ' + (TAROT_TYPE_ADVICE[card.type] || '');
+
+        faces += '<div class="dv-facecell"' + (idx === 1 ? ' style="margin-top:-6px;"' : '') + '>' +
+                   '<div class="dv-poslabel">' + posLabels[idx] + '</div>' +
+                   tarotFaceHTML(card, rev, 'small') +
+                   '<div class="dv-state">' + dvStateWord(rev) + '</div>' +
+                 '</div>';
+
+        interps += '<div class="dv-interp">' +
+                     '<div class="dv-interp-h"><i class="fas fa-moon"></i> ' + posLabels[idx] + ' · ' + card.name +
+                       '<span class="dv-statein">' + dvStateWord(rev) + ' · ' + card.keyword + '</span></div>' +
+                     dvBlock('牌意', meaning) +
+                     dvBlock('提醒', advice, 'accent') +
+                   '</div>';
+    });
+
+    var c0 = dailyData.cards[0], c1 = dailyData.cards[1], c2 = dailyData.cards[2];
+    var summary = '这组牌从「' + c0.name + '」的' + c0.keyword + '走到「' + c1.name + '」的' + c1.keyword +
+                  '，最后落在「' + c2.name + '」的' + c2.keyword + '上。' +
+                  '说白了：眼下困住你的事，根子更早的时候就埋下了（' + c0.keyword + '）；' +
+                  '现在真正要面对的是' + c1.keyword + '这件事本身；往前走，会引到' + c2.keyword + '的方向。';
+
+    el.innerHTML = '<div class="dv-head"><i class="fas fa-sun"></i> ' +
+          (new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })) + ' · 今日三牌</div>' +
+        '<div class="dv-facerow">' + faces + '</div>' +
+        dvBlock('✦ 今天的一句话', summary, 'accent') +
+        '<div class="dv-interps" style="margin-top:12px;">' + interps + '</div>' +
+        '<div style="margin-top:10px;">' +
+          '<div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">✍️ 今日感悟</div>' +
+          '<textarea id="daily-fortune-notes" placeholder="写下你今天的感觉…" ' +
+            'style="width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);font-size:12px;font-family:var(--font-family);resize:vertical;min-height:64px;outline:none;line-height:1.6;"></textarea>' +
+          '<div style="display:flex;justify-content:flex-end;margin-top:5px;">' +
+            '<button id="daily-note-save" style="font-size:11px;padding:4px 12px;border:1.5px solid var(--accent-color);border-radius:8px;background:transparent;color:var(--accent-color);cursor:pointer;font-family:var(--font-family);">保存</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:11px;color:var(--text-secondary);text-align:center;padding:8px;background:rgba(var(--accent-color-rgb),0.05);border-radius:8px;margin-top:8px;">' +
+          '<i class="fas fa-sync-alt" style="color:var(--accent-color);margin-right:4px;"></i>每天零点自动换一组新牌</div>';
+
+    var ta = document.getElementById('daily-fortune-notes');
+    var btn = document.getElementById('daily-note-save');
+    var noteKey = 'dailyFortuneNotes_' + todayKey;
+    try { if (ta) ta.value = localStorage.getItem(noteKey) || ''; } catch (e) {}
+    if (btn) btn.onclick = function () {
+        try { localStorage.setItem(noteKey, ta.value); } catch (e) {}
+        btn.textContent = '已保存 ✓';
+        setTimeout(function () { btn.textContent = '保存'; }, 1400);
+    };
+};
+
+/* ---------- 塔罗占卜（重写） ---------- */
+window.startTarotDraw = function () {
+    var shuffled = ALL_78_TAROT_CARDS.slice().sort(function () { return Math.random() - 0.5; });
+    var qEl = document.getElementById('tarot-question');
+    var question = qEl ? qEl.value.trim() : '';
+    var spread = (typeof currentTarotSpread === 'string') ? currentTarotSpread : 'single';
+    var picked = spread === 'three' ? shuffled.slice(0, 3) : [shuffled[0]];
+    var labels = spread === 'three' ? ['牌一 · 起点', '牌二 · 当下', '牌三 · 走向'] : ['此刻'];
+    var drawnCards = [];
+    var faces = '', interps = '';
+
+    picked.forEach(function (card, i) {
+        var rev = Math.random() > 0.5;
+        var meaning = rev ? card.reversed : card.upright;
+        var advice = dvStateAdvice(rev) + ' ' + (TAROT_TYPE_ADVICE[card.type] || '');
+        var inQ = question
+            ? '落到你问的「' + question + '」上——这张牌在说：' + (rev ? '事情现在有点拧着，' : '方向是对的，') +
+              '关键在「' + card.keyword + '」这一层。'
+            : '这张牌此刻落在「' + card.keyword + '」上——' +
+              (rev ? '能量暂时不往外走，多在心里过一遍再决定。' : '能量是往外的，可以往前走一步。');
+
+        drawnCards.push({
+            name: card.name, keyword: card.keyword, position: labels[i],
+            isReversed: rev, meaning: meaning
+        });
+
+        faces += '<div class="dv-facecell">' +
+                   '<div class="dv-poslabel">' + labels[i] + '</div>' +
+                   tarotFaceHTML(card, rev, spread === 'three' ? 'small' : 'big') +
+                   '<div class="dv-state">' + dvStateWord(rev) + '</div>' +
+                 '</div>';
+
+        interps += '<div class="dv-interp">' +
+                     '<div class="dv-interp-h"><i class="fas fa-star-and-crescent"></i> ' + labels[i] + ' · ' + card.name +
+                       '<span class="dv-statein">' + dvStateWord(rev) + ' · ' + card.keyword + '</span></div>' +
+                     dvBlock('牌意', meaning) +
+                     dvBlock('在你这件事上', inQ) +
+                     dvBlock('提醒', advice, 'accent') +
+                   '</div>';
+    });
+
+    var synth = '';
+    if (picked.length > 1) {
+        var k0 = picked[0].keyword, k1 = picked[1].keyword, k2 = picked[2].keyword;
+        var n0 = picked[0].name, n1 = picked[1].name, n2 = picked[2].name;
+        var s1 = '三张连起来看：起于「' + n0 + '」的' + k0 + '，中间卡在「' + n1 + '」的' + k1 + '，走向是「' + n2 + '」的' + k2 + '。';
+        var s2 = '也就是说，源头在' + k0 + '，现在真正要处理的是' + k1 + '这一关，过去了自然会往' + k2 + '去。';
+        var s3 = question
+            ? '回到你的问题——「' + question + '」：牌没直接给是或否，它给的是路径。先把' + k1 + '这一关过了，答案自己会出来。'
+            : '牌没直接给是或否，它给的是路径。先把' + k1 + '这一关过了，答案自己会出来。';
+        synth = dvBlock('✦ 三张连读', s1 + s2 + s3, 'accent');
+    }
+
+    var html = (question ? '<div class="dv-qshow">「' + question + '」</div>' : '') +
+        '<div class="dv-head"><i class="fas fa-star-and-crescent"></i> ' +
+        (spread === 'three' ? '三张牌 · 看见走向' : '单张牌 · 回答此刻') + '</div>' +
+        '<div class="dv-facerow">' + faces + '</div>' +
+        (synth ? '<div style="margin-top:12px;">' + synth + '</div>' : '') +
+        '<div class="dv-interps">' + interps + '</div>';
+
+    var resultEl = document.getElementById('tarot-result');
+    var setupEl = document.getElementById('tarot-setup');
+    var resetBtn = document.getElementById('tarot-reset-btn');
+    if (resultEl) { resultEl.innerHTML = html; resultEl.style.display = ''; }
+    if (setupEl) setupEl.style.display = 'none';
+    if (resetBtn) resetBtn.style.display = '';
+    if (typeof saveDiviHistory === 'function') {
+        saveDiviHistory({ type: (spread === 'three' ? '三张塔罗' : '单张塔罗'), question: question, cards: drawnCards });
+    }
+};
+
+/* ---------- 雷诺曼占卜（重写，加牌面） ---------- */
+window.startLenormandDraw = function () {
+    var pool = (typeof getLenormandCards === 'function') ? getLenormandCards() : LENORMAND_CARDS_40;
+    var cnt = (typeof lenormandCount === 'number') ? lenormandCount : 1;
+    var shuffled = pool.slice().sort(function () { return Math.random() - 0.5; });
+    var picked = shuffled.slice(0, cnt);
+    var qEl = document.getElementById('lenormand-question');
+    var question = qEl ? qEl.value.trim() : '';
+    var labels = cnt === 1 ? ['答案'] : ['起因', '经过', '结果'];
+    var faces = '', interps = '';
+
+    picked.forEach(function (card, i) {
+        var kwArr = card.keyword.split('·');
+        var extra = '关键词是「' + kwArr.join('、') + '」。雷诺曼很直白：' + card.name +
+                    '出现，基本就是事情往「' + kwArr[0] + '」这一侧走。';
+        var inQ = question
+            ? '放回你问的「' + question + '」上：重点在' + kwArr.join('和') + '。'
+            : '把它当成提醒：' + kwArr.join('和') + '，是现在最该留意的部分。';
+
+        faces += '<div class="dv-facecell">' +
+                   '<div class="dv-poslabel">' + labels[i] + '</div>' +
+                   lenoFaceHTML(card, cnt === 1 ? 'big' : 'small') +
+                   '<div class="dv-state">No.' + card.num + '</div>' +
+                 '</div>';
+
+        interps += '<div class="dv-interp">' +
+                     '<div class="dv-interp-h"><i class="fas fa-moon"></i> ' + labels[i] + ' · ' + card.name +
+                       '<span class="dv-statein">' + card.keyword + '</span></div>' +
+                     dvBlock('这张牌的意思', card.meaning) +
+                     dvBlock('怎么理解', extra) +
+                     dvBlock('和你的问题', inQ, 'accent') +
+                   '</div>';
+    });
+
+    var synth = '';
+    if (picked.length > 1) {
+        var s = '三张连读：起因「' + picked[0].name + '」（' + picked[0].keyword + '）→ 经过「' + picked[1].name +
+                '」（' + picked[1].keyword + '）→ 结果「' + picked[2].name + '」（' + picked[2].keyword + '）。' +
+                '雷诺曼讲具体的事，别往玄了想：先看' + picked[0].keyword.split('·')[0] +
+                '，再看' + picked[1].keyword.split('·')[0] + '，结果会往' + picked[2].keyword.split('·')[0] + '那边走。';
+        synth = dvBlock('✦ 综合解读', s, 'accent');
+    }
+
+    var html = (question ? '<div class="dv-qshow">「' + question + '」</div>' : '') +
+        '<div class="dv-head"><i class="fas fa-moon"></i> 雷诺曼 · ' + (cnt === 1 ? '单张直达' : '三张洞察') + '</div>' +
+        '<div class="dv-facerow">' + faces + '</div>' +
+        (synth ? '<div style="margin-top:12px;">' + synth + '</div>' : '') +
+        '<div class="dv-interps">' + interps + '</div>';
+
+    var resultEl = document.getElementById('lenormand-result');
+    var setupEl = document.getElementById('lenormand-setup');
+    var resetBtn = document.getElementById('lenormand-reset-btn');
+    if (resultEl) { resultEl.innerHTML = html; resultEl.style.display = ''; }
+    if (setupEl) setupEl.style.display = 'none';
+    if (resetBtn) resetBtn.style.display = '';
+    if (typeof saveDiviHistory === 'function') {
+        saveDiviHistory({
+            type: '雷诺曼' + (cnt === 1 ? '单张' : '三张'), question: question,
+            cards: picked.map(function (c) {
+                return { name: c.name, keyword: c.keyword, position: '', isReversed: false, meaning: c.meaning };
+            })
+        });
+    }
+};
+
+/* ================= 塔罗牌面线稿（dv-art-mark） ================= */
+var TAROT_ART = {
+  '愚人': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="26" r="9"/><path d="M50 35V22"/><path d="M50 62a7 7 0 1 0 0.1 0"/><path d="M50 70v22"/><path d="M50 92l-9 16M50 92l9 16"/><path d="M45 76l-12-8M55 76l13-10"/><path d="M55 74l4-10 4 6"/><path d="M14 108h72"/><path d="M14 108l-6 8"/><path d="M28 108l-3-9 5 2 1-6"/><path d="M74 108q7-8 0-12-5 3-6 12"/><path d="M40 96h20"/></g></svg>',
+  '魔术师': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M40 22q10-12 20 0" /><path d="M50 58a7 7 0 1 0 0.1 0"/><path d="M50 66v26"/><path d="M50 92l-8 14M50 92l8 14"/><path d="M46 70l-14-14M54 70l16-22"/><path d="M70 48l3-6 3 4"/><path d="M18 106h64"/><path d="M22 106v-8h56v8"/><circle cx="30" cy="98" r="4"/><path d="M40 94h6M42 98h2"/><path d="M52 94l4 6 4-6"/><path d="M66 94l4 2 4-2 4 2"/></g></svg>',
+  '女祭司': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 30h8v80h-8M74 30h8v80h-8"/><path d="M22 30h56"/><path d="M50 30v-8"/><path d="M50 52a7 7 0 1 0 0.1 0"/><path d="M44 46l6-8 6 8"/><path d="M50 60v30"/><path d="M38 90h24"/><path d="M40 66l-6 12M60 66l6 12"/><path d="M44 74h12v14H44z"/><path d="M34 100a16 16 0 0 0 32 0"/><path d="M50 96v8"/></g></svg>',
+  '女帝': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 42a7 7 0 1 0 0.1 0"/><path d="M42 36l4-6 4 4 4-4 4 6"/><path d="M50 50v34"/><path d="M50 84h-16v-6h32v6z"/><path d="M34 58l-8 10M66 58l8 10"/><path d="M26 68q-8 14 0 24"/><path d="M74 68q8 14 0 24"/><path d="M22 100l6-10 6 10M36 100l4-8 4 8M64 100l4-8 4 8M76 100l4-10 4 10"/><path d="M50 96l-6 10M50 96l6 10"/><circle cx="50" cy="104" r="3"/></g></svg>',
+  '皇帝': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 44a7 7 0 1 0 0.1 0"/><path d="M40 38l5-8 5 5 5-5 5 8"/><path d="M50 52v26"/><path d="M28 78h44"/><path d="M28 78v22M72 78v22"/><path d="M24 54h6v24h-6zM70 54h6v24h-6z"/><path d="M58 60l8-14"/><path d="M66 46l3-4"/><path d="M34 66a5 5 0 1 0 5 0"/><path d="M34 66h10"/><path d="M30 30l8-8 14 8 14-8 8 8"/></g></svg>',
+  '教皇': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40a7 7 0 1 0 0.1 0"/><path d="M42 34l4-6 4 3 4-3 4 6"/><path d="M40 42l4-6 6 3 6-3 4 6"/><path d="M50 48v40"/><path d="M36 54l14-8 14 8"/><path d="M30 88h40"/><path d="M22 100a6 6 0 1 1 0 .1"/><path d="M18 112v-8h8v8"/><path d="M78 100a6 6 0 1 1 0 .1"/><path d="M74 112v-8h8v8"/><path d="M40 112l10-8M60 112l10-8"/><path d="M53 88l6 10 6-10"/><path d="M50 84v-6"/></g></svg>',
+  '恋人': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="24" r="8"/><path d="M42 24l-8-8M58 24l8-8"/><path d="M50 32v6"/><path d="M38 38h24"/><path d="M36 58a5 5 0 1 0 0.1 0"/><path d="M36 64v26"/><path d="M36 90l-6 14M36 90l6 14"/><path d="M64 58a5 5 0 1 0 0.1 0"/><path d="M64 64v26"/><path d="M64 90l-6 14M64 90l6 14"/><path d="M42 70l6 6M58 70l-6 6"/><path d="M50 60v30"/><path d="M46 60l4-6 4 6"/><path d="M50 92l-8-6M50 96l8-4"/><path d="M20 104h60"/></g></svg>',
+  '战车': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 30l8 6-8 6-8-6z"/><path d="M42 42h16v22H42z"/><path d="M50 44a5 5 0 1 1 0 .1"/><path d="M28 64h44v20H28z"/><path d="M28 84a10 10 0 1 0 20 0M52 84a10 10 0 1 0 20 0"/><path d="M22 104l6-10 6 10M66 104l6-10 6 10"/><path d="M50 96v10"/><path d="M18 58h8M74 58h8"/></g></svg>',
+  '力量': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M48 36a7 7 0 1 0 0.1 0"/><path d="M48 43v28"/><path d="M48 71h-12v-6h24v6z"/><path d="M44 48l-10 8M52 48l8 10"/><path d="M36 70q-6 12 2 20"/><circle cx="66" cy="78" r="12"/><path d="M62 72l-4 4M70 70l4 6M74 80l6 2"/><path d="M60 86q6 8 16 6"/></g></svg>',
+  '隐士': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 34a7 7 0 1 0 0.1 0"/><path d="M40 30l4-8 6 4 6-4 4 8"/><path d="M50 41v34"/><path d="M38 75q12 8 24 0"/><path d="M44 56l-10 8"/><path d="M62 52l6-8"/><path d="M62 60l6-4 6 4-3 12h-6z"/><path d="M68 63l3 4-3 3-3-3z"/><path d="M50 82l-8 14M50 82l8 14"/><path d="M16 104l10-24 10 24M24 96h8"/><path d="M52 104l8-18 8 18"/></g></svg>',
+  '命运之轮': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="62" r="26"/><circle cx="50" cy="62" r="18"/><path d="M50 36v52M24 62h52M32 44l36 36M68 44l-36 36"/><circle cx="50" cy="62" r="5"/><path d="M50 26v-8M22 62h-8M78 62h8M50 98v8"/><path d="M20 24l7 6-7 4z"/><path d="M30 20l2-6 4 4 4-4 2 6"/><path d="M66 18l-3 8 4 2"/><path d="M68 108a6 6 0 1 1 0 .1"/><path d="M62 100l8 4 6-6"/></g></svg>',
+  '正义': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 34a7 7 0 1 0 0.1 0"/><path d="M50 42v30"/><path d="M38 52l12-6 12 6"/><path d="M50 74h-14v-4h28v4z"/><path d="M64 46v30"/><path d="M58 46h12"/><path d="M64 76l-6 4M64 76l6 4"/><path d="M54 62l10-2 10 2"/><path d="M54 62v8a5 5 0 0 0 10 0v-8"/><path d="M78 60l-6 4 6 4"/><path d="M18 78h8v30h-8M74 78h8v30h-8"/><path d="M22 78h56"/><path d="M14 108h72"/></g></svg>',
+  '倒吊人': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 26h44"/><path d="M50 26v16"/><path d="M50 42h-8v-8h16v8z"/><path d="M42 42v14"/><path d="M50 42v26"/><path d="M50 68l-10 10M50 68l10 10"/><path d="M42 56l-12 6M58 56l12 6"/><path d="M22 30h8M70 30h8"/><path d="M36 84l-6 10 12-4z"/><path d="M64 88l8 6-8 6z"/></g></svg>',
+  '死神': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 96l14-34 16 34z"/><path d="M20 100h60"/><path d="M38 62a5 5 0 1 1 0.1 0"/><path d="M38 67v10"/><path d="M46 56l8-26"/><path d="M54 30l14 6-2 12-12 4z"/><path d="M58 38l4 4-4 4-4-4z"/><path d="M66 106l6-6 6 6"/><path d="M78 88a8 8 0 0 0-16 0"/><path d="M78 88h-16"/><path d="M70 72v-6M70 78v-2"/></g></svg>',
+  '节制': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 26a7 7 0 1 0 0.1 0"/><path d="M50 34v36"/><path d="M44 40l-12-10M56 40l12-10"/><path d="M44 46l-10 10M56 46l10 10"/><path d="M50 70l-10 12M50 70l10 12"/><path d="M38 50l-6 8 6 8 6-8z"/><path d="M62 50l-6 8 6 8 6-8z"/><path d="M44 58q6 8 12 0"/><path d="M20 92h60"/><path d="M24 100q6-4 12 0t12 0 12 0 12 0"/><path d="M24 108q6-4 12 0t12 0 12 0 12 0"/><path d="M64 84l6 6"/></g></svg>',
+  '恶魔': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 26l4 12-12-8h16l-12 8z"/><path d="M50 34a7 7 0 1 0 0.1 0"/><path d="M34 28l-6-8M66 28l6-8"/><path d="M50 42v24"/><path d="M40 66l10-8 10 8-4 12H44z"/><path d="M38 50l-12 14M62 50l12 14"/><path d="M26 64l-4 10M74 64l4 10"/><path d="M36 88a5 5 0 1 1 0 .1"/><path d="M36 94v12"/><path d="M64 88a5 5 0 1 1 0 .1"/><path d="M64 94v12"/><path d="M36 88h28"/><path d="M41 88v6M59 88v6"/><path d="M20 110h60"/></g></svg>',
+  '高塔': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M38 108V54h24v54"/><path d="M34 54l16-14 16 14"/><path d="M44 66h6v10h-6zM58 66h4v10h-4z"/><path d="M46 88h8v20h-8z"/><path d="M64 30l-6 14 8-2-10 16 4-14-8 4z"/><path d="M40 34l-6 8 6 2-8 10"/><path d="M30 110l-4 6M50 110l4 6"/><path d="M28 96l4-6 2 8z"/><path d="M72 90l-4-8 8 4z"/><path d="M14 116h72"/></g></svg>',
+  '星星': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 24l3 9 9-3-6 8 9 4-10 1 3 9-9-6-3 9-3-9-9 6 3-9-10-1 9-4-6-8 9 3z"/><path d="M24 34l2 5 5 1-4 4 1 5-4-3-5 3 1-5-4-4 5-1z"/><path d="M74 30l2 5 5 1-4 4 1 5-4-3-5 3 1-5-4-4 5-1z"/><path d="M30 102a5 5 0 1 1 0 .1"/><path d="M30 107v16"/><path d="M30 123l-8 8M30 123l8 8"/><path d="M28 112l-10 6M34 112l10-4"/><path d="M18 116l-4 10 8-4z"/><path d="M44 116l6 8 6-8"/><path d="M62 130q8-6 16 0t16 0"/><path d="M18 132q8-6 16 0"/></g></svg>',
+  '月亮': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 22a14 14 0 1 0 10 22 16 16 0 0 1-10-22z"/><path d="M46 30l2 3-3 2"/><path d="M54 44l3 2-3 3"/><path d="M22 60h8v26h-8z"/><path d="M26 54v6M24 60h4"/><path d="M70 60h8v26h-8z"/><path d="M74 54v6M72 60h4"/><path d="M26 86q24-12 48 0"/><path d="M32 100a6 6 0 1 1 0 .1"/><path d="M30 106l-4 12M36 106l4 12"/><path d="M68 100a6 6 0 1 1 0 .1"/><path d="M66 106l-4 12M72 106l4 12"/><path d="M16 118q8-4 16 0t16 0 16 0 16 0"/><path d="M16 126q8-4 16 0t16 0 16 0 16 0"/><path d="M44 112l6 6 4-4"/></g></svg>',
+  '太阳': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="48" r="16"/><path d="M50 22v-8M50 74v8M24 48h-8M76 48h8M32 30l-6-6M68 30l6-6M32 66l-6 6M68 66l6 6"/><path d="M44 44l2 3M56 44l-2 3M46 54q4 4 8 0"/><path d="M30 108a6 6 0 1 1 0 .1"/><path d="M30 114v12"/><path d="M30 126l-6 8M30 126l6 8"/><path d="M34 118l10-8M26 118l-6-6"/><path d="M44 110h-6v-6"/><path d="M58 96v-10h10"/><path d="M66 92l4-4M62 86v-6"/><path d="M20 134h60"/><path d="M70 118l6-8 6 8"/></g></svg>',
+  '审判': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 24a6 6 0 1 0 0.1 0"/><path d="M44 30l-8-6M56 30l8-6"/><path d="M50 30v10"/><path d="M44 40l-8 6 8 18 8-18z"/><path d="M66 36l14-6-2 10-12 2"/><path d="M74 30l6-4M78 36l6-2M76 42l4 2"/><path d="M20 86h16v20H20zM40 86h16v20H40zM60 86h16v20H60z"/><path d="M28 82a5 5 0 1 1 0 .1M48 82a5 5 0 1 1 0 .1M68 82a5 5 0 1 1 0 .1"/><path d="M28 76l-4-8M48 76l-4-8M68 76l-4-8"/><path d="M14 110h72"/></g></svg>',
+  '世界': '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="66" rx="26" ry="34"/><ellipse cx="50" cy="66" rx="20" ry="28"/><path d="M50 40a6 6 0 1 0 0.1 0"/><path d="M50 46v22"/><path d="M50 68l-8 14M50 68l8 14"/><path d="M44 52l-10 8M56 52l10 8"/><path d="M18 20l4 6 6-2-2 6 6 2-6 2 2 6-6-2-4 6-4-6-6 2 2-6-6-2 6-2-2-6 6 2z"/><path d="M82 20l3 5 5-2-2 5 5 2-5 2 2 5-5-2-3 5-3-5-5 2 2-5-5-2 5-2-2-5 5 2z"/><path d="M20 112l3 5 5-2-2 5 5 2-5 2 2 5-5-2-3 5-3-5-5 2 2-5-5-2 5-2-2-5 5 2z"/><path d="M80 112l3 5 5-2-2 5 5 2-5 2 2 5-5-2-3 5-3-5-5 2 2-5-5-2 5-2-2-5 5 2z"/></g></svg>',
+};
+var SUIT_ART = {
+  wands: '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 18v104"/><path d="M50 44l-8-8M50 52l8-8M50 66l-8-8M50 74l8-8"/><path d="M42 112h16"/></g></svg>',
+  cups: '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34h40v18a20 20 0 0 1-40 0z"/><path d="M50 72v28"/><path d="M36 104h28v6H36z"/><path d="M30 34l-6-6M70 34l6-6M50 22v-6"/></g></svg>',
+  swords: '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 16l-6 12v56h12V28z"/><path d="M32 84h36"/><path d="M50 84v30"/><path d="M44 114h12"/><path d="M50 96l-6 8M50 96l6 8"/></g></svg>',
+  pentacles: '<svg class="dv-art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="66" r="34"/><circle cx="50" cy="66" r="28"/><path d="M50 40l7 20 21 2-16 14 5 21-17-12-17 12 5-21-16-14 21-2z"/></g></svg>',
+};
+
+/* ---------- 花色内路径（复用小牌排布） ---------- */
+function dvSuitInner(t) {
+    var s = String(SUIT_ART[t] || '');
+    var m = s.match(/<g([^>]*)>([\s\S]*)<\/g>/);
+    if (!m) return '';
+    var attrs = m[1].replace(/stroke-width="[^"]*"/, 'stroke-width="2.7"');
+    if (attrs.indexOf('stroke-width') < 0) attrs += ' stroke-width="2.7"';
+    return '<g' + attrs + '>' + m[2] + '</g>';
+}
+
+var DV_PIPS = {
+    1:  [[50, 70]],
+    2:  [[50, 42], [50, 98]],
+    3:  [[50, 36], [32, 92], [68, 92]],
+    4:  [[34, 40], [66, 40], [34, 100], [66, 100]],
+    5:  [[34, 40], [66, 40], [50, 70], [34, 100], [66, 100]],
+    6:  [[34, 34], [66, 34], [34, 70], [66, 70], [34, 106], [66, 106]],
+    7:  [[34, 30], [66, 30], [34, 62], [66, 62], [50, 78], [34, 108], [66, 108]],
+    8:  [[34, 28], [66, 28], [34, 56], [66, 56], [34, 84], [66, 84], [34, 112], [66, 112]],
+    9:  [[30, 32], [50, 32], [70, 32], [30, 70], [50, 70], [70, 70], [30, 108], [50, 108], [70, 108]],
+    10: [[30, 28], [50, 28], [70, 28], [30, 60], [50, 60], [70, 60], [30, 92], [50, 92], [70, 92], [50, 118]]
+};
+
+function dvCourtHat(rank) {
+    if (rank === 'Page')   return '<path d="M40 40h20v-4H40z"/><path d="M52 36l9-4-2 6"/>';
+    if (rank === 'Knight') return '<path d="M38 40h24v-5l-8 3-4-6-4 6-8-3z"/>';
+    if (rank === 'Queen')  return '<path d="M36 42h28v-10l-6 5-8-9-8 9-6-5z"/>';
+    return '<path d="M34 42h32v-12l-7 7-9-10-9 10-7-7z"/><path d="M50 22v-7"/>';
+}
+
+function dvMinorArt(card) {
+    var inner = dvSuitInner(card.type);
+    var num = String(card.num || '');
+    var isCourt = (num === 'Page' || num === 'Knight' || num === 'Queen' || num === 'King');
+
+    if (isCourt) {
+        return '<svg class="dv-art" viewBox="0 0 100 140">' +
+            '<g transform="translate(38,10) scale(0.24)">' + inner + '</g>' +
+            dvCourtHat(num) +
+            '<circle cx="50" cy="64" r="9"/>' +
+            '<path d="M50 73v24"/>' +
+            '<path d="M32 86q18-12 36 0"/>' +
+            '<path d="M50 97l-9 24M50 97l9 24"/>' +
+            '</svg>';
+    }
+
+    var n = (num === 'Ace' || num === '1') ? 1 : parseInt(num, 10);
+    if (!n || n < 1) n = 1;
+    var pts = DV_PIPS[Math.min(n, 10)] || DV_PIPS[1];
+    var sc = n === 1 ? 0.64 : (n <= 3 ? 0.44 : (n <= 6 ? 0.34 : 0.27));
+    var body = '';
+    pts.forEach(function (p) {
+        var tx = (p[0] - 50 * sc).toFixed(1);
+        var ty = (p[1] - 70 * sc).toFixed(1);
+        body += '<g transform="translate(' + tx + ',' + ty + ') scale(' + sc + ')">' + inner + '</g>';
+    });
+    return '<svg class="dv-art" viewBox="0 0 100 140">' + body + '</svg>';
+}
+
+/* ---------- 塔罗牌面（金色线稿版） ---------- */
+function tarotFaceHTML(card, isReversed, size) {
+    var art = '';
+    if (card.type === 'major') {
+        art = TAROT_ART[card.name] || '';
+    } else {
+        art = dvMinorArt(card);
+    }
+    var cls = 'dv-tcard' + (size === 'big' ? ' dv-big' : '') + (isReversed ? ' dv-rev' : '');
+    var num = card.num || '';
+    return '<div class="' + cls + '">' +
+      '<div class="dv-tcard-in">' +
+        '<span class="dv-corner dv-tl">' + num + '</span>' +
+        '<span class="dv-corner dv-br">' + num + '</span>' +
+        '<div class="dv-orn-top"></div>' +
+        '<div class="dv-artwrap">' + art + '</div>' +
+        '<div class="dv-tname">' + card.name + '</div>' +
+        '<div class="dv-teng">' + (card.eng || '') + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+
+
+/* ---------- 塔罗牌面：Rider-Waite 真实牌图（公有领域，1909） ---------- */
+var DV_MAJOR_IDX = {
+  '愚人': 0, '魔术师': 1, '女祭司': 2, '女帝': 3, '皇帝': 4, '教皇': 5, '恋人': 6, '战车': 7,
+  '力量': 8, '隐士': 9, '命运之轮': 10, '正义': 11, '倒吊人': 12, '死神': 13, '节制': 14,
+  '恶魔': 15, '高塔': 16, '星星': 17, '月亮': 18, '太阳': 19, '审判': 20, '世界': 21
+};
+
+function dvTarotImg(card) {
+  if (!card) return '';
+  if (card.type === 'major') {
+    var n = DV_MAJOR_IDX[card.name];
+    if (n === undefined) return '';
+    return 'img/tarot/m' + (n < 10 ? '0' + n : n) + '.jpg';
+  }
+  var pre = { wands: 'w', cups: 'c', swords: 's', pentacles: 'p' }[card.type];
+  if (!pre) return '';
+  var num = { Ace: 1, Page: 11, Knight: 12, Queen: 13, King: 14 }[card.num];
+  if (!num) num = parseInt(card.num, 10) || 1;
+  if (num > 14) num = 14;
+  return 'img/tarot/' + pre + (num < 10 ? '0' + num : num) + '.jpg';
+}
+
+/* 真实牌图版牌面（含占位、容错、防拖拽） */
+function tarotFaceHTML(card, isReversed, size) {
+  var src = dvTarotImg(card);
+  var name = (card && card.name) ? card.name : '';
+  var cls = 'dv-tcard dv-imgcard' + (size === 'big' ? ' dv-big' : '') + (isReversed ? ' dv-rev' : '');
+  var img = src
+    ? '<img src="' + src + '" alt="' + name + '" width="350" height="600" ' +
+      'loading="lazy" decoding="async" draggable="false" ' +
+      'onload="this.parentNode.classList.add(\'is-loaded\')" ' +
+      'onerror="this.parentNode.classList.add(\'is-failed\'); this.remove();">'
+    : '';
+  return '<div class="' + cls + '">' +
+      '<div class="dv-imgbox" data-name="' + name + '">' + img + '</div>' +
+      '<div class="dv-tname dv-imgcap">' + name + '</div>' +
+    '</div>';
+}
