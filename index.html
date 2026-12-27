@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=45">
+    <link rel="stylesheet" href="css/skin-paper.css?v=46">
 
     <style id="css-live-preview-style">
 </style>
@@ -8297,7 +8297,7 @@
   <div class="lq-form">
     <h4>发一个小问卷</h4>
     <label>问题</label>
-    <input id="lq2SvQ" type="text" placeholder="今晚想聊点什么？">
+    <input id="lq2SvQ" type="text" placeholder="在这里写你的问题">
     <label>选项（想加几个都行）</label>
     <div id="lq2SvOpts"></div>
     <button type="button" id="lq2SvAdd" class="lq2-sv-add">＋ 加一个选项</button>
@@ -8495,12 +8495,12 @@
     function openSurvey() {
         if (!svMask) return;
         svOpts.innerHTML = '';
-        pick('lq2SvQ').value = '今晚想聊点什么？';
+        pick('lq2SvQ').value = '';
         pick('lq2SvMulti').checked = false;
         pick('lq2SvSave').checked = false;
-        addOptRow('陪我说说话');
-        addOptRow('讲个故事哄我睡');
-        addOptRow('你猜');
+        addOptRow('');
+        addOptRow('');
+        addOptRow('');
         renderTplSelect();
         svMask.classList.add('on');
     }
