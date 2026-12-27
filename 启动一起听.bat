@@ -1,44 +1,73 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title ä¸€èµ·å¬ - æœ¬åœ°æœåŠ¡
+title loveq ±¾µØ·şÎñ
 
-where node >nul 2>nul
-if errorlevel 1 (
+set "DEPS=%USERPROFILE%\.loveq_deps"
+set "NODE_PATH=%DEPS%\node_modules"
+
+rem ---- ÕÒ node ----
+set "NODE_EXE="
+for /f "delims=" %%i in ('where node 2^>nul') do if not defined NODE_EXE set "NODE_EXE=%%i"
+if not defined NODE_EXE if exist "C:\Program Files\Lenovo\AIAgent\mcp\node-v24.18.0-win-x64\node.exe" set "NODE_EXE=C:\Program Files\Lenovo\AIAgent\mcp\node-v24.18.0-win-x64\node.exe"
+if not defined NODE_EXE if exist "%ProgramFiles%\nodejs\node.exe" set "NODE_EXE=%ProgramFiles%\nodejs\node.exe"
+if not defined NODE_EXE if exist "%ProgramFiles(x86)%\nodejs\node.exe" set "NODE_EXE=%ProgramFiles(x86)%\nodejs\node.exe"
+if not defined NODE_EXE if exist "%LOCALAPPDATA%\Programs\nodejs\node.exe" set "NODE_EXE=%LOCALAPPDATA%\Programs\nodejs\node.exe"
+
+if not defined NODE_EXE (
   echo.
-  echo æ²¡æœ‰æ‰¾åˆ° Node.jsï¼Œè¯·å…ˆå®‰è£… Node.js 18 æˆ–æ›´é«˜ç‰ˆæœ¬ã€‚
-  echo ä¸‹è½½åœ°å€ï¼šhttps://nodejs.org/
+  echo Ã»ÓĞÕÒµ½ Node.js¡£
+  echo Çëµ½ https://nodejs.org ÏÂÔØ°²×° LTS °æ±¾£¬×°ÍêÔÙË«»÷±¾ÎÄ¼ş¡£
   echo.
   pause
   exit /b 1
 )
 
-rem æœåŠ¡å·²ç»åœ¨è¿è¡Œï¼Œå°±ç›´æ¥æ‰“å¼€é¡µé¢
+echo Ê¹ÓÃ node: %NODE_EXE%
+
+rem ---- 8080 ÒÑ¾­ÓĞ·şÎñÔÚÅÜ£¬Ö±½Ó´ò¿ªÒ³Ãæ ----
 powershell -NoProfile -Command "try { $null = Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 'http://127.0.0.1:8080/'; exit 0 } catch { exit 1 }"
 if not errorlevel 1 (
+  echo.
+  echo 8080 ¶Ë¿ÚÒÑÓĞ·şÎñÔÚÔËĞĞ£¬Ö±½Ó´ò¿ªÒ³Ãæ¡£
+  echo Èç¹û¸Õ»»¹ıÍøÕ¾ÎÄ¼ş£¬ÒªÏÈ¹Øµô¾ÉµÄ·şÎñ´°¿ÚÔÙË«»÷±¾ÎÄ¼ş¡£
+  echo.
   start "" "http://localhost:8080/"
+  timeout /t 3 /nobreak >nul
   exit /b 0
 )
 
-if not exist "node_modules\NeteaseCloudMusicApi\package.json" (
-  echo ç¬¬ä¸€æ¬¡å¯åŠ¨ï¼Œæ­£åœ¨å®‰è£…ä¾èµ–ï¼Œè¯·ç¨å€™â€¦â€¦
+rem ---- ÒÀÀµ¼ì²é ----
+if not exist "%NODE_PATH%\NeteaseCloudMusicApi\package.json" (
+  echo.
+  echo µÚÒ»´ÎÆô¶¯£¬ÕıÔÚ°²×°ÍøÒ×ÔÆ½Ó¿ÚÒÀÀµ£¬ĞèÒªÁªÍø£¬ÇëÉÔºò¡­¡­
+  if not exist "%DEPS%" mkdir "%DEPS%"
+  copy /y "%~dp0package.json" "%DEPS%\package.json" >nul
+  if exist "%~dp0package-lock.json" copy /y "%~dp0package-lock.json" "%DEPS%\package-lock.json" >nul
+  pushd "%DEPS%"
   call npm install --no-audit --no-fund
   if errorlevel 1 (
-    echo.
-    echo å®‰è£…å¤±è´¥ï¼Œæ”¹ç”¨å›½å†…é•œåƒå†è¯•ä¸€æ¬¡â€¦â€¦
+    echo °²×°Ê§°Ü£¬¸ÄÓÃ¹úÄÚ¾µÏñÔÙÊÔÒ»´Î¡­¡­
     call npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
     if errorlevel 1 (
+      popd
       echo.
-      echo ä¾èµ–å®‰è£…å¤±è´¥ï¼Œè¯·æ£€æŸ¥ç½‘ç»œæˆ–ä»£ç†åé‡è¯•ã€‚
+      echo ÒÀÀµ°²×°Ê§°Ü£¬Çë¼ì²éÍøÂçºóÖØÊÔ¡£
       pause
       exit /b 1
     )
   )
+  popd
 )
 
-echo æ­£åœ¨å¯åŠ¨æœ¬åœ°æœåŠ¡â€¦â€¦
-start "ä¸€èµ·å¬æœ¬åœ°æœåŠ¡" /min cmd /c "node server.js >> server.log 2>&1"
+echo ÕıÔÚÆô¶¯±¾µØ·şÎñ¡­¡­
+start "loveq server" /min cmd /c ""%NODE_EXE%" server.js >> server.log 2>&1"
+
+set "LANIP="
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do (
+  if not defined LANIP set "LANIP=%%a"
+)
+if defined LANIP set "LANIP=%LANIP: =%"
 
 set READY=0
 for /l %%i in (1,1,40) do (
@@ -54,19 +83,23 @@ for /l %%i in (1,1,40) do (
 if "%READY%"=="1" (
   start "" "http://localhost:8080/"
   echo.
-  echo å·²æ‰“å¼€ http://localhost:8080/
-  echo æœåŠ¡åœ¨ä»»åŠ¡æ çš„æœ€å°åŒ–çª—å£é‡Œè¿è¡Œï¼Œå…³æ‰é‚£ä¸ªçª—å£å°±ä¼šåœæ­¢ã€‚
+  echo ÒÑ´ò¿ª http://localhost:8080/
   echo.
-  timeout /t 3 /nobreak >nul
+  echo ÊÖ»úºÍµçÄÔÁ¬Í¬Ò»¸ö Wi-Fi£¬ÊÖ»úä¯ÀÀÆ÷ÊÖ¶¯ÊäÈë£º
+  echo   http://%LANIP%:8080
+  echo.
+  echo ·şÎñÔÚÈÎÎñÀ¸×îĞ¡»¯´°¿ÚÀïÅÜ£¬¹ØµôÄÇ¸ö´°¿Ú¾Í»áÍ£Ö¹¡£
+  echo.
+  timeout /t 6 /nobreak >nul
   exit /b 0
 )
 
 echo.
-echo å¯åŠ¨å¤±è´¥ï¼Œserver.log çš„æœ€åå‡ è¡Œï¼š
+echo Æô¶¯Ê§°Ü£¬server.log ×îºó¼¸ĞĞ£º
 if exist server.log (
   powershell -NoProfile -Command "Get-Content -LiteralPath 'server.log' -Tail 20 -Encoding UTF8"
 )
 echo.
-echo è¯·æŠŠä¸Šé¢çš„å†…å®¹æˆªå›¾å‘æˆ‘ï¼Œæˆ‘å¸®ä½ çœ‹å…·ä½“å¡åœ¨å“ªã€‚
+echo ½ØÍ¼·¢ÎÒ£¬ÎÒ°ïÄã¿´¿¨ÔÚÄÄ¡£
 pause
 exit /b 1
