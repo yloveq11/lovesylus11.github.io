@@ -11,8 +11,10 @@
     var LSKEY = 'q2_listen_v1';
     var AKEY = 'q2_ncm_v1';
     var CHATKEY = 'q2_listen_chat_v1';
-    var API_BASE = window.LQ_API_BASE || '/api';
-    var IS_STATIC = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+    var API_BASE = window.LQ_API_BASE || 'https://api.2leo.top';
+    /* 主接口挂了以后的备用源：meting 只读歌单和歌，不能登录 */
+    var METING_BASE = 'https://api.injahow.cn/meting/';
+    var OUTER_BASE = 'https://music.163.com/song/media/outer/url?id=';
 
     var DEF = {
         auto: true,
@@ -137,8 +139,6 @@
     var failedUrl = {};
     var timers = { prog: null, sec: null, wait: null, decide: null, inv: null, lyric: null };
     var drawerMode = '';
-    var qrTimer = null;
-    var qr = { key: '', img: '', status: '', active: false };
     var searchSongs = [];
     var plLoading = false;
     var plFetching = null;
@@ -317,8 +317,8 @@
 
     function proxyAudio(u) {
         if (!u) return '';
-        if (u.indexOf('/audio?url=') === 0) return u;
-        return '/audio?url=' + encodeURIComponent(u);
+        // 现在直连公共接口，音频地址直接给播放器（网易云 CDN 支持 https）
+        return String(u).replace(/^http:\/\//i, 'https://');
     }
 
     function fetchMeta(s) {
@@ -339,24 +339,56 @@
         }).catch(function () {});
     }
 
+    function metingUrl(id) {
+        return METING_BASE + '?server=netease&type=url&id=' + encodeURIComponent(id);
+    }
+    function outerUrl(id) {
+        return OUTER_BASE + encodeURIComponent(id) + '.mp3';
+    }
+    function probeMeting(id) {
+        return fetch(metingUrl(id), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+            var ct = String((r.headers && r.headers.get && r.headers.get('content-type')) || '');
+            return (r.ok && ct.indexOf('audio') >= 0) ? metingUrl(id) : outerUrl(id);
+        }).catch(function () { return outerUrl(id); });
+    }
     function resolveSongUrl(s) {
         if (!s) return Promise.resolve('');
         if (s.url && s.urlAt && Date.now() - s.urlAt < 8 * 60 * 1000) return Promise.resolve(s.url);
         if (s.url && !s.urlAt) return Promise.resolve(s.url);
         if (!s.id) return Promise.resolve(s.url || '');
         var old = s.url || '';
-        return api('song/url?id=' + encodeURIComponent(s.id) + '&br=320000').then(function (j) {
+
+        function take(u) {
+            if (!u) return '';
+            s.url = u;
+            s.urlAt = Date.now();
+            save();
+            return u;
+        }
+        return api('song/url/v1?id=' + encodeURIComponent(s.id) + '&level=exhigh').then(function (j) {
             var d = j && j.data && j.data[0];
             if (j && j.code === 200 && d && d.url) {
-                s.url = d.url;
-                s.urlAt = Date.now();
                 s.br = d.br || 0;
                 s.size = d.size || 0;
-                save();
-                return d.url;
+                return take(d.url);
             }
-            return old;
-        }).catch(function () { return old; });
+            return '';
+        }).catch(function () { return ''; }).then(function (u) {
+            if (u) return u;
+            return api('song/url?id=' + encodeURIComponent(s.id) + '&br=320000').then(function (j2) {
+                var d2 = j2 && j2.data && j2.data[0];
+                if (j2 && j2.code === 200 && d2 && d2.url) {
+                    s.br = d2.br || 0;
+                    s.size = d2.size || 0;
+                    return take(d2.url);
+                }
+                return '';
+            }).catch(function () { return ''; });
+        }).then(function (u) {
+            if (u) return u;
+            /* 主接口两路都失败：先用备用源试试，实在不行给官方外链 */
+            return probeMeting(s.id).then(function (mu) { return take(mu) || old; });
+        });
     }
 
     function load(autoplay) {
@@ -904,8 +936,10 @@
         var url = API_BASE + '/' + String(path).replace(/^\/+/, '');
         var sep = url.indexOf('?') >= 0 ? '&' : '?';
         url += sep + 'timestamp=' + Date.now();
-        if (opts.cookie !== false && ACCT.cookie) syncCookieJar();
-        return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (opts.cookie !== false && ACCT.cookie) {
+            url += '&cookie=' + encodeURIComponent(ACCT.cookie);
+        }
+        return fetch(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
             return r.json();
         }).catch(function () {
             return { code: -1, message: '网络错误' };
@@ -923,72 +957,6 @@
         if (v.associator && v.associator.vipCode) return true;
         if (v.musicPackage && v.musicPackage.vipCode) return true;
         return false;
-    }
-
-    function loadAccount(refreshPlaylists) {
-        return api('user/account').then(function (j) {
-            if (j && j.code === 200 && !j.profile) {
-                ACCT.cookie = '';
-                ACCT.profile = null;
-                ACCT.playlists = [];
-                ACCT.plAt = 0;
-                ACCT.vip = null;
-                clearCookieJar();
-                saveAcct();
-                toast('网易云登录已过期，请重新扫码');
-                if (drawerMode === 'list' && elDrawer && elDrawer.classList.contains('on')) renderDrawer('list');
-                return false;
-            }
-            if (j && j.code === 200 && j.profile) {
-                ACCT.profile = j.profile;
-                ACCT.at = Date.now();
-                saveAcct();
-                api('vip/info').then(function (v) {
-                    if (v && v.code === 200 && v.data) {
-                        ACCT.vip = v.data;
-                        saveAcct();
-                        if (drawerMode === 'list' && elDrawer.classList.contains('on')) renderDrawer('list');
-                    }
-                }).catch(function () {});
-                if (refreshPlaylists) {
-                    return loadPlaylists(true).then(function () { return true; });
-                }
-                return true;
-            }
-            if (j && (j.code === 301 || j.code === 302)) {
-                ACCT.cookie = '';
-                ACCT.profile = null;
-                ACCT.playlists = [];
-                ACCT.plAt = 0;
-                saveAcct();
-                toast('网易云登录已过期，请重新扫码');
-                if (drawerMode === 'list' && elDrawer && elDrawer.classList.contains('on')) renderDrawer('list');
-            }
-            return false;
-        });
-    }
-
-    function loadPlaylists(force) {
-        if (!ACCT.profile || !ACCT.profile.userId) return Promise.resolve();
-        if (plFetching) return plFetching;
-        if (!force && ACCT.plAt && Date.now() - ACCT.plAt < 5 * 60 * 1000) {
-            return Promise.resolve();
-        }
-        plFetching = api('user/playlist?uid=' + encodeURIComponent(ACCT.profile.userId) + '&limit=1000').then(function (j) {
-            if (j && j.code === 200 && Array.isArray(j.playlist)) {
-                ACCT.playlists = j.playlist;
-                ACCT.plErr = '';
-            } else {
-                ACCT.plErr = (j && (j.message || j.msg)) || '读取失败';
-            }
-            ACCT.plAt = Date.now();
-            saveAcct();
-        }).catch(function () {
-            ACCT.plErr = '网络错误';
-            ACCT.plAt = Date.now();
-            saveAcct();
-        }).then(function () { plFetching = null; });
-        return plFetching;
     }
 
     function mapTrack(t) {
@@ -1039,6 +1007,40 @@
                 toast('已导入 ' + LS.songs.length + ' 首');
             }
         }).catch(function () {
+            /* 主接口读不到，换备用源再试一次 */
+            return fetch(METING_BASE + '?type=playlist&id=' + encodeURIComponent(pid), { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (arr) {
+                    if (!Array.isArray(arr) || !arr.length) throw new Error('empty');
+                    var list2 = arr.map(function (it) {
+                        var m = String(it.url || '').match(/[?&]id=(\d{4,20})/);
+                        if (!m) return null;
+                        return { id: m[1], n: it.name || '未命名', a: it.artist || '', pic: it.pic || '', dt: 0, url: '', urlAt: 0 };
+                    }).filter(Boolean);
+                    if (!list2.length) throw new Error('empty');
+                    return { songs: list2.map(function (x) {
+                        return { id: x.id, name: x.n, ar: [{ name: x.a }], al: { picUrl: x.pic }, dt: 0 };
+                    }) };
+                }).then(function (j) {
+                    var list = (j && j.songs ? j.songs : []).map(mapTrack).filter(function (x) { return x.id; });
+                    if (!list.length) throw new Error('empty');
+                    if (append) {
+                        var seen = {};
+                        LS.songs.forEach(function (x) { seen[String(x.id)] = 1; });
+                        var added = 0;
+                        for (var i = 0; i < list.length && LS.songs.length < 1000; i++) {
+                            if (!seen[String(list[i].id)]) { seen[String(list[i].id)] = 1; LS.songs.push(list[i]); added++; }
+                        }
+                        save(); renderSongList(); paintSong();
+                        toast(added ? ('备用源追加了 ' + added + ' 首') : '这些歌都已经在歌单里了');
+                    } else {
+                        LS.songs = list.slice(0, 1000);
+                        LS.idx = 0;
+                        save(); renderSongList(); closeDrawer(); playIdx(0);
+                        toast('主接口不通，已用备用源导入 ' + LS.songs.length + ' 首');
+                    }
+                });
+        }).catch(function () {
             toast('没读到歌单，检查一下链接或登录状态');
         }).then(function () { plLoading = false; });
     }
@@ -1069,85 +1071,6 @@
             renderSongList();
             toast('加进歌单了');
         }
-    }
-
-    /* ---------------- 二维码登录 ---------------- */
-    function stopQr() {
-        if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
-        qr.active = false;
-    }
-    function qrHtml() {
-        if (qr.img) {
-            return '<div class="lq-ls-qrwrap">'
-                + '<img class="lq-ls-qr" src="' + qr.img + '" alt="网易云登录二维码">'
-                + '<div class="lq-ls-qrtip">' + esc(qr.status || '打开网易云 App 扫码') + '</div>'
-                + '<button class="lq-ls-qrrefresh" id="lqLsQrRefresh" type="button">刷新二维码</button>'
-                + '</div>';
-        }
-        if (qr.status) {
-            var tip = esc(qr.status);
-            if (qr.status !== '正在生成二维码…') {
-                tip += '<br><button class="lq-ls-qrrefresh" id="lqLsQrRefresh" type="button">刷新二维码</button>';
-            }
-            return '<div class="lq-ls-qrwait">' + tip + '</div>';
-        }
-        return '<div class="lq-ls-qrwait">二维码会在打开时自动生成</div>';
-    }
-    function paintQr() {
-        var box = byId('lqLsQrBox');
-        if (box) box.innerHTML = qrHtml();
-    }
-    function startQrLogin(force) {
-        if (qr.active && !force) return;
-        stopQr();
-        qr = { key: '', img: '', status: '正在生成二维码…', active: true };
-        paintQr();
-        api('login/qr/key', { cookie: false }).then(function (j) {
-            if (!j || !j.data || !j.data.unikey) throw new Error('key');
-            qr.key = j.data.unikey;
-            return api('login/qr/create?key=' + encodeURIComponent(qr.key) + '&qrimg=true', { cookie: false });
-        }).then(function (j) {
-            if (!j || !j.data || !j.data.qrimg) throw new Error('qr');
-            qr.img = j.data.qrimg;
-            qr.status = '打开网易云 App 扫码';
-            paintQr();
-            stopQr();
-            qr.active = true;
-            qrTimer = setInterval(checkQr, 2000);
-        }).catch(function () {
-            qr.status = IS_STATIC
-                ? '线上静态页面不能扫码登录：请在电脑上双击「启动一起听.bat」，用 http://localhost:8080/ 打开再登录'
-                : '二维码生成失败，请点刷新重试';
-            qr.active = false;
-            paintQr();
-        });
-    }
-    function checkQr() {
-        if (!qr.key) return;
-        api('login/qr/check?key=' + encodeURIComponent(qr.key), { cookie: false }).then(function (j) {
-            if (!j) return;
-            if (j.code === 802) {
-                qr.status = '已扫码，请在手机上点确认';
-                paintQr();
-            } else if (j.code === 800) {
-                stopQr();
-                qr.status = '二维码过期了，点刷新';
-                paintQr();
-            } else if (j.code === 803 && j.cookie) {
-                stopQr();
-                qr.status = '登录成功，正在读取账号…';
-                paintQr();
-                ACCT.cookie = j.cookie;
-                ACCT.at = Date.now();
-                syncCookieJar();
-                saveAcct();
-                toast('网易云登录成功');
-                loadAccount(true).then(function () {
-                    qr = { key: '', img: '', status: '', active: false };
-                    if (drawerMode === 'list' && elDrawer.classList.contains('on')) renderDrawer('list');
-                });
-            }
-        }).catch(function () {});
     }
 
     /* ---------------- 抽屉 ---------------- */
@@ -1181,17 +1104,133 @@
         box.innerHTML = h || '<p class="lq-ls-empty">歌单还是空的</p>';
     }
 
+    function isLogged() {
+        return !!(ACCT.cookie && ACCT.profile);
+    }
+
+    /* ---------------- 扫码登录（公共接口 api.2leo.top） ---------------- */
+    var qrTimer = null;
+    var qr = { key: '', img: '', status: '', active: false };
+
+    function stopQr() {
+        if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+        qr.active = false;
+    }
+    function qrHtml() {
+        if (qr.img) {
+            return '<div class="lq-ls-qrwrap">'
+                + '<img class="lq-ls-qr" src="' + qr.img + '" alt="网易云登录二维码">'
+                + '<div class="lq-ls-qrtip">' + esc(qr.status || '打开网易云 App 扫码') + '</div>'
+                + '<button class="lq-ls-qrrefresh" id="lqLsQrRefresh" type="button">刷新二维码</button>'
+                + '</div>';
+        }
+        if (qr.status) {
+            var tip = esc(qr.status);
+            if (qr.status !== '正在生成二维码…') {
+                tip += '<br><button class="lq-ls-qrrefresh" id="lqLsQrRefresh" type="button">重新生成</button>';
+            }
+            return '<div class="lq-ls-qrwait">' + tip + '</div>';
+        }
+        return '<div class="lq-ls-qrwait">二维码会在打开时自动生成</div>';
+    }
+    function paintQr() {
+        var box = byId('lqLsQrBox');
+        if (box) box.innerHTML = qrHtml();
+    }
+    function startQrLogin(force) {
+        if (qr.active && !force) return;
+        stopQr();
+        qr = { key: '', img: '', status: '正在生成二维码…', active: true };
+        paintQr();
+        api('login/qr/key', { cookie: false }).then(function (j) {
+            if (!j || !j.data || !j.data.unikey) throw new Error('key');
+            qr.key = j.data.unikey;
+            return api('login/qr/create?key=' + encodeURIComponent(qr.key) + '&qrimg=true', { cookie: false });
+        }).then(function (j) {
+            if (!j || !j.data || !j.data.qrimg) throw new Error('qr');
+            qr.img = j.data.qrimg;
+            qr.status = '打开网易云 App 扫码';
+            paintQr();
+            stopQr();
+            qr.active = true;
+            qrTimer = setInterval(checkQr, 2000);
+        }).catch(function () {
+            qr.status = '二维码没生成出来，点下面重试。要是老不行，就双击电脑上的「启动一起听.bat」用本地接口登录';
+            qr.active = false;
+            paintQr();
+        });
+    }
+    function checkQr() {
+        if (!qr.key) return;
+        api('login/qr/check?key=' + encodeURIComponent(qr.key), { cookie: false }).then(function (j) {
+            if (!j) return;
+            if (j.code === 802) {
+                qr.status = '已扫码，请在手机上点确认';
+                paintQr();
+            } else if (j.code === 800) {
+                stopQr();
+                qr.status = '二维码过期了，点重新生成';
+                paintQr();
+            } else if (j.code === 803 && j.cookie) {
+                stopQr();
+                ACCT.cookie = j.cookie;
+                ACCT.at = Date.now();
+                saveAcct();
+                qr = { key: '', img: '', status: '', active: false };
+                toast('网易云登录成功');
+                loadAccount(true).then(function () {
+                    if (drawerMode === 'list' && elDrawer.classList.contains('on')) renderDrawer('list');
+                });
+            }
+        }).catch(function () {});
+    }
+    function loadAccount(refreshPlaylists) {
+        return api('user/account').then(function (j) {
+            if (j && j.code === 200 && j.profile) {
+                ACCT.profile = j.profile;
+                ACCT.at = Date.now();
+                saveAcct();
+                if (refreshPlaylists) return loadPlaylists(true).then(function () { return true; });
+                return true;
+            }
+            if (j && j.code === 200 && !j.profile) {
+                ACCT.cookie = ''; ACCT.profile = null; ACCT.playlists = []; ACCT.plAt = 0;
+                saveAcct();
+            }
+            return false;
+        }).catch(function () { return false; });
+    }
+    function loadPlaylists(force) {
+        if (!ACCT.profile || !ACCT.profile.userId) return Promise.resolve();
+        if (plFetching) return plFetching;
+        if (!force && ACCT.plAt && Date.now() - ACCT.plAt < 5 * 60 * 1000) return Promise.resolve();
+        plFetching = api('user/playlist?uid=' + encodeURIComponent(ACCT.profile.userId) + '&limit=1000').then(function (j) {
+            if (j && j.code === 200 && Array.isArray(j.playlist)) {
+                ACCT.playlists = j.playlist;
+                ACCT.plErr = '';
+            } else {
+                ACCT.plErr = (j && (j.message || j.msg)) || '读取失败';
+            }
+            ACCT.plAt = Date.now();
+            saveAcct();
+        }).catch(function () {
+            ACCT.plErr = '网络错误';
+            ACCT.plAt = Date.now();
+            saveAcct();
+        }).then(function () { plFetching = null; });
+        return plFetching;
+    }
     function renderPlaylists() {
-        var list = ACCT.playlists.slice().sort(function (a, b) {
+        var list = (ACCT.playlists || []).slice().sort(function (a, b) {
             if (a.specialType === 5) return -1;
             if (b.specialType === 5) return 1;
             return 0;
         });
         if (!list.length) {
-            if (ACCT.plErr) return '<p class="lq-ls-empty">歌单读取失败：' + esc(ACCT.plErr) + '。点右上角「刷新」重试。</p>';
+            if (ACCT.plErr) return '<p class="lq-ls-empty">歌单读取失败：' + esc(ACCT.plErr) + '</p>';
             return ACCT.plAt
                 ? '<p class="lq-ls-empty">这个账号下还没有歌单</p>'
-                : '<p class="lq-ls-empty">还没有读到歌单，点右边的「刷新」试试</p>';
+                : '<p class="lq-ls-empty">还没读到歌单，点上面「刷新」试试</p>';
         }
         var h = '';
         for (var i = 0; i < list.length; i++) {
@@ -1202,15 +1241,11 @@
                 + (cover ? '' : (p.specialType === 5 ? '♥' : '♪')) + '</span>'
                 + '<span class="i"><b>' + esc(p.name || '未命名歌单') + '</b><span>' + (p.trackCount || 0) + ' 首'
                 + (p.specialType === 5 ? ' · 我喜欢的音乐' : '') + '</span></span>'
-                + '<button class="plus" data-act="add" type="button" aria-label="追加到当前歌单">＋</button>'
+                + '<button class="plus" data-act="add" type="button" aria-label="追加">＋</button>'
                 + '<button class="go" data-act="play" type="button">播放</button>'
                 + '</div>';
         }
         return h;
-    }
-
-    function isLogged() {
-        return !!(ACCT.cookie && ACCT.profile);
     }
 
     function renderListDrawer() {
@@ -1227,27 +1262,27 @@
                 + (av ? '' : esc(String(p.nickname || '云').slice(0, 1))) + '</span>'
                 + '<span class="lq-ls-acct-info"><b>' + esc(p.nickname || '网易云用户')
                 + (vip ? '<i class="lq-ls-vip">VIP</i>' : '') + '</b>'
-                + '<span>' + (vip ? '会员已登录，VIP 歌曲可以播放' : '已登录，可以读取你的歌单') + '</span></span>'
+                + '<span>' + (vip ? '会员已登录，VIP 歌曲能听完整' : '已登录，可以读你的歌单') + '</span></span>'
                 + '<button class="lq-ls-logout" id="lqLsLogout" type="button">退出</button>'
                 + '</div>';
             h += '<div class="lq-ls-h"><span>我的歌单</span><button class="lq-ls-mini" id="lqLsPlRefresh" type="button">刷新</button></div>';
             h += '<div id="lqLsPlList">' + renderPlaylists() + '</div>';
-            h += '<div class="lq-ls-h">搜索歌曲</div>'
-                + '<div class="lq-ls-search"><input type="text" id="lqLsSearchIn" placeholder="歌名 / 歌手" autocomplete="off"><button id="lqLsSearchGo" type="button">搜索</button></div>'
-                + '<div id="lqLsSearchRes"></div>';
         } else {
             h += '<div class="lq-ls-acct">'
                 + '<span class="lq-ls-acct-av">云</span>'
-                + '<span class="lq-ls-acct-info"><b>还没登录网易云</b><span>扫码登录后读取你的歌单，VIP 歌曲也能放</span></span>'
+                + '<span class="lq-ls-acct-info"><b>还没登录网易云</b><span>扫码登录后直接读你的歌单，VIP 歌也能完整听</span></span>'
                 + '</div>'
                 + '<div class="lq-ls-qrbox" id="lqLsQrBox">' + qrHtml() + '</div>'
-                + '<p class="lq-ls-priv">二维码由网易云官方接口生成；登录 Cookie 只保存在本机浏览器，不会上传到别处。</p>';
+                + '<p class="lq-ls-priv">登录状态只存在你这台设备的浏览器里，不会传给别的网站。</p>';
         }
 
         h += '<div class="lq-ls-h">从链接导入歌单</div>'
             + '<div class="lq-ls-search"><input type="text" id="lqLsPl" placeholder="粘贴歌单链接或歌单ID" autocomplete="off"><button id="lqLsPlGo" type="button">读取</button></div>'
-            + '<p class="lq-ls-priv">网易云 App 打开歌单 → 右上角「…」→ 分享 → 复制链接。'
-            + (logged ? '登录状态下可以读取自己的私密歌单。' : '不登录也能读取公开歌单。') + '</p>';
+            + '<p class="lq-ls-priv">网易云 App 打开歌单 → 右上角「…」→ 分享 → 复制链接。</p>';
+
+        h += '<div class="lq-ls-h">搜索歌曲</div>'
+            + '<div class="lq-ls-search"><input type="text" id="lqLsSearchIn" placeholder="歌名 / 歌手" autocomplete="off"><button id="lqLsSearchGo" type="button">搜索</button></div>'
+            + '<div id="lqLsSearchRes"></div>';
 
         h += '<div class="lq-ls-h">当前歌单（点一首直接播）</div><div id="lqLsSongsBox"></div>';
 
@@ -1269,10 +1304,6 @@
             var listBox = byId('lqLsPlList');
             if (listBox) listBox.innerHTML = '<p class="lq-ls-empty">正在读取你的歌单…</p>';
             loadPlaylists().then(function () {
-                if (drawerMode === 'list' && elDrawer.classList.contains('on')) renderDrawer('list');
-            });
-        } else if (logged && ACCT.plAt && Date.now() - ACCT.plAt > 10 * 60 * 1000) {
-            loadPlaylists(true).then(function () {
                 if (drawerMode === 'list' && elDrawer.classList.contains('on')) renderDrawer('list');
             });
         }
@@ -1392,9 +1423,7 @@
         if (t.closest('#lqLsQrRefresh')) { startQrLogin(true); return; }
         if (t.closest('#lqLsLogout')) {
             if (!window.confirm('退出网易云登录？')) return;
-            api('logout').catch(function () {});
             ACCT.cookie = ''; ACCT.profile = null; ACCT.playlists = []; ACCT.vip = null;
-            clearCookieJar();
             saveAcct();
             stopQr();
             qr = { key: '', img: '', status: '', active: false };
@@ -1403,7 +1432,6 @@
             return;
         }
         if (t.closest('#lqLsPlRefresh')) {
-            if (!isLogged()) { toast('先扫码登录网易云'); return; }
             toast('正在刷新歌单…');
             loadPlaylists(true).then(function () {
                 if (drawerMode === 'list' && elDrawer.classList.contains('on')) renderDrawer('list');
@@ -1613,9 +1641,9 @@
     if (LS.waiting && waitLeft() > 0) startWaitTimer();
     else { LS.waiting = false; LS.waitUntil = 0; save(); paintState(); }
 
-    if (isLogged() && (!ACCT.plAt || Date.now() - ACCT.plAt > 60 * 60 * 1000)) {
+    if (ACCT.cookie) {
         loadAccount(false).then(function () {
-            if (isLogged()) loadPlaylists(true);
+            if (drawerMode === 'list' && elDrawer && elDrawer.classList.contains('on')) renderDrawer('list');
         });
     }
 
