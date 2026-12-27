@@ -645,7 +645,11 @@ function resetTarotDivination() {
 }
 
 function startTarotDraw() {
-    const shuffled = [...ALL_78_TAROT_CARDS].sort(() => Math.random() - 0.5);
+    const __pre = window.__lqTarotPicked;
+    window.__lqTarotPicked = null;
+    const shuffled = (__pre && __pre.length)
+        ? __pre.slice()
+        : [...ALL_78_TAROT_CARDS].sort(() => Math.random() - 0.5);
     const question = (document.getElementById('tarot-question') || {}).value || '';
     const questionTrimmed = question.trim();
     const drawnCards = [];
@@ -1842,7 +1846,8 @@ window.renderDailyFortune = function (todayKey) {
 
         faces += '<div class="dv-facecell"' + (idx === 1 ? ' style="margin-top:-6px;"' : '') + '>' +
                    '<div class="dv-poslabel">' + posLabels[idx] + '</div>' +
-                   tarotFaceHTML(card, rev, 'small') +
+                   '<div class="dv-flipwrap">' + tarotFaceHTML(card, rev, 'small') +
+                     '<span class="dv-flipcover">翻开</span></div>' +
                    '<div class="dv-state">' + dvStateWord(rev) + '</div>' +
                  '</div>';
 
@@ -1875,6 +1880,15 @@ window.renderDailyFortune = function (todayKey) {
         '</div>' +
         '<div style="font-size:11px;color:var(--text-secondary);text-align:center;padding:8px;background:rgba(var(--accent-color-rgb),0.05);border-radius:8px;margin-top:8px;">' +
           '<i class="fas fa-sync-alt" style="color:var(--accent-color);margin-right:4px;"></i>每天零点自动换一组新牌</div>';
+
+    // 点一张翻一张
+    if (!el.__lqFlipBound) {
+        el.__lqFlipBound = true;
+        el.addEventListener('click', function (ev) {
+            var cell = ev.target.closest('.dv-facecell');
+            if (cell) cell.classList.add('is-open');
+        });
+    }
 
     var ta = document.getElementById('daily-fortune-notes');
     var btn = document.getElementById('daily-note-save');
@@ -1962,8 +1976,10 @@ window.startTarotDraw = function () {
 window.startLenormandDraw = function () {
     var pool = (typeof getLenormandCards === 'function') ? getLenormandCards() : LENORMAND_CARDS_40;
     var cnt = (typeof lenormandCount === 'number') ? lenormandCount : 1;
+    var __preL = window.__lqLenoPicked;
+    window.__lqLenoPicked = null;
     var shuffled = pool.slice().sort(function () { return Math.random() - 0.5; });
-    var picked = shuffled.slice(0, cnt);
+    var picked = (__preL && __preL.length) ? __preL.slice(0, cnt) : shuffled.slice(0, cnt);
     var qEl = document.getElementById('lenormand-question');
     var question = qEl ? qEl.value.trim() : '';
     var labels = cnt === 1 ? ['答案'] : ['起因', '经过', '结果'];
@@ -2197,4 +2213,171 @@ function tarotFaceHTML(card, isReversed, size) {
       };
     }
   }
+})();
+
+
+/* ================= 占卜仪式：洗牌 → 切牌 → 自己抽牌 ================= */
+function lqRitual(opts) {
+    var resultEl = document.getElementById(opts.resultId);
+    var setupEl = document.getElementById(opts.setupId);
+    if (!resultEl) return;
+    if (setupEl) setupEl.style.display = 'none';
+    resultEl.style.display = '';
+
+    var need = Math.max(1, opts.count || 1);
+    var picked = [];
+    var fanCards = [];
+    var busy = false;
+
+    function title(t, sub) {
+        return '<div class="lq-rit">' +
+            '<div class="lq-rit-t">' + t + '</div>' +
+            (sub ? '<div class="lq-rit-s">' + sub + '</div>' : '');
+    }
+
+    function backs(n) {
+        var s = '';
+        for (var i = 1; i <= (n || 6); i++) s += '<span class="lq-rit-back b' + i + '"></span>';
+        return s;
+    }
+
+    /* 第一步：静心 + 洗牌 */
+    function stageReady() {
+        busy = false;
+        picked = [];
+        resultEl.innerHTML = title('静心 · 默念你的问题', '深呼吸三次，想好了再洗牌') +
+            '<div class="lq-rit-deck" id="lqRitDeck">' + backs(6) + '</div>' +
+            '<button class="lq-rit-btn" id="lqRitShuffle">洗 牌</button>' +
+            '</div>';
+        document.getElementById('lqRitShuffle').addEventListener('click', function () {
+            if (busy) return;
+            busy = true;
+            var d = document.getElementById('lqRitDeck');
+            if (d) d.classList.add('is-shuffling');
+            setTimeout(stageCut, 1250);
+        });
+    }
+
+    /* 第二步：切牌 */
+    function stageCut() {
+        busy = false;
+        resultEl.innerHTML = title('切牌 · 凭直觉选一叠', '左边 / 中间 / 右边，点哪叠都行') +
+            '<div class="lq-rit-cut" id="lqRitCut">' +
+                '<span class="lq-rit-stack c1" data-cut="0"></span>' +
+                '<span class="lq-rit-stack c2" data-cut="1"></span>' +
+                '<span class="lq-rit-stack c3" data-cut="2"></span>' +
+            '</div>' +
+            '</div>';
+
+        document.getElementById('lqRitCut').addEventListener('click', function (e) {
+            var s = e.target.closest('[data-cut]');
+            if (!s || busy) return;
+            busy = true;
+            s.classList.add('is-picked');
+            setTimeout(stageFan, 300);
+        });
+    }
+
+    /* 第三步：扇形展开，自己抽 */
+    function stageFan() {
+        busy = false;
+        var pool = [];
+        try { pool = opts.pool() || []; } catch (e) { pool = []; }
+        if (!pool.length) {
+            resultEl.innerHTML = title('牌组没加载上，刷新试试');
+            return;
+        }
+
+        var arr = pool.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        var fanCount = need === 1 ? 7 : 9;
+        fanCards = arr.slice(0, fanCount);
+        picked = [];
+
+        var html = '';
+        for (var k = 0; k < fanCards.length; k++) {
+            var ang = (k - (fanCards.length - 1) / 2) * (need === 1 ? 8 : 6.4);
+            var dy = Math.abs(k - (fanCards.length - 1) / 2) * (need === 1 ? 7 : 5);
+            html += '<span class="lq-rit-fan-card" data-fi="' + k + '" ' +
+                'style="transform:rotate(' + ang + 'deg) translateY(' + dy + 'px); z-index:' + (10 + k) + '"></span>';
+        }
+
+        resultEl.innerHTML = title('抽牌 · 凭手感选 ' + need + ' 张',
+                '已选 <b id="lqRitCount">0</b> / ' + need + ' · 别想太久，第一眼的最准') +
+            '<div class="lq-rit-fan" id="lqRitFan">' + html + '</div>' +
+            '</div>';
+
+        document.getElementById('lqRitFan').addEventListener('click', function (e) {
+            var el = e.target.closest('[data-fi]');
+            if (!el || busy) return;
+            var idx = parseInt(el.getAttribute('data-fi'), 10);
+            if (el.classList.contains('is-taken')) {
+                el.classList.remove('is-taken');
+                picked = picked.filter(function (p) { return p.idx !== idx; });
+            } else {
+                if (picked.length >= need) return;
+                el.classList.add('is-taken');
+                picked.push({ idx: idx, card: fanCards[idx] });
+            }
+            var cEl = document.getElementById('lqRitCount');
+            if (cEl) cEl.textContent = String(picked.length);
+
+            if (picked.length === need) {
+                busy = true;
+                setTimeout(function () {
+                    var out = picked.map(function (p) { return p.card; });
+                    try { opts.onDone(out); } catch (err) { console.error(err); }
+                }, 420);
+            }
+        });
+    }
+
+    stageReady();
+    try { resultEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+
+/* 覆盖：塔罗 / 雷诺曼 都走仪式流程 */
+(function () {
+    if (window.__lqRitualBound) return;
+    window.__lqRitualBound = true;
+
+    var coreTarot = window.startTarotDraw;
+    var coreLeno = window.startLenormandDraw;
+
+    window.startTarotDraw = function () {
+        var spread = (typeof currentTarotSpread === 'string') ? currentTarotSpread : 'single';
+        lqRitual({
+            resultId: 'tarot-result',
+            setupId: 'tarot-setup',
+            count: spread === 'three' ? 3 : 1,
+            pool: function () { return ALL_78_TAROT_CARDS; },
+            onDone: function (cards) {
+                window.__lqTarotPicked = cards;
+                coreTarot.apply(window, arguments);
+                var btn = document.getElementById('tarot-reset-btn');
+                if (btn) btn.style.display = '';
+            }
+        });
+    };
+
+    window.startLenormandDraw = function () {
+        var cnt = (typeof lenormandCount === 'number') ? lenormandCount : 1;
+        lqRitual({
+            resultId: 'lenormand-result',
+            setupId: 'lenormand-setup',
+            count: cnt === 3 ? 3 : 1,
+            pool: function () {
+                return (typeof getLenormandCards === 'function') ? getLenormandCards() : LENORMAND_CARDS_40;
+            },
+            onDone: function (cards) {
+                window.__lqLenoPicked = cards;
+                coreLeno.apply(window, arguments);
+                var btn = document.getElementById('lenormand-reset-btn');
+                if (btn) btn.style.display = '';
+            }
+        });
+    };
 })();

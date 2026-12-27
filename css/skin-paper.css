@@ -1335,3 +1335,97 @@ body{
 .dv-imgcard .dv-imgbox img{ -webkit-user-drag:none; user-select:none;
   -webkit-touch-callout:none; pointer-events:none; }
 .dv-imgcard{ touch-action:manipulation; }
+
+
+/* ================= 占卜仪式 UI（洗牌 / 切牌 / 抽牌） ================= */
+.lq-rit{ text-align:center; padding:2px 0 8px; }
+.lq-rit-t{ font-size:13px; font-weight:700; color:var(--text-primary); letter-spacing:1px; }
+.lq-rit-s{ font-size:10.5px; color:var(--text-secondary); margin-top:5px; line-height:1.6; }
+.lq-rit-s b{ color:var(--accent-color); }
+
+.lq-rit-deck{ position:relative; width:78px; height:124px; margin:16px auto 0; }
+.lq-rit-back{
+  position:absolute; inset:0; border-radius:6px; border:1px solid #b8935f;
+  background-color:#151d31;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(201,168,106,.13) 0 3px, transparent 3px 8px),
+    linear-gradient(150deg,#202a45,#121a2c);
+  box-shadow:0 4px 12px rgba(20,26,44,.26), inset 0 0 0 1px rgba(201,168,106,.22);
+}
+.lq-rit-back.b1{ transform:translate(-2px,-6px) rotate(-5deg); }
+.lq-rit-back.b2{ transform:translate(1px,-4px) rotate(-3deg); }
+.lq-rit-back.b3{ transform:translate(-1px,-2px) rotate(-1deg); }
+.lq-rit-back.b4{ transform:translate(2px,0) rotate(1.5deg); }
+.lq-rit-back.b5{ transform:translate(-1px,2px) rotate(3deg); }
+.lq-rit-back.b6{ transform:translate(2px,4px) rotate(4.5deg); }
+.lq-rit-deck.is-shuffling{ animation:lqRitBreath .6s ease-in-out infinite alternate; }
+.lq-rit-deck.is-shuffling .lq-rit-back{ animation:lqRitMix .58s ease-in-out 2 alternate; }
+.lq-rit-deck.is-shuffling .lq-rit-back.b2{ animation-delay:.06s; }
+.lq-rit-deck.is-shuffling .lq-rit-back.b3{ animation-delay:.12s; }
+.lq-rit-deck.is-shuffling .lq-rit-back.b4{ animation-delay:.18s; }
+.lq-rit-deck.is-shuffling .lq-rit-back.b5{ animation-delay:.24s; }
+.lq-rit-deck.is-shuffling .lq-rit-back.b6{ animation-delay:.30s; }
+@keyframes lqRitMix{
+  0%{ transform:translate(-2px,-6px) rotate(-5deg); }
+  50%{ transform:translate(24px,-14px) rotate(13deg); }
+  100%{ transform:translate(-22px,4px) rotate(-13deg); }
+}
+@keyframes lqRitBreath{ from{ filter:brightness(1); } to{ filter:brightness(1.07); } }
+
+.lq-rit-btn{
+  display:block; margin:20px auto 0; padding:9px 32px; border-radius:20px; border:none;
+  background:linear-gradient(135deg,#c9a86a,#b8935f); color:#fff; font-size:13px;
+  letter-spacing:3px; font-family:var(--font-family); cursor:pointer;
+  box-shadow:0 7px 18px rgba(184,147,95,.34);
+}
+.lq-rit-btn:active{ transform:scale(.97); }
+
+.lq-rit-cut{ display:flex; gap:14px; justify-content:center; align-items:flex-end; margin-top:18px; }
+.lq-rit-stack{
+  width:60px; height:98px; border-radius:5px; border:1px solid #b8935f; cursor:pointer;
+  background-color:#151d31;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(201,168,106,.13) 0 3px, transparent 3px 8px),
+    linear-gradient(150deg,#202a45,#121a2c);
+  box-shadow:0 5px 14px rgba(20,26,44,.24), inset 0 0 0 1px rgba(201,168,106,.22);
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s;
+}
+.lq-rit-stack.c1{ transform:rotate(-3deg); }
+.lq-rit-stack.c3{ transform:rotate(3deg); }
+.lq-rit-stack.is-picked{
+  transform:translateY(-14px); border-color:#e0c795;
+  box-shadow:0 12px 26px rgba(184,147,95,.42), 0 0 0 2px rgba(201,168,106,.32);
+}
+
+.lq-rit-fan{ position:relative; height:164px; margin:12px 0 2px;
+  display:flex; align-items:center; justify-content:center; }
+.lq-rit-fan-card{
+  position:absolute; width:54px; height:90px; border-radius:5px; border:1px solid #b8935f;
+  cursor:pointer; transform-origin:50% 230%;
+  background-color:#151d31;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(201,168,106,.13) 0 3px, transparent 3px 8px),
+    linear-gradient(150deg,#202a45,#121a2c);
+  box-shadow:0 4px 12px rgba(20,26,44,.24), inset 0 0 0 1px rgba(201,168,106,.20);
+  transition:transform .2s ease, box-shadow .2s, border-color .2s;
+}
+.lq-rit-fan-card.is-taken{
+  transform:translateY(-28px) scale(1.1) !important;
+  border-color:#e0c795; z-index:99 !important;
+  box-shadow:0 12px 26px rgba(184,147,95,.45);
+}
+
+/* 每日运势：三张先盖着，点一张翻一张 */
+.dv-flipwrap{ position:relative; width:100%; }
+.dv-flipcover{
+  position:absolute; inset:0; border-radius:6px; border:1px solid #b8935f;
+  background-color:#151d31;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(201,168,106,.13) 0 3px, transparent 3px 8px),
+    linear-gradient(150deg,#202a45,#121a2c);
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; color:rgba(201,168,106,.85); letter-spacing:2px;
+  cursor:pointer; transition:opacity .3s ease, transform .3s ease;
+  box-shadow:inset 0 0 0 1px rgba(201,168,106,.22);
+}
+.dv-facecell.is-open .dv-flipcover{ opacity:0; transform:scale(1.04); pointer-events:none; }
