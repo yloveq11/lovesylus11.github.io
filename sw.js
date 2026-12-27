@@ -1,5 +1,5 @@
 /* loveq 离线壳（网络优先，保证每次打开都是最新版） */
-const CACHE = 'loveq-v16';
+const CACHE = 'loveq-v18';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();

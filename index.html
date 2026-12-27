@@ -3816,50 +3816,95 @@
         return it;
     }
 
+    /* 问卷列表改为直接读聊天里的 lq-survey 消息，两边永远一致 */
+    function svChatList() {
+        try {
+            if (typeof window.lqChatSurveyList === 'function') {
+                var arr = window.lqChatSurveyList();
+                if (Array.isArray(arr)) return arr;
+            }
+        } catch (e) {}
+        return [];
+    }
+
+    /* 从任何地方发问卷，都先发到聊天里 */
+    function lqSurveySendToChat(q, opts, multi) {
+        try {
+            if (typeof window.lqChatSurveySend === 'function') {
+                return window.lqChatSurveySend(q, opts, multi);
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function svTxt(t) {
+        var d = new Date(t);
+        if (isNaN(d.getTime())) return '';
+        return (d.getMonth() + 1) + '-' + d.getDate() + ' '
+            + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+
     function renderSurveyApp() {
         if (!APV_BODY) return;
-        svTick();
+        var list = svChatList();
         var done = 0, sum = 0;
-        for (var i = 0; i < svList.length; i++) {
-            if (svIsAns(svList[i])) { done++; sum += (svList[i].sec || 0); }
+        for (var i = 0; i < list.length; i++) {
+            var m0 = list[i];
+            if (m0.ans && m0.ans.length) {
+                done++;
+                var t0 = m0.t || 0;
+                var t1 = m0.at || 0;
+                if (t0 && t1 && t1 > t0) sum += Math.round((t1 - t0) / 1000);
+            }
         }
         var avg = done ? Math.round(sum / done) : 0;
+
         var h = '<div class="lqsv">';
         h += '<div class="lqsv-hero"><h3>问卷记录</h3><div class="lqsv-stat">'
-            + '<div><b>' + svList.length + '</b><span>已发出</span></div>'
+            + '<div><b>' + list.length + '</b><span>已发出</span></div>'
             + '<div><b>' + done + '</b><span>已回答</span></div>'
             + '<div><b>' + (avg ? avg : '—') + '</b><span>平均秒数</span></div>'
             + '</div></div>';
         h += '<button class="lqsv-new" id="lqSvNew" type="button">＋ 新建问卷</button>';
-        if (!svList.length) {
-            h += '<div class="lqsv-empty">还没有问卷<br>点上面「新建问卷」，写个问题问 TA</div>';
+
+        if (!list.length) {
+            h += '<div class="lqsv-empty">还没发过问卷<br>'
+                + '发一份，会直接出现在聊天里</div>';
         } else {
-            for (var k = 0; k < svList.length; k++) {
-                var it = svList[k];
-                var answered = svIsAns(it);
+            for (var k = 0; k < list.length; k++) {
+                var it = list[k];
+                var opts = it.opts || [];
+                var ans = it.ans || [];
+                var answered = ans.length > 0;
                 var picked = {}, names = [];
-                if (answered) {
-                    if (Object.prototype.toString.call(it.ans) === '[object Array]') {
-                        for (var q = 0; q < it.ans.length; q++) picked[it.ans[q]] = 1;
-                    } else { picked[it.ans] = 1; }
-                }
+                for (var z = 0; z < ans.length; z++) picked[ans[z]] = 1;
+
                 h += '<div class="lqsv-card">';
-                h += '<div class="lqsv-hd"><b><em>问卷 · </em>' + svEsc(it.q) + '</b>'
-                    + '<span>' + svFmt(it.t) + '</span></div>';
+                h += '<div class="lqsv-hd"><b><em>问卷 · </em>'
+                    + svEsc(it.q || '') + '</b><span>'
+                    + svTxt(it.t) + '</span></div>';
                 h += '<div class="lqsv-sub">'
-                    + (it.multi ? '可多选 · ' : '') + '对方 5–60 秒内完成选择</div>';
-                for (var j = 0; j < it.opts.length; j++) {
+                    + (it.multi ? '可多选 · ' : '')
+                    + '对方 5–60 秒内完成选择</div>';
+
+                for (var j = 0; j < opts.length; j++) {
                     var on = picked[j] ? ' on' : '';
                     h += '<div class="lqsv-o' + on + '">'
                         + '<i class="lqsv-o-k">' + String.fromCharCode(65 + j) + '</i>'
-                        + '<span class="lqsv-o-t">' + svEsc(it.opts[j]) + '</span>'
+                        + '<span class="lqsv-o-t">' + svEsc(opts[j]) + '</span>'
                         + '<span class="lqsv-o-h">♥</span></div>';
-                    if (picked[j]) names.push(it.opts[j]);
+                    if (picked[j]) names.push(opts[j]);
                 }
+
                 if (answered) {
+                    var tA = it.t || 0;
+                    var tB = it.at || 0;
+                    var sec = (tA && tB && tB > tA) ? Math.round((tB - tA) / 1000) : 0;
                     h += '<div class="lqsv-verdict done"><i class="vv-i">♥</i>'
-                        + '<span class="vv-t">TA 选了 <b>「' + svEsc(names.join('、') || '—') + '」</b></span>'
-                        + '<span class="vv-s">' + (it.sec || 0) + ' 秒</span></div>';
+                        + '<span class="vv-t">TA 选了 <b>「'
+                        + svEsc(names.join('、') || '—') + '」</b></span>'
+                        + (sec ? '<span class="vv-s">' + sec + ' 秒</span>' : '')
+                        + '</div>';
                 } else {
                     var dueT = it.due || 0;
                     var left = Math.max(0, Math.ceil((dueT - Date.now()) / 1000));
@@ -3873,6 +3918,7 @@
             }
         }
         h += '</div>';
+
         APV_BODY.innerHTML = h;
         var nb = document.getElementById('lqSvNew');
         if (nb) nb.addEventListener('click', function () { lqSurveyOpenEditor(); });
@@ -3936,6 +3982,14 @@
     }
 
     function lqSurveyOpenEditor() {
+        /* 优先用聊天里那个原生弹窗：发出去直接是聊天里的卡片 */
+        if (typeof window.lqOpenChatSurvey === 'function') {
+            try { lqClosePage(); } catch (e) {}
+            setTimeout(function () {
+                try { window.lqOpenChatSurvey(); } catch (e) {}
+            }, 280);
+            return;
+        }
         var ed = document.getElementById('lqSvEd');
         if (!ed) return;
         svOpts = ['', ''];
@@ -4006,9 +4060,15 @@
                 if (opts.length < 2) { loveqToast('至少写两个选项'); return; }
             }
             var mEl = document.getElementById('lqSvMulti');
-            svSend(qv, opts, mEl && mEl.checked);
+            var sentId = lqSurveySendToChat(qv, opts, mEl && mEl.checked);
+            if (!sentId) {
+                svSend(qv, opts, mEl && mEl.checked);
+                loveqToast('问卷已发出');
+            } else {
+                try { lqClosePage(); } catch (e) {}
+                loveqToast('问卷已发到聊天里，TA 5-60 秒内会选');
+            }
             lqSurveyCloseEditor();
-            loveqToast('问卷发出去了，TA 5-60 秒内会选');
             if (typeof APV_KEY !== 'undefined' && APV_KEY === 'survey') renderSurveyApp();
         });
     }
@@ -8460,6 +8520,62 @@
         if (!svOpts.querySelector('.lq2-sv-optrow')) addOptRow('');
     };
 
+    /* 给主页 App 读真实的问卷消息（window.messages 是副本，不能用） */
+    window.lqChatSurveyList = function () {
+        var out = [];
+        try {
+            if (typeof messages !== 'undefined' && Array.isArray(messages)) {
+                for (var i = 0; i < messages.length; i++) {
+                    var m = messages[i];
+                    if (m && m.type === 'lq-survey') {
+                        out.push({
+                            id: m.id,
+                            q: m.surveyQuestion || '',
+                            opts: Array.isArray(m.surveyOptions) ? m.surveyOptions : [],
+                            multi: !!m.surveyMulti,
+                            t: (m.timestamp ? new Date(m.timestamp).getTime() : 0) || 0,
+                            ans: Array.isArray(m.surveyAnswer) ? m.surveyAnswer.slice() : [],
+                            at: m.surveyAnsweredAt ? (new Date(m.surveyAnsweredAt).getTime() || 0) : 0,
+                            due: m.surveyDueAt || 0
+                        });
+                    }
+                }
+            }
+        } catch (e) {}
+        out.sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+        return out;
+    };
+
+    /* 把聊天里原生的“发起问卷”弹窗导出，主页 App 直接用它 */
+    try { window.lqOpenChatSurvey = openSurvey; } catch (e) {}
+
+    /* 为主页问卷 App 开一个全局入口，让它能把问卷发进聊天 */
+    window.lqChatSurveySend = function (q, opts, multi) {
+        if (typeof pushMsg !== 'function') return null;
+        var id = Date.now() + Math.random();
+        var due = (typeof svDelay === 'function') ? svDelay() : (5000 + Math.random() * 55000);
+        try {
+            pushMsg({
+                id: id,
+                sender: 'user',
+                text: '[问卷]',
+                timestamp: new Date(),
+                status: 'sent',
+                type: 'lq-survey',
+                surveyQuestion: q,
+                surveyOptions: opts,
+                surveyMulti: !!multi,
+                surveyPicked: [],
+                surveyAnswer: [],
+                surveyDueAt: Date.now() + due,
+                favorited: false,
+                note: null
+            });
+        } catch (e) { return null; }
+        setTimeout(function () { try { answerSurvey(id); } catch (e) {} }, due);
+        return id;
+    };
+
     function answerSurvey(id) {
         if (typeof messages === 'undefined' || !Array.isArray(messages)) return;
         var idx = -1;
@@ -8481,6 +8597,26 @@
         messages[idx].surveyAnsweredAt = Date.now();
         if (typeof renderMessages === 'function') renderMessages();
         if (typeof throttledSaveData === 'function') throttledSaveData();
+
+        /* 答完回一条（只回选了哪个，不加别的话） */
+        var pickedTxt = picked.map(function (i) { return opts[i]; }).filter(Boolean).join('、');
+        var qId = msg.id;
+        var qTxt = msg.surveyQuestion || '';
+        setTimeout(function () {
+            try {
+                pushMsg({
+                    id: Date.now() + Math.random(),
+                    sender: 'assistant',
+                    text: '我选了「' + pickedTxt + '」。',
+                    timestamp: new Date(),
+                    status: 'sent',
+                    type: 'text',
+                    replyTo: { id: qId, text: '❤️ ' + qTxt, sender: 'user' },
+                    favorited: false,
+                    note: null
+                });
+            } catch (e) {}
+        }, 700);
     }
 
     if (pick('lq2SvOk')) pick('lq2SvOk').onclick = function () {
