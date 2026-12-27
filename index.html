@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=59">
+    <link rel="stylesheet" href="css/skin-paper.css?v=61">
 
     <style id="css-live-preview-style">
 </style>
@@ -3337,7 +3337,9 @@
 @keyframes tvxBreath{ from{ filter:brightness(1); } to{ filter:brightness(1.06); } }
 
 /* 切牌：三叠 */
-.tvx-cut{ display:flex; gap:16px; align-items:flex-end; }
+.tvx-cut{ display:flex !important; gap:18px !important; align-items:center !important;
+  justify-content:center !important; margin:0 auto !important; width:100% !important; padding:6px 0 2px !important; }
+.tvx-stack{ width:74px !important; height:118px !important; }
 .tvx-stack{ width:66px; height:106px; border-radius:5px; border:1px solid #b8935f;
   cursor:pointer; transition:transform .22s ease, box-shadow .22s ease, border-color .22s;
   box-shadow:0 5px 14px rgba(20,26,44,.26), inset 0 0 0 1px rgba(201,168,106,.24); }
@@ -3346,6 +3348,23 @@
 .tvx-stack:active{ transform:translateY(-6px); }
 .tvx-stack.is-picked{ transform:translateY(-14px); border-color:#e0c795;
   box-shadow:0 12px 26px rgba(184,147,95,.42), 0 0 0 2px rgba(201,168,106,.35); }
+
+/* —— 78 张全铺开：整页纵向，不再横滑 —— */
+.tvx{ flex:0 0 auto !important; }
+.tvx-body{ display:block !important; overflow:visible !important; padding:14px 0 12px !important; }
+.tvx-hint,.tvx-sub,.tvx-count,.tvx-got,.tvx-acts,.tvx-deck{ margin-left:auto !important; margin-right:auto !important; }
+.tvx-strip{ overflow:visible !important; height:auto !important; max-height:none !important;
+  padding:12px 0 4px !important; touch-action:auto !important; flex:0 0 auto !important; }
+.tvx-rail{ display:grid !important; grid-template-columns:repeat(5,1fr) !important;
+  gap:9px 8px !important; width:100% !important; padding:0 12px !important;
+  box-sizing:border-box !important; }
+.tvx-fc{ width:100% !important; height:auto !important; aspect-ratio:66 / 106 !important;
+  border-radius:5px !important; }
+.tvx-fc.is-taken{ opacity:.18 !important; transform:scale(.94) !important; pointer-events:none !important;
+  box-shadow:none !important; }
+.tvx-fc.is-taken::after{ content:'✓' !important; position:absolute !important; inset:0 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  font-size:20px !important; color:#e0c795 !important; }
 
 /* 扇形 */
 .tvx-fan{ position:relative; width:100%; height:172px; display:flex;
@@ -5430,7 +5449,7 @@
             setTimeout(stageShuffled, 1150);
         }
 
-        /* ---------- 2. 洗完：可以继续洗，也可以切牌 ---------- */
+        /* ---------- 2. 洗完：可以接着洗，也可以直接摊开抽 ---------- */
         function stageShuffled() {
             S.stage = 'shuffled';
             body.innerHTML =
@@ -5438,65 +5457,76 @@
                 deckHTML(false) +
                 '<div class="tvx-acts">' +
                     '<button class="tvx-btn ghost" id="tvxAgain2">再洗一次</button>' +
-                    '<button class="tvx-btn" id="tvxCut">洗好了 · 切牌</button>' +
+                    '<button class="tvx-btn" id="tvxOpenAll">洗好了 · 分三叠</button>' +
                 '</div>' +
                 '<p class="tvx-sub">洗到你心里觉得"可以了"为止</p>';
 
             var b1 = document.getElementById('tvxAgain2');
-            var b2 = document.getElementById('tvxCut');
+            var b2 = document.getElementById('tvxOpenAll');
             if (b1) b1.addEventListener('click', function () { doShuffle(); });
             if (b2) b2.addEventListener('click', function () { stageCut(); });
         }
 
-        /* ---------- 3. 切牌 ---------- */
+        /* ---------- 3. 分成三叠（每叠 26 张） ---------- */
         function stageCut() {
             S.stage = 'cut';
+            S.picks = [];
+            if (!S.deck || !S.deck.length) S.deck = lqShuffleArr(deckOf());
+            var n = S.deck.length, per = Math.ceil(n / 3);
+            S.piles = [
+                S.deck.slice(0, per),
+                S.deck.slice(per, per * 2),
+                S.deck.slice(per * 2)
+            ];
             body.innerHTML =
-                '<p class="tvx-hint">凭直觉切一刀 —— 选一叠</p>' +
+                '<p class="tvx-hint">分好了三叠 · 凭第一眼挑一叠</p>' +
                 '<div class="tvx-cut" id="tvxCutBox">' +
                     '<span class="tvx-stack c1" data-cut="0"></span>' +
                     '<span class="tvx-stack c2" data-cut="1"></span>' +
                     '<span class="tvx-stack c3" data-cut="2"></span>' +
                 '</div>' +
+                '<p class="tvx-sub">左 / 中 / 右 · 每叠 ' + per + ' 张，挑一叠再抽</p>' +
                 '<div class="tvx-acts">' +
                     '<button class="tvx-btn ghost" id="tvxBackShuffle">回去再洗</button>' +
-                '</div>' +
-                '<p class="tvx-sub">左边 / 中间 / 右边，点哪叠都行</p>';
+                '</div>';
 
             var box = document.getElementById('tvxCutBox');
-            if (box) {
-                box.addEventListener('click', function (e) {
-                    var s = e.target.closest('[data-cut]');
-                    if (!s || S.stage !== 'cut') return;
-                    S.stage = 'cutting';
-                    s.classList.add('is-picked');
-                    try { if (navigator.vibrate) navigator.vibrate(14); } catch (e2) {}
-                    setTimeout(stageSpread, 340);
-                });
-            }
+            if (box) box.addEventListener('click', function (e) {
+                var st2 = e.target.closest('[data-cut]');
+                if (!st2 || S.stage !== 'cut') return;
+                S.stage = 'cutting';
+                st2.classList.add('is-picked');
+                try { if (navigator.vibrate) navigator.vibrate(14); } catch (e2) {}
+                var idx = parseInt(st2.getAttribute('data-cut'), 10) || 0;
+                setTimeout(function () { stageSpread(idx); }, 320);
+            });
             var back = document.getElementById('tvxBackShuffle');
             if (back) back.addEventListener('click', function () { stageReady(); });
         }
 
-        /* ---------- 4. 全部牌摊开，自己滑、自己抽 ---------- */
-        function stageSpread() {
+        /* ---------- 4. 把挑中的那一叠摊开，自己点 ---------- */
+        function stageSpread(pile) {
             S.stage = 'spread';
             S.picks = [];
-            S.deck = lqShuffleArr(deckOf());
+            S.pile = (typeof pile === 'number') ? pile : 0;
+            var pool = (S.piles && S.piles[S.pile]) ? S.piles[S.pile] : lqShuffleArr(deckOf());
+            S.pickPool = pool;
+            S.deck = S.deck || pool;
 
             var rail = '';
-            for (var i = 0; i < S.deck.length; i++) {
+            for (var i = 0; i < pool.length; i++) {
                 rail += '<span class="tvx-fc" data-i="' + i + '"></span>';
             }
 
             body.innerHTML =
-                '<p class="tvx-hint" id="tvxTip">左右滑动，凭第一眼抽 ' + S.need + ' 张</p>' +
+                '<p class="tvx-hint" id="tvxTip">这一叠 ' + pool.length + ' 张 · 凭第一眼点 ' + S.need + ' 张</p>' +
                 '<div class="tvx-got" id="tvxGot"></div>' +
                 '<div class="tvx-strip" id="tvxStrip"><div class="tvx-rail">' + rail + '</div></div>' +
                 '<div class="tvx-acts">' +
+                    '<button class="tvx-btn ghost" id="tvxOtherPile">换一叠</button>' +
                     '<button class="tvx-btn ghost" id="tvxRestart">重新洗牌</button>' +
                 '</div>' +
-                '<div class="tvx-count">滑到最左 / 最右看全部 ' + S.deck.length + ' 张 · 点一下就抽走</div>';
+                '<div class="tvx-count">点一下就抽走 · 只在这一叠里出牌</div>';
 
             var strip = document.getElementById('tvxStrip');
             if (!strip) return;
@@ -5516,6 +5546,8 @@
             });
             strip.addEventListener('pointercancel', function () { moved = true; });
 
+            var other = document.getElementById('tvxOtherPile');
+            if (other) other.addEventListener('click', function () { stageCut(); });
             var re = document.getElementById('tvxRestart');
             if (re) re.addEventListener('click', function () { stageReady(); });
         }
@@ -5523,7 +5555,7 @@
         function takeCard(idx, el) {
             if (S.stage !== 'spread') return;
             if (!el || el.classList.contains('is-taken')) return;
-            var card = S.deck[idx];
+            var card = (S.pickPool || S.deck)[idx];
             if (!card) return;
             el.classList.add('is-taken');
             S.picks.push({ card: card, up: S.tab === 'lenormand' ? true : (Math.random() < 0.62) });
@@ -9438,7 +9470,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=36"></script> 
+    <script src="js/games.js?v=38"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -10316,6 +10348,8 @@
     </div>
 
 <script src="js/listen.js?v=33"></script>
+
+
 
 
 
