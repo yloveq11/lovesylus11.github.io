@@ -343,7 +343,7 @@
 
 
         /* ================= 白色雾面小组件 ================= */
-        #loveq-desk-layer .lq-wg-wrap.lq-half{ width:calc(50% - 7px); }
+        #loveq-desk-layer .lq-wg-wrap.lq-half{ width:50%; }
         #loveq-desk-layer .lq-wg-wrap.lq-full{ width:100%; }
         #loveq-desk-layer .lq-frostcard{
           background:rgba(255,255,255,.66);
@@ -361,7 +361,7 @@
         }
 
         /* ===== 小尺寸卡片：正方形 166 高 ===== */
-        #loveq-desk-layer .lq-wg-wrap.lq-half{ width:calc(50% - 7px); }
+        #loveq-desk-layer .lq-wg-wrap.lq-half{ width:50%; }
         #loveq-desk-layer .lq-half .lq-wg{
           height:auto;aspect-ratio:1 / 1;box-sizing:border-box;
         }
@@ -1005,7 +1005,7 @@
           min-height:0;
           overflow-x:auto;
           overflow-y:hidden !important;
-          scroll-snap-type:x proximity;
+          scroll-snap-type:x mandatory;
           -webkit-overflow-scrolling:touch;
           scrollbar-width:none;
           overscroll-behavior-x:contain;
@@ -1020,6 +1020,7 @@
           box-sizing:border-box;
           scroll-snap-align:start;
           position:relative;
+          contain:layout paint;
           /* 一页就是一屏，绝对不许上下滚 */
           overflow:hidden !important;
           padding:14px 16px 4px;
@@ -4276,8 +4277,21 @@
             g2.appendChild(wrap);
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
-            wrap.style.left = Math.round(xx) + 'px';
-            wrap.style.top = Math.round(yy) + 'px';
+            /* 和图标同一套网格：横向只认 0 或 50%，纵向只认 96 的整数倍 */
+            var gw4 = g2.clientWidth || (cellW() * 4) || 360;
+            if (wrap.classList.contains('lq-half')) {
+                xx = (xx >= gw4 / 2) ? Math.round(gw4 / 2) : 0;
+            } else {
+                xx = 0;
+            }
+            yy = Math.round(yy / 96) * 96;
+            if (yy < 0) yy = 0;
+            if (Math.round(w.x || 0) !== xx || Math.round(w.y || 0) !== yy) {
+                w.x = xx; w.y = yy;
+                writeJSON(WKEY, widgets);
+            }
+            wrap.style.left = xx + 'px';
+            wrap.style.top = yy + 'px';
             bindDrag(wrap, 'wg', w.id);
         }
         var gs = pagesEl.querySelectorAll('.lq-grid');
@@ -4286,7 +4300,10 @@
         for (var _wi = 0; _wi < _ws.length; _wi++) {
             try { pushIcons(_ws[_wi]); } catch (e) {}
         }
-        for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
+        for (var q = 0; q < gs.length; q++) {
+            ensureHeight(gs[q]);
+            try { compactPage(q); } catch (e) {}
+        }
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
         try { lqHealIcons(); } catch (e) {}
@@ -4396,6 +4413,70 @@
     }
 
     /* 一页就是一屏：卡片超出底部就自动挪到下一页，图标永远待在顶部 */
+    /* 自动补齐：把这一页的图标按顺序压紧成 4 列，跳过组件占的格子，不留空洞 */
+    function compactPage(p) {
+        var g = pageGrid(p);
+        if (!g) return;
+        var cw = cellW();
+        if (!cw || !isFinite(cw) || cw < 20) return;
+        var rows = Math.max(4, Math.floor((g.clientHeight || 400) / 96));
+
+        var blocked = {};
+        var ws = g.querySelectorAll('.lq-wg-wrap');
+        for (var i = 0; i < ws.length; i++) {
+            var w = ws[i];
+            var c0 = Math.max(0, Math.round((w.offsetLeft || 0) / cw));
+            var r0 = Math.max(0, Math.round((w.offsetTop || 0) / 96));
+            var span = w.classList.contains('lq-half') ? 2 : 4;
+            var rr = Math.ceil((w.offsetHeight || 170) / 96);
+            for (var c = c0; c < c0 + span; c++) {
+                for (var r = r0; r < r0 + rr; r++) blocked[r + ':' + c] = 1;
+            }
+        }
+
+        var apps = [];
+        for (var j = 0; j < g.children.length; j++) {
+            var a = g.children[j];
+            if (a.classList && a.classList.contains('lq-app') && !a.classList.contains('lq-drag')) apps.push(a);
+        }
+        if (!apps.length) return;
+        apps.sort(function (A, B) {
+            var ra = Math.round((parseFloat(A.style.top) || 0) / 96);
+            var rb = Math.round((parseFloat(B.style.top) || 0) / 96);
+            if (ra !== rb) return ra - rb;
+            return (parseFloat(A.style.left) || 0) - (parseFloat(B.style.left) || 0);
+        });
+
+        var r2 = 0, c2 = 0, changed = false;
+        for (var k = 0; k < apps.length; k++) {
+            var guard = 0;
+            while ((blocked[r2 + ':' + c2] || r2 >= rows) && guard++ < 3000) {
+                c2++;
+                if (c2 > 3) { c2 = 0; r2++; }
+            }
+            if (r2 >= rows) break;                    /* 这页满了，剩下的留给下一页 */
+            blocked[r2 + ':' + c2] = 1;
+            var el = apps[k];
+            var oldTop = Math.round(parseFloat(el.style.top) || 0);
+            var oldLeft = String(el.style.left || '');
+            var oldCol = oldLeft.indexOf('%') >= 0
+                ? Math.round(parseFloat(oldLeft) / 25)
+                : Math.round((parseFloat(oldLeft) || 0) / (cw || 1));
+            var ny = r2 * 96;
+            var nxp = c2 * 25;
+            if (oldTop !== ny || oldCol !== c2) changed = true;
+            el.style.left = nxp + '%';
+            el.style.top = ny + 'px';
+            var key = el.getAttribute('data-lq') || '';
+            if (key && desk.app[key]) {
+                desk.app[key].p = p;
+                desk.app[key].x = Math.round(c2 * cw);
+                desk.app[key].y = ny;
+            }
+        }
+        if (changed) writeJSON(PKEY, desk);
+    }
+
     function packOverflow() {
         if (window.__pk) return;
         window.__pkD = (window.__pkD || 0) + 1;
@@ -4590,23 +4671,16 @@
             if (kind === 'wg') {
                 var gw2 = (el.parentNode.clientWidth || cw * 4);
                 if (el.classList.contains('lq-half')) {
-                    var ew = el.offsetWidth;
-                    var c0 = 0, c1 = Math.round((gw2 - ew) / 2), c2 = Math.round(gw2 / 2) + 7;
-                    var best = 0, bd = 1e9, cands = [c0, c1, c2];
-                    for (var ci = 0; ci < cands.length; ci++) {
-                        var dd = Math.abs(x - cands[ci]);
-                        if (dd < bd) { bd = dd; best = cands[ci]; }
-                    }
-                    x = best;
+                    x = (x >= gw2 / 2) ? Math.round(gw2 / 2) : 0;
                 } else { x = 0; }
-                y = Math.round(y / 8) * 8;
+                y = Math.round(y / 96) * 96;
             }
             else {
                 x = Math.max(0, Math.min(Math.round(x / cw) * cw, cw * 3));
                 var rowH = 96;
                 y = Math.max(0, Math.round(y / rowH) * rowH);
             }
-            if (y > maxY2) y = Math.max(0, Math.floor(maxY2 / 8) * 8);
+            if (y > maxY2) y = Math.max(0, Math.floor(maxY2 / 96) * 96);
             el.style.left = x + 'px';
             el.style.top = y + 'px';
             savePos(kind, id, p, x, y);
