@@ -4277,20 +4277,10 @@
             g2.appendChild(wrap);
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
-            /* 和图标同一套网格：横向只认 0 或 50%，纵向只认 96 的整数倍 */
-            var gw4 = g2.clientWidth || (cellW() * 4) || 360;
-            if (wrap.classList.contains('lq-half')) {
-                xx = (xx >= gw4 / 2) ? Math.round(gw4 / 2) : 0;
-            } else {
-                xx = 0;
-            }
+            /* 只显示，不纠正、不回写。组件位置以你拖到的为准，它不会自己动。 */
             yy = Math.round(yy / 96) * 96;
             if (yy < 0) yy = 0;
-            if (Math.round(w.x || 0) !== xx || Math.round(w.y || 0) !== yy) {
-                w.x = xx; w.y = yy;
-                writeJSON(WKEY, widgets);
-            }
-            wrap.style.left = xx + 'px';
+            wrap.style.left = Math.round(xx) + 'px';
             wrap.style.top = yy + 'px';
             bindDrag(wrap, 'wg', w.id);
         }
@@ -4304,7 +4294,7 @@
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
         try { lqHealIcons(); } catch (e) {}
-        try { packOverflow(); } catch (e) {}
+        /* 不再自动挪组件到别的页（这就是它“自己跑走”的原因） */
         try { paintIcons(); } catch (e) {}
         /* 装成 App（PWA 全屏）打开时，永远先回第一页，保证一进去就看到图标 */
         try {
@@ -4405,7 +4395,8 @@
                 var r = apps[i].getBoundingClientRect();
                 if (r.width > 12 && r.height > 12 && r.top > -40 && r.top < vh - 40 && r.left > -60 && r.left < vw) vis++;
             }
-            if (vis === 0 && apps.length > 0) lqResetDesk();
+            /* 以前这里会把第 2 页的东西全搬回第 1 页，看起来像自己跑走；现在不自动重置了 */
+            if (vis === 0 && apps.length > 0 && window.__lqAllowReset) lqResetDesk();
         } catch (e) {}
     }
 
@@ -4668,7 +4659,16 @@
             if (kind === 'wg') {
                 var gw2 = (el.parentNode.clientWidth || cw * 4);
                 if (el.classList.contains('lq-half')) {
-                    x = (x >= gw2 / 2) ? Math.round(gw2 / 2) : 0;
+                    /* 三个位置：贴左、居中、贴右 */
+                    var mid = Math.round(gw2 / 2);
+                    var quarter = Math.round(gw2 / 4);
+                    var cand = [0, quarter, mid];
+                    var best = 0, bd = 1e9;
+                    for (var ci = 0; ci < cand.length; ci++) {
+                        var dd = Math.abs(x - cand[ci]);
+                        if (dd < bd) { bd = dd; best = cand[ci]; }
+                    }
+                    x = best;
                 } else { x = 0; }
                 y = Math.round(y / 96) * 96;
             }
