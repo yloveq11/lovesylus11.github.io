@@ -494,61 +494,125 @@ body{
 .lq-money--rp .lq-money-foot{ color: #bf574b; }
 .lq-money.is-taken{ opacity: .7; }
 
-/* 小问卷 卡片 */
+/* 小问卷 卡片（lq-sv3-mark） */
 .lq-survey{
-  width: min(84%, 340px);
+  width: min(84%, 336px);
   margin: 12px auto;
-  padding: 14px 14px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background-color: var(--secondary-bg);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, .05);
+  padding: 16px 15px 14px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 24px;
+  background: linear-gradient(158deg, #ffeef4 0%, #fff6f9 58%, #fffafc 100%);
+  box-shadow: 0 10px 28px rgba(196, 140, 162, .18);
   font-family: inherit;
+  box-sizing: border-box;
 }
-.lq-survey-title{
+.lq-survey .lq-survey-hd{ display: flex; align-items: flex-start; gap: 8px; }
+.lq-survey .lq-survey-hd b{
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #241b1f;
+  line-height: 1.35;
+  letter-spacing: 0;
+  word-break: break-word;
+}
+.lq-survey .lq-survey-hd b em{ font-style: normal; }
+.lq-survey .lq-survey-hd span{
+  flex: 0 0 auto;
+  padding-top: 5px;
+  font-size: 10.5px;
+  color: #b9a2ab;
+  font-variant-numeric: tabular-nums;
+}
+.lq-survey .lq-survey-sub{
+  margin: 7px 0 12px;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  color: #b59aa4;
+}
+.lq-survey .lq-survey-opts{ display: flex; flex-direction: column; gap: 9px; }
+.lq-survey .lq-survey-opt{
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  letter-spacing: .06em;
-  color: var(--text-secondary);
-}
-.lq-survey-q{
-  margin-top: 8px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--text-primary);
-  letter-spacing: 0;
-}
-.lq-survey-opts{
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.lq-survey-opt{
-  padding: 9px 12px;
+  gap: 9px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 13px 15px;
   text-align: left;
-  font-size: 13.5px;
+  font-size: 15px;
+  font-family: inherit;
   letter-spacing: 0;
-  color: var(--text-primary);
-  background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: 7px;
+  color: #40353b;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid #ece1e6;
+  border-radius: 16px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.lq-survey-opt.is-on{
-  border-color: var(--accent-color);
-  background-color: rgba(var(--accent-color-rgb), .12);
-  color: var(--accent-color);
+.lq-survey .lq-survey-opt .k{
+  flex: 0 0 auto;
+  display: none;
 }
-.lq-survey-done{
-  margin-top: 10px;
-  text-align: right;
-  font-size: 11px;
-  color: var(--text-secondary);
+.lq-survey .lq-survey-opt .t{ flex: 1 1 auto; min-width: 0; word-break: break-word; }
+.lq-survey .lq-survey-opt .h{
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+  color: transparent;
 }
+.lq-survey .lq-survey-opt.is-on,
+.lq-survey .lq-survey-opt.is-answer{
+  border-color: #f2a0b5;
+  background: #ffe8ef;
+  color: #d8455f;
+  font-weight: 600;
+}
+.lq-survey .lq-survey-opt.is-on .h,
+.lq-survey .lq-survey-opt.is-answer .h{ color: #ef3b57; }
+.lq-survey .lq-survey-ans{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 233, 240, .9);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: #b84361;
+}
+.lq-survey .lq-survey-wait{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .66);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: #ad929c;
+}
+.lq-survey .vv-i{
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ef3b57;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 22px;
+  text-align: center;
+}
+.lq-survey .lq-survey-wait .vv-i{ background: #f4dee5; color: #b99aa4; font-size: 10px; }
+.lq-survey .vv-t{ flex: 1 1 auto; min-width: 0; word-break: break-word; }
+.lq-survey .vv-t b{ font-weight: 700; }
+.lq-survey .vv-s{ flex: 0 0 auto; font-size: 11px; opacity: .72; }
 
 /* 小表单弹层 */
 .lq-fmask{

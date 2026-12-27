@@ -1043,24 +1043,42 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const svDiv = document.createElement('div');
         svDiv.className = 'lq-survey';
         svDiv.dataset.id = msg.id;
-        let svHtml = '<div class="lq-survey-title"><i class="fas fa-clipboard-list"></i> 小问卷' +
-                     (multi ? '<em>可多选</em>' : '') + '</div>' +
-                     '<div class="lq-survey-q">' + (msg.surveyQuestion || '') + '</div>' +
+        const pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        let svTime = '';
+        if (msg.timestamp) {
+            const td = new Date(msg.timestamp);
+            if (!isNaN(td.getTime())) svTime = pad2(td.getHours()) + ':' + pad2(td.getMinutes());
+        }
+        const dMin = Math.max(1, Math.round(((settings && settings.surveyDelayMin) || 3000) / 1000));
+        const dMax = Math.max(dMin, Math.round(((settings && settings.surveyDelayMax) || 7000) / 1000));
+        let svHtml = '<div class="lq-survey-hd"><b>问卷 · ' + (msg.surveyQuestion || '') + '</b>' +
+                     (svTime ? '<span>' + svTime + '</span>' : '') + '</div>' +
+                     '<div class="lq-survey-sub">' + (multi ? '可多选 · ' : '') +
+                     '点选项投票 · 对方 ' + dMin + '–' + dMax + ' 秒内完成</div>' +
                      '<div class="lq-survey-opts">';
         opts.forEach(function (o, i) {
             const isAns = ans.indexOf(i) > -1;
             const isMine = mine.indexOf(i) > -1;
             svHtml += '<button class="lq-survey-opt' + (isAns ? ' is-answer' : '') + (isMine ? ' is-on' : '') + '" data-i="' + i + '">' +
-                      (isAns ? '<i class="fas fa-check"></i>' : '') +
-                      '<span>' + o + '</span></button>';
+                      '<span class="t">' + o + '</span>' +
+                      '<i class="h">♥</i></button>';
         });
         svHtml += '</div>';
         if (ans.length) {
-            const nm = (settings && settings.partnerName) ? settings.partnerName : '对方';
+            const nm = (settings && settings.partnerName) ? settings.partnerName : 'TA';
             const picked = ans.map(function (i) { return opts[i]; }).filter(Boolean).join('、');
-            svHtml += '<div class="lq-survey-ans">' + nm + ' 选了：' + picked + '</div>';
+            let secTxt = '';
+            if (msg.surveyAnsweredAt && msg.timestamp) {
+                const t0 = new Date(msg.timestamp).getTime();
+                const t1 = new Date(msg.surveyAnsweredAt).getTime();
+                const sec = Math.max(0, Math.round((t1 - t0) / 1000));
+                if (sec > 0 && sec < 3600) secTxt = '<span class="vv-s">' + sec + ' 秒</span>';
+            }
+            svHtml += '<div class="lq-survey-ans"><i class="vv-i">♥</i>' +
+                      '<span class="vv-t">' + nm + ' 选了 <b>「' + picked + '」</b></span>' + secTxt + '</div>';
         } else {
-            svHtml += '<div class="lq-survey-wait">等对方选…</div>';
+            svHtml += '<div class="lq-survey-wait"><i class="vv-i">···</i>' +
+                      '<span class="vv-t">等对方选…</span></div>';
         }
         svDiv.innerHTML = svHtml;
         svDiv.querySelectorAll('.lq-survey-opt').forEach(function (btn) {

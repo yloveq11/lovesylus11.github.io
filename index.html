@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=40">
+    <link rel="stylesheet" href="css/skin-paper.css?v=42">
 
     <style id="css-live-preview-style">
 </style>
@@ -1958,51 +1958,119 @@
             color:rgba(27,31,39,.34);
         }
 
-        /* ================= 问卷 ================= */
-        #loveq-desk-layer .lqsv{ padding:2px 0 24px; }
-        #lqSvEd .lqsv-stat{
-            display:flex; gap:8px; margin:0 0 14px;
+        /* ================= 问卷（lq-sv-mark） ================= */
+        #lqAvBody .lqsv, #lqAvBody .lqsv *{ box-sizing:border-box; }
+        #lqAvBody .lqsv{ padding:2px 0 26px; }
+
+        #lqAvBody .lqsv-hero{
+            position:relative; overflow:hidden; border-radius:22px; padding:15px 15px 13px;
+            background:linear-gradient(158deg,#ffe4ed 0%,#fff0f5 54%,#fff8fb 100%);
+            box-shadow:0 10px 26px rgba(242,120,150,.16);
+            margin:0 0 13px;
         }
-        #lqSvEd .lqsv-stat > div{
-            flex:1; background:#fff; border-radius:16px; padding:12px 8px; text-align:center;
-            box-shadow:0 6px 18px rgba(90,110,150,.1);
+        #lqAvBody .lqsv-hero::after{
+            content:""; position:absolute; right:-34px; top:-46px; width:132px; height:132px;
+            border-radius:50%;
+            background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);
         }
-        #lqSvEd .lqsv-stat b{ display:block; font-size:19px; font-weight:700; color:#1e2733; }
-        #lqSvEd .lqsv-stat span{ display:block; font-size:11px; color:#8a94a6; margin-top:3px; }
-        #lqSvEd .lqsv-new{
+        #lqAvBody .lqsv-hero h3{
+            position:relative; z-index:1; margin:0 0 11px; font-size:14.5px;
+            font-weight:700; color:#a83458; letter-spacing:.03em;
+        }
+        #lqAvBody .lqsv-stat{ display:flex; gap:8px; position:relative; z-index:1; }
+        #lqAvBody .lqsv-stat > div{
+            flex:1 1 0; min-width:0; background:rgba(255,255,255,.86);
+            border-radius:14px; padding:9px 4px 8px; text-align:center;
+            box-shadow:0 4px 12px rgba(200,120,150,.10);
+        }
+        #lqAvBody .lqsv-stat b{
+            display:block; font-size:18px; font-weight:700; color:#c8375c; line-height:1.15;
+            font-variant-numeric:tabular-nums;
+        }
+        #lqAvBody .lqsv-stat span{ display:block; font-size:10.5px; color:#b58295; margin-top:3px; }
+
+        #lqAvBody .lqsv-new{
             width:100%; height:46px; border-radius:16px; border:0; cursor:pointer;
             background:linear-gradient(160deg,#ff7f9c,#f2557a); color:#fff;
-            font-size:14.5px; font-weight:700; margin-bottom:16px;
-            box-shadow:0 8px 22px rgba(242,85,122,.28);
+            font-size:14.5px; font-weight:700; margin:0 0 15px;
+            box-shadow:0 8px 22px rgba(242,85,122,.26);
+            font-family:inherit;
         }
-        #lqSvEd .lqsv-new:active{ opacity:.86; }
-        #lqSvEd .lqsv-item{
-            background:#fff; border-radius:18px; padding:14px 15px; margin-bottom:11px;
-            box-shadow:0 6px 18px rgba(90,110,150,.09);
+        #lqAvBody .lqsv-new:active{ opacity:.86; }
+
+        #lqAvBody .lqsv-card{
+            background:#fff; border-radius:20px; padding:14px 14px 13px; margin:0 0 12px;
+            box-shadow:0 8px 22px rgba(90,110,150,.10);
+            border:1px solid rgba(233,239,247,.95);
         }
-        #lqSvEd .lqsv-qt{ font-size:14.5px; font-weight:600; color:#1e2733; line-height:1.45; }
-        #lqSvEd .lqsv-opt{
+        #lqAvBody .lqsv-hd{ display:flex; align-items:flex-start; gap:8px; }
+        #lqAvBody .lqsv-hd b{
+            flex:1 1 auto; min-width:0; font-size:14.5px; font-weight:700; color:#1e2733;
+            line-height:1.4; word-break:break-word;
+        }
+        #lqAvBody .lqsv-hd b em{ font-style:normal; color:#c8375c; }
+        #lqAvBody .lqsv-hd span{
+            flex:0 0 auto; font-size:10.5px; color:#aab4c3; padding-top:3px;
+            font-variant-numeric:tabular-nums;
+        }
+        #lqAvBody .lqsv-sub{ font-size:11px; color:#a8b2c1; margin:3px 0 11px; }
+
+        #lqAvBody .lqsv-o{
             display:flex; align-items:center; gap:9px;
-            margin-top:9px; padding:9px 11px; border-radius:12px;
-            background:#f5f7fb; font-size:13.5px; color:#3a4457;
+            padding:10px 11px; border-radius:13px; margin-bottom:8px;
+            background:#f6f8fc; border:1px solid transparent;
+            font-size:13.5px; color:#3a4457; line-height:1.35;
         }
-        #lqSvEd .lqsv-opt i{
-            width:19px;height:19px;border-radius:50%;flex:0 0 auto;
-            background:#e7ecf5; color:#77839a; font-style:normal;
-            font-size:11px; line-height:19px; text-align:center; font-weight:700;
+        #lqAvBody .lqsv-o:last-of-type{ margin-bottom:0; }
+        #lqAvBody .lqsv-o-k{
+            flex:0 0 auto; width:21px; height:21px; border-radius:50%;
+            background:#e8edf6; color:#7b87a0; font-size:11px; font-weight:700;
+            line-height:21px; text-align:center; font-style:normal;
         }
-        #lqSvEd .lqsv-opt.pick{ background:#fdeef2; color:#c8375c; }
-        #lqSvEd .lqsv-opt.pick i{ background:#f2557a; color:#fff; }
-        #lqSvEd .lqsv-meta{
-            display:flex; align-items:center; justify-content:space-between;
-            margin-top:11px; padding-top:10px; border-top:1px solid #f0f3f8;
-            font-size:11.5px; color:#95a0b2;
+        #lqAvBody .lqsv-o-t{ flex:1 1 auto; min-width:0; word-break:break-word; }
+        #lqAvBody .lqsv-o-h{ flex:0 0 auto; font-size:13px; line-height:1; color:transparent; }
+        #lqAvBody .lqsv-o.on{
+            background:linear-gradient(152deg,#ffe7ef,#ffd7e4);
+            border-color:#f9b4c8; color:#b02a51; font-weight:600;
         }
-        #lqSvEd .lqsv-meta .st{ color:#e08a3c; }
-        #lqSvEd .lqsv-meta .st.done{ color:#2f9e6f; }
-        #lqSvEd .lqsv-empty{
-            text-align:center; padding:52px 20px; color:#9aa4b4; font-size:13px; line-height:1.9;
+        #lqAvBody .lqsv-o.on .lqsv-o-k{ background:#f2557a; color:#fff; }
+        #lqAvBody .lqsv-o.on .lqsv-o-h{ color:#ef4f74; }
+
+        #lqAvBody .lqsv-verdict{
+            margin-top:11px; border-radius:14px; padding:9px 11px;
+            display:flex; align-items:center; gap:8px;
+            font-size:12.5px; line-height:1.4;
         }
+        #lqAvBody .lqsv-verdict .vv-i{
+            flex:0 0 auto; width:22px; height:22px; border-radius:50%;
+            font-size:12px; line-height:22px; text-align:center; font-style:normal;
+        }
+        #lqAvBody .lqsv-verdict .vv-t{ flex:1 1 auto; min-width:0; word-break:break-word; }
+        #lqAvBody .lqsv-verdict .vv-t b{ font-weight:700; }
+        #lqAvBody .lqsv-verdict .vv-s{
+            flex:0 0 auto; font-size:11px; opacity:.72; font-variant-numeric:tabular-nums;
+        }
+        #lqAvBody .lqsv-verdict.done{
+            background:linear-gradient(152deg,#fdeef3,#ffe2ec); color:#a83355;
+        }
+        #lqAvBody .lqsv-verdict.done .vv-i{ background:#f2557a; color:#fff; }
+        #lqAvBody .lqsv-verdict.wait{ background:#f5f8fc; color:#7d8798; }
+        #lqAvBody .lqsv-verdict.wait .vv-i{ background:#e4ebf5; color:#8b95a6; font-size:10px; }
+
+        #lqAvBody .lqsv-bar{
+            margin-top:8px; height:4px; border-radius:2px; background:#eef2f8;
+            overflow:hidden;
+        }
+        #lqAvBody .lqsv-bar i{
+            display:block; height:100%; border-radius:2px;
+            background:linear-gradient(90deg,#ffb3c8,#f2557a);
+            transition:width .3s linear;
+        }
+        #lqAvBody .lqsv-empty{
+            text-align:center; padding:54px 20px; color:#9aa4b4;
+            font-size:13px; line-height:1.9;
+        }
+
         /* 编辑器浮层 */
         #lqSvEd, #lqSvEd *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
         #lqSvEd.lqsv-ed{
@@ -3757,32 +3825,51 @@
         }
         var avg = done ? Math.round(sum / done) : 0;
         var h = '<div class="lqsv">';
-        h += '<div class="lqsv-stat">'
-            + '<div><b>' + svList.length + '</b><span>已发</span></div>'
-            + '<div><b>' + done + '</b><span>已答</span></div>'
-            + '<div><b>' + (avg ? avg + ' 秒' : '—') + '</b><span>平均用时</span></div>'
-            + '</div>';
+        h += '<div class="lqsv-hero"><h3>问卷记录</h3><div class="lqsv-stat">'
+            + '<div><b>' + svList.length + '</b><span>已发出</span></div>'
+            + '<div><b>' + done + '</b><span>已回答</span></div>'
+            + '<div><b>' + (avg ? avg : '—') + '</b><span>平均秒数</span></div>'
+            + '</div></div>';
         h += '<button class="lqsv-new" id="lqSvNew" type="button">＋ 新建问卷</button>';
         if (!svList.length) {
-            h += '<div class="lqsv-empty">还没发过问卷<br>点上面新建一份，发给 TA</div>';
+            h += '<div class="lqsv-empty">还没有问卷<br>点上面「新建问卷」，写个问题问 TA</div>';
         } else {
             for (var k = 0; k < svList.length; k++) {
                 var it = svList[k];
                 var answered = svIsAns(it);
-                h += '<div class="lqsv-item"><div class="lqsv-qt">' + svEsc(it.q) + '</div>';
-                for (var j = 0; j < it.opts.length; j++) {
-                    var pick = answered && it.ans === j;
-                    h += '<div class="lqsv-opt' + (pick ? ' pick' : '') + '"><i>'
-                        + String.fromCharCode(65 + j) + '</i>' + svEsc(it.opts[j]) + '</div>';
-                }
-                var st;
+                var picked = {}, names = [];
                 if (answered) {
-                    st = '<span class="st done">已回答 · 用时 ' + it.sec + ' 秒</span>';
-                } else {
-                    var left = Math.max(0, Math.ceil(((it.due || 0) - Date.now()) / 1000));
-                    st = '<span class="st" data-due="' + (it.due || 0) + '">等待中 · 还有 ' + left + ' 秒</span>';
+                    if (Object.prototype.toString.call(it.ans) === '[object Array]') {
+                        for (var q = 0; q < it.ans.length; q++) picked[it.ans[q]] = 1;
+                    } else { picked[it.ans] = 1; }
                 }
-                h += '<div class="lqsv-meta">' + st + '<span>' + svFmt(it.t) + '</span></div></div>';
+                h += '<div class="lqsv-card">';
+                h += '<div class="lqsv-hd"><b><em>问卷 · </em>' + svEsc(it.q) + '</b>'
+                    + '<span>' + svFmt(it.t) + '</span></div>';
+                h += '<div class="lqsv-sub">'
+                    + (it.multi ? '可多选 · ' : '') + '对方 5–60 秒内完成选择</div>';
+                for (var j = 0; j < it.opts.length; j++) {
+                    var on = picked[j] ? ' on' : '';
+                    h += '<div class="lqsv-o' + on + '">'
+                        + '<i class="lqsv-o-k">' + String.fromCharCode(65 + j) + '</i>'
+                        + '<span class="lqsv-o-t">' + svEsc(it.opts[j]) + '</span>'
+                        + '<span class="lqsv-o-h">♥</span></div>';
+                    if (picked[j]) names.push(it.opts[j]);
+                }
+                if (answered) {
+                    h += '<div class="lqsv-verdict done"><i class="vv-i">♥</i>'
+                        + '<span class="vv-t">TA 选了 <b>「' + svEsc(names.join('、') || '—') + '」</b></span>'
+                        + '<span class="vv-s">' + (it.sec || 0) + ' 秒</span></div>';
+                } else {
+                    var dueT = it.due || 0;
+                    var left = Math.max(0, Math.ceil((dueT - Date.now()) / 1000));
+                    var pct = Math.max(6, Math.min(100, Math.round((1 - left / 60) * 100)));
+                    h += '<div class="lqsv-verdict wait"><i class="vv-i">···</i>'
+                        + '<span class="vv-t">等待 TA 选择 · 还剩 '
+                        + '<b data-left data-due="' + dueT + '">' + left + '</b> 秒</span></div>'
+                        + '<div class="lqsv-bar"><i data-bar style="width:' + pct + '%"></i></div>';
+                }
+                h += '</div>';
             }
         }
         h += '</div>';
@@ -3794,13 +3881,22 @@
     /* 倒计时局部刷新，不整页重绘 */
     setInterval(function () {
         if (typeof APV_KEY === 'undefined' || APV_KEY !== 'survey' || !APV_BODY) return;
-        var els = APV_BODY.querySelectorAll('.lqsv-meta .st[data-due]');
-        for (var i = 0; i < els.length; i++) {
-            var due = parseInt(els[i].getAttribute('data-due'), 10) || 0;
-            var left = Math.ceil((due - Date.now()) / 1000);
-            if (left <= 0) { svTick(); return; }
-            els[i].textContent = '等待中 · 还有 ' + left + ' 秒';
+        var els = APV_BODY.querySelectorAll('[data-left]');
+        if (!els.length) return;
+        var need = false, i, left, due;
+        for (i = 0; i < els.length; i++) {
+            due = parseInt(els[i].getAttribute('data-due'), 10) || 0;
+            left = Math.ceil((due - Date.now()) / 1000);
+            if (left <= 0) { need = true; break; }
+            els[i].textContent = left;
+            var card = els[i].parentNode;
+            while (card && card.className && String(card.className).indexOf('lqsv-card') < 0) card = card.parentNode;
+            if (card && card.querySelector) {
+                var bar = card.querySelector('[data-bar]');
+                if (bar) bar.style.width = Math.max(6, Math.min(100, Math.round((1 - left / 60) * 100))) + '%';
+            }
         }
+        if (need) { svTick(); renderSurveyApp(); }
     }, 1000);
 
     /* ---------- 编辑器 ---------- */
@@ -7885,7 +7981,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=24"></script>
+    <script src="js/core.js?v=26"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -8382,6 +8478,7 @@
             }
         }
         messages[idx].surveyAnswer = picked;
+        messages[idx].surveyAnsweredAt = Date.now();
         if (typeof renderMessages === 'function') renderMessages();
         if (typeof throttledSaveData === 'function') throttledSaveData();
     }
