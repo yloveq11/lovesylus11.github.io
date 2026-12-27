@@ -2787,7 +2787,267 @@
             #loveq-desk-layer .lq-ls-disc{ width:132px; height:132px; }
             #loveq-desk-layer .lq-ls-tip{ font-size:11px; }
         }
-    </style>
+    
+        /* ================= 焱焱的 9 款新小组件（lq-rc-gray-mark） ================= */
+        @keyframes lqRcSpin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+        @keyframes lqStarTw{ 0%,100%{ opacity:.95; } 50%{ opacity:.38; } }
+        @media (prefers-reduced-motion: reduce){
+          #loveq-desk-layer .lq-rc-disc{ animation:none !important; }
+          #loveq-desk-layer .lq-dav-star{ animation:none !important; }
+        }
+
+        #loveq-desk-layer .lq-rc,
+        #loveq-desk-layer .lq-dav,
+        #loveq-desk-layer .lq-mint,
+        #loveq-desk-layer .lq-winter,
+        #loveq-desk-layer .lq-panel,
+        #loveq-desk-layer .lq-anni2,
+        #loveq-desk-layer .lq-anni3,
+        #loveq-desk-layer .lq-duo{ color:var(--wg-c,#2f3038); }
+
+        /* ---------- 1. ins 灰耳机唱片 ---------- */
+        #loveq-desk-layer .lq-rc{ position:relative; overflow:hidden; background:#d6d6d6; }
+        #loveq-desk-layer .lq-rc-bg{ position:absolute; inset:-4%; background:#cfcfcf center/cover no-repeat; }
+        #loveq-desk-layer .lq-rc-bg.soft{ filter:grayscale(1) blur(1.1px) contrast(1.03); transform:scale(1.06); }
+        #loveq-desk-layer .lq-rc-veil{ position:absolute; inset:0;
+          background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 52%,rgba(0,0,0,.12)); }
+        #loveq-desk-layer .lq-rc-halo{ position:absolute; left:50%; top:2.5%; width:40%; height:5.5%; transform:translateX(-50%);
+          border:1.4px solid rgba(255,255,255,.96); border-radius:50%;
+          box-shadow:0 0 7px rgba(255,255,255,.9), inset 0 0 6px rgba(255,255,255,.65); }
+        #loveq-desk-layer .lq-rc-lines{ position:absolute; left:0; right:0; top:9%; bottom:24%; }
+        #loveq-desk-layer .lq-rc-lines svg{ width:100%; height:100%; display:block; }
+        #loveq-desk-layer .lq-rc-disc{ position:absolute; left:50%; top:6%; width:43%; aspect-ratio:1/1; margin-left:-21.5%;
+          border-radius:50%; overflow:hidden;
+          background:radial-gradient(circle at 36% 30%,#fdfdfd,#ededed 42%,#d7d7d7 70%,#bebebe);
+          box-shadow:0 3px 12px rgba(0,0,0,.24), inset 0 0 10px rgba(255,255,255,.8);
+          animation:lqRcSpin 26s linear infinite; will-change:transform; }
+        #loveq-desk-layer .lq-rc-cover{ position:absolute; left:11%; top:11%; width:78%; height:78%; border-radius:50%;
+          background:rgba(255,255,255,.42) center/cover no-repeat; }
+        #loveq-desk-layer .lq-rc-x{ position:absolute; left:13%; top:50%; width:74%; height:2.2px; margin-top:-1.1px;
+          background:#141414; border-radius:3px; transform:rotate(40deg); }
+        #loveq-desk-layer .lq-rc-x.b{ transform:rotate(-40deg); }
+        #loveq-desk-layer .lq-rc-hole{ position:absolute; left:50%; top:50%; width:10%; height:10%; margin:-5% 0 0 -5%;
+          border-radius:50%; background:#fbfbfb; box-shadow:0 0 0 1px rgba(0,0,0,.16); }
+        #loveq-desk-layer .lq-rc-plus{ position:absolute; right:18%; top:43%; width:17px; height:17px; border-radius:50%;
+          background:rgba(255,255,255,.94); color:#6a6a6a; font-size:12px; line-height:17px; text-align:center;
+          box-shadow:0 1px 4px rgba(0,0,0,.2); }
+        #loveq-desk-layer .lq-rc-name{ position:absolute; left:0; right:0; top:56%; text-align:center;
+          font-size:10.5px; font-weight:700; letter-spacing:.01em;
+          text-shadow:0 1px 3px rgba(255,255,255,.8); }
+        #loveq-desk-layer .lq-rc-play{ position:absolute; left:8%; right:8%; bottom:4.5%;
+          background:rgba(255,255,255,.97); border-radius:9px; padding:4px 6px 3px;
+          box-shadow:0 3px 10px rgba(0,0,0,.18); color:#232323; }
+        #loveq-desk-layer .lq-rc-pt{ display:flex; align-items:center; justify-content:space-between;
+          font-size:8px; font-weight:700; white-space:nowrap; overflow:hidden; }
+        #loveq-desk-layer .lq-rc-pt i{ font-style:normal; color:#a3a3a3; font-size:9px; }
+        #loveq-desk-layer .lq-rc-love{ font-size:6.5px; color:#3f3f3f; margin:1px 0 2px; letter-spacing:.12em; }
+        #loveq-desk-layer .lq-rc-bar{ height:2.5px; border-radius:2px; background:#dcdcdc; overflow:hidden; }
+        #loveq-desk-layer .lq-rc-bar i{ display:block; width:44%; height:100%; background:#1c1c1c; border-radius:2px; }
+        #loveq-desk-layer .lq-rc-cs{ display:flex; align-items:center; justify-content:center; gap:12px;
+          margin-top:4px; font-size:7px; color:#3a3a3a; }
+
+        /* ---------- 2. ins 黑白蝴蝶唱片 ---------- */
+        #loveq-desk-layer .lq-rcbutr{ position:relative; overflow:hidden; background:#3a3a3a; }
+        #loveq-desk-layer .lq-rcbutr .lq-rc-bg{ inset:0; filter:none; background-color:#3a3a3a; }
+        #loveq-desk-layer .lq-rcbutr .lq-rc-bg::after{ content:""; position:absolute; inset:0;
+          background-image:
+            radial-gradient(circle, rgba(255,255,255,.55) 1.1px, transparent 1.4px),
+            radial-gradient(circle, rgba(255,255,255,.24) .8px, transparent 1.1px);
+          background-size:13px 13px, 7px 7px;
+          background-position:0 0, 3px 5px; opacity:.55; }
+        #loveq-desk-layer .lq-rcbutr .lq-rc-disc{ top:1.5%; width:80%; margin-left:-40%;
+          background:repeating-radial-gradient(circle at 50% 50%, #191919 0 2px, #242424 2px 4px),
+                     radial-gradient(circle at 38% 32%, #3d3d3d, #131313 58%, #000);
+          box-shadow:0 6px 18px rgba(0,0,0,.5); }
+        #loveq-desk-layer .lq-rcbutr .lq-rc-cover{ left:34%; top:34%; width:32%; height:32%;
+          background:#f7f5f2 center/cover no-repeat; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); }
+        #loveq-desk-layer .lq-rcbutr .lq-rc-hole{ width:4%; height:4%; margin:-2% 0 0 -2%; background:#2a2a2a; box-shadow:none; }
+        #loveq-desk-layer .lq-rc-bfly{ position:absolute; left:2%; top:1%; width:34%; height:34%; }
+        #loveq-desk-layer .lq-rc-bfly svg{ width:100%; height:100%; display:block; }
+        #loveq-desk-layer .lq-rc-panel{ position:absolute; left:7%; right:7%; bottom:5%;
+          background:linear-gradient(180deg, rgba(255,255,255,.60), rgba(255,255,255,.90));
+          -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+          border-radius:14px; padding:8px 9px 7px; text-align:center;
+          box-shadow:0 4px 14px rgba(0,0,0,.22); }
+        #loveq-desk-layer .lq-rcp-t{ font-family:"Brush Script MT","Segoe Script","Lucida Handwriting",cursive;
+          font-size:12.5px; line-height:1.25; color:#2a2a2a; }
+        #loveq-desk-layer .lq-rcp-s{ font-size:6.5px; letter-spacing:.08em; color:#6d6d6d; margin-top:1px; }
+        #loveq-desk-layer .lq-rcp-bar{ position:relative; height:2.5px; border-radius:2px;
+          background:rgba(140,140,140,.42); margin:7px 3px 6px; }
+        #loveq-desk-layer .lq-rcp-bar i{ position:absolute; left:0; top:0; bottom:0; width:44%;
+          background:#4a4a4a; border-radius:2px; }
+        #loveq-desk-layer .lq-rcp-bar b{ position:absolute; left:44%; top:50%; width:7px; height:7px;
+          margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.16); }
+        #loveq-desk-layer .lq-rcp-cs{ display:flex; align-items:center; justify-content:center; gap:15px;
+          font-size:7px; color:#3a3a3a; }
+        #loveq-desk-layer .lq-rcp-cs b{ width:15px; height:15px; border-radius:50%; background:rgba(255,255,255,.94);
+          display:flex; align-items:center; justify-content:center; font-size:5.5px; font-weight:400;
+          box-shadow:0 1px 3px rgba(0,0,0,.14); }
+
+        /* ---------- 3. 白组件双 ins 风（两个头像胶囊） ---------- */
+        #loveq-desk-layer .lq-dav{ position:relative; display:block; background:transparent !important;
+          box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+          overflow:visible; padding:3px 1px 2px; }
+        #loveq-desk-layer .lq-dav-row{ position:relative; box-sizing:border-box; display:flex; align-items:center;
+          gap:8px; background:rgba(255,255,255,.86); border-radius:999px; padding:4px 14px 4px 4px;
+          box-shadow:0 5px 14px rgba(120,130,150,.16); min-height:44px;
+          -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+        #loveq-desk-layer .lq-dav-row.dav-w1{ width:80%; }
+        #loveq-desk-layer .lq-dav-row.dav-w2{ width:84%; margin:-9px 0 0 auto; padding:4px 4px 4px 14px; justify-content:flex-end; }
+        #loveq-desk-layer .lq-dav-av{ flex:0 0 auto; width:36px; height:36px; border-radius:50%;
+          background:#e8e8ee center/cover no-repeat; box-shadow:0 0 0 2px rgba(255,255,255,.95); }
+        #loveq-desk-layer .lq-dav-t{ font-size:10px; line-height:1.35; letter-spacing:.01em;
+          overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #loveq-desk-layer .lq-dav-t b{ font-weight:600; margin-right:4px; }
+        #loveq-desk-layer .lq-dav-star{ position:absolute; font-style:normal; color:rgba(255,255,255,.95);
+          font-size:8px; text-shadow:0 0 6px rgba(255,255,255,.95); animation:lqStarTw 4.4s ease-in-out infinite; }
+        #loveq-desk-layer .lq-dav-star.s1{ left:-1px; top:4%; }
+        #loveq-desk-layer .lq-dav-star.s2{ right:1px; top:-7%; font-size:6px; animation-delay:1.5s; }
+        #loveq-desk-layer .lq-dav-star.s3{ left:47%; bottom:-7%; font-size:6px; animation-delay:2.7s; }
+
+        /* ---------- 4. 韩系 ins 极简（时间 + 头像） ---------- */
+        #loveq-desk-layer .lq-mint{ position:relative; display:flex; align-items:center; gap:8px;
+          background:transparent !important; box-shadow:none !important;
+          -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+          overflow:visible; padding:4px 3px 6px; }
+        #loveq-desk-layer .mint-l{ flex:1 1 auto; min-width:0; padding-left:3px; }
+        #loveq-desk-layer .mint-it{ font-family:Georgia,"Times New Roman",serif; font-style:italic;
+          font-size:11px; color:#8d8f98; letter-spacing:.05em;
+          text-shadow:0 1px 4px rgba(255,255,255,.9); }
+        #loveq-desk-layer .mint-big{ font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;
+          font-size:34px; line-height:1.04; font-weight:200; color:#63666f; letter-spacing:-.015em;
+          text-shadow:0 2px 9px rgba(255,255,255,.9); }
+        #loveq-desk-layer .mint-now{ font-family:Georgia,"Times New Roman",serif; font-style:italic;
+          font-size:11px; color:#9a9ca4; text-shadow:0 1px 4px rgba(255,255,255,.9); }
+        #loveq-desk-layer .mint-r{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:5px; }
+        #loveq-desk-layer .mint-avw{ position:relative; width:66px; height:56px;
+          display:flex; align-items:center; justify-content:center; }
+        #loveq-desk-layer .mint-av{ width:52px; height:52px; border-radius:50%; z-index:2;
+          background:#e9e9ee center/cover no-repeat;
+          box-shadow:0 0 0 2px rgba(255,255,255,.92), 0 4px 12px rgba(120,130,150,.22); }
+        #loveq-desk-layer .mint-wing{ position:absolute; top:19px; width:32px; height:19px; z-index:1; opacity:.96; }
+        #loveq-desk-layer .mint-wing.l{ left:-13px; }
+        #loveq-desk-layer .mint-wing.r{ right:-13px; transform:scaleX(-1); }
+        #loveq-desk-layer .mint-pill{ display:flex; align-items:center; gap:5px; padding:2px 9px; border-radius:999px;
+          background:rgba(186,188,197,.94); color:#fff; font-size:8.5px; letter-spacing:.03em; white-space:nowrap; }
+        #loveq-desk-layer .mint-pill b{ font-weight:400; font-size:7.5px; opacity:.95; }
+
+        /* ---------- 5. 冬日氛围头像（保留背景框） ---------- */
+        #loveq-desk-layer .lq-winter{ position:relative; overflow:hidden; background:#c9cfd8; min-height:134px; }
+        #loveq-desk-layer .wt-bg{ position:absolute; inset:0;
+          background:
+            radial-gradient(circle at 22% 18%, rgba(255,255,255,.85), transparent 42%),
+            radial-gradient(circle at 76% 74%, rgba(255,255,255,.7), transparent 46%),
+            linear-gradient(150deg,#9aa6b8,#c3cbd6 42%,#e8ecf2);
+          background-size:cover; background-position:center; }
+        #loveq-desk-layer .wt-veil{ position:absolute; inset:0;
+          background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.30) 50%, rgba(255,255,255,.10)); }
+        #loveq-desk-layer .lq-winter{ display:flex; flex-direction:column; align-items:center;
+          justify-content:center; gap:3px; padding:14px 12px 13px; box-sizing:border-box; }
+        #loveq-desk-layer .wt-time{ position:absolute; left:11px; top:9px; font-size:9px; color:#fff;
+          letter-spacing:.02em; text-shadow:0 1px 4px rgba(0,0,0,.35); opacity:.95; }
+        #loveq-desk-layer .wt-date{ position:absolute; right:11px; bottom:9px; font-size:9px; color:#fff;
+          text-shadow:0 1px 4px rgba(0,0,0,.35); opacity:.95; }
+        #loveq-desk-layer .wt-avs{ display:flex; align-items:center; gap:9px; z-index:2; margin-top:2px; }
+        #loveq-desk-layer .wt-av{ width:52px; height:52px; border-radius:50%;
+          background:#eef1f5 center/cover no-repeat;
+          box-shadow:0 0 0 2px rgba(255,255,255,.92), 0 0 0 6px rgba(255,255,255,.28), 0 4px 12px rgba(90,100,120,.22); }
+        #loveq-desk-layer .wt-ids{ display:flex; gap:7px; margin-top:3px; z-index:2; max-width:100%;
+          font-size:8px; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.32);
+          white-space:nowrap; overflow:hidden; }
+        #loveq-desk-layer .wt-line{ margin-top:0; z-index:2; font-size:9.5px; line-height:1.5; color:#fff;
+          text-shadow:0 1px 4px rgba(0,0,0,.32); text-align:center;
+          max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+        /* ---------- 6. ins 简约灵动面板（无背景框） ---------- */
+        #loveq-desk-layer .lq-panel{ position:relative; background:transparent !important; box-shadow:none !important;
+          -webkit-backdrop-filter:none !important; backdrop-filter:none !important; overflow:visible; padding:2px; }
+        #loveq-desk-layer .pn-top{ display:inline-flex; align-items:center; gap:12px; margin:0 auto 7px;
+          padding:3px 13px; border-radius:999px; background:rgba(255,255,255,.82);
+          -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+          box-shadow:0 3px 10px rgba(120,130,150,.14); font-size:9px; color:#6e7280; letter-spacing:.04em; }
+        #loveq-desk-layer .lq-panel{ display:flex; flex-direction:column; align-items:center; }
+        #loveq-desk-layer .pn-bar{ width:100%; box-sizing:border-box; display:flex; align-items:center; gap:9px;
+          background:rgba(255,255,255,.88); border-radius:999px; padding:6px 14px 6px 6px;
+          -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+          box-shadow:0 6px 16px rgba(120,130,150,.16); }
+        #loveq-desk-layer .pn-av{ flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+          background:#eaeaf0 center/cover no-repeat;
+          box-shadow:0 0 0 2px rgba(255,255,255,.98), 0 4px 10px rgba(120,130,150,.18); }
+        #loveq-desk-layer .pn-mid{ flex:1 1 auto; min-width:0; }
+        #loveq-desk-layer .pn-time{ font-family:"Helvetica Neue",Arial,sans-serif; font-size:25px;
+          line-height:1.1; font-weight:400; color:#5f6270; letter-spacing:-.01em; }
+        #loveq-desk-layer .pn-sub{ font-size:7.5px; color:#9b9ea8; letter-spacing:.04em; margin-top:1px;
+          white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        #loveq-desk-layer .pn-right{ flex:0 0 auto; text-align:right; line-height:1.35; }
+        #loveq-desk-layer .pn-right b{ display:block; font-size:9px; font-weight:500; color:#7b7e8a; }
+        #loveq-desk-layer .pn-right i{ font-style:normal; font-size:8px; color:#a0a3ad; }
+
+        /* ---------- 7. ins 双人纪念日 · 动 ---------- */
+        #loveq-desk-layer .lq-anni2{ position:relative; overflow:hidden;
+          background:linear-gradient(160deg,#f3f3f5,#e4e5e9); color:#5b5b63; }
+        #loveq-desk-layer .a2-bg{ position:absolute; inset:0; background:transparent center/cover no-repeat; }
+        #loveq-desk-layer .lq-anni2{ display:flex; flex-direction:column; align-items:center;
+          justify-content:space-between; padding:9px 8px 8px; box-sizing:border-box; }
+        #loveq-desk-layer .a2-top{ display:flex; align-items:center; gap:9px; z-index:2; }
+        #loveq-desk-layer .a2-top i{ font-style:normal; font-size:13px; color:#9a9aa2; }
+        #loveq-desk-layer .a2-top b{ font-size:19px; font-weight:500; color:#4f4f57; letter-spacing:.02em; }
+        #loveq-desk-layer .a2-avs{ display:flex; gap:8px; z-index:2; }
+        #loveq-desk-layer .a2-av{ width:54px; height:54px; border-radius:50%;
+          background:#f0f0f2 center/cover no-repeat;
+          box-shadow:0 0 0 3px rgba(255,255,255,.95), 0 3px 10px rgba(120,130,150,.2); }
+        #loveq-desk-layer .a2-date{ font-size:8px; color:#6f6f78; letter-spacing:.05em; z-index:2; }
+        #loveq-desk-layer .a2-foot{ display:flex; align-items:center; gap:3px; z-index:2;
+          font-size:8px; color:#5b5b63; letter-spacing:.02em; white-space:nowrap; }
+        #loveq-desk-layer .a2-w{ width:13px; height:10px; }
+        #loveq-desk-layer .a2-w.r{ transform:scaleX(-1); }
+
+        /* ---------- 8. ins 双人纪念日 ---------- */
+        #loveq-desk-layer .lq-anni3{ position:relative; overflow:hidden; color:#6b6b74;
+          background:
+            radial-gradient(circle at 12% 16%, rgba(246,206,220,.55) 0 4px, transparent 5px),
+            radial-gradient(circle at 82% 12%, rgba(246,206,220,.5) 0 3px, transparent 4px),
+            radial-gradient(circle at 30% 84%, rgba(246,206,220,.45) 0 3px, transparent 4px),
+            radial-gradient(circle at 72% 76%, rgba(246,206,220,.5) 0 4px, transparent 5px),
+            linear-gradient(160deg,#fffdfd,#fdf4f7); }
+        #loveq-desk-layer .a3-bg{ position:absolute; inset:0; background:transparent center/cover no-repeat; }
+        #loveq-desk-layer .lq-anni3{ display:flex; flex-direction:column; align-items:center;
+          justify-content:space-between; padding:9px 8px 8px; box-sizing:border-box; }
+        #loveq-desk-layer .a3-ph{ display:flex; gap:2px; z-index:2; }
+        #loveq-desk-layer .a3-p{ width:58px; height:52px; background:#f5eef1 center/cover no-repeat;
+          border-radius:50% 50% 46% 46%; box-shadow:0 2px 8px rgba(180,150,165,.16); }
+        #loveq-desk-layer .a3-row{ display:flex; align-items:center; gap:5px; z-index:2; width:100%; }
+        #loveq-desk-layer .a3-row i{ flex:1 1 auto; height:1px; background:rgba(180,160,170,.5); }
+        #loveq-desk-layer .a3-name{ font-size:8px; letter-spacing:.02em; color:#7d7d86; }
+        #loveq-desk-layer .a3-num{ font-size:15px; font-weight:500; color:#5f5f68; }
+        #loveq-desk-layer .a3-unit{ font-size:7.5px; color:#8e8e97; }
+        #loveq-desk-layer .a3-pill{ z-index:2; box-sizing:border-box; max-width:96%; padding:2px 7px;
+          border-radius:999px; background:rgba(240,238,240,.94); font-size:6.5px; color:#7a7a83;
+          line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+        /* ---------- 9. ins 灰双人主页 ---------- */
+        #loveq-desk-layer .lq-duo{ position:relative; overflow:hidden; background:#dcdcdc; color:#54545c; }
+        #loveq-desk-layer .duo-bg{ position:absolute; left:0; right:0; top:0; height:100%;
+          background:linear-gradient(160deg,#c9c9cb,#e6e6e8) center/cover no-repeat;
+          filter:grayscale(.6); }
+        #loveq-desk-layer .duo-tip{ position:absolute; left:50%; top:11%; transform:translateX(-50%);
+          max-width:74%; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.9);
+          font-size:6px; color:#8b8b93; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; z-index:3; }
+        #loveq-desk-layer .duo-avs{ position:absolute; left:0; right:0; top:25%; display:flex;
+          justify-content:center; gap:10px; z-index:2; }
+        #loveq-desk-layer .duo-av{ width:56px; height:56px; border-radius:50%;
+          background:#efefef center/cover no-repeat;
+          box-shadow:0 0 0 3px rgba(255,255,255,.96), 0 3px 10px rgba(90,90,100,.2); }
+        #loveq-desk-layer .duo-card{ position:absolute; left:0; right:0; bottom:0; height:46%;
+          background:#fff; border-radius:16px 16px 0 0; padding:11px 9px 7px; box-sizing:border-box;
+          display:flex; flex-direction:column; align-items:center; gap:3px; z-index:3;
+          box-shadow:0 -4px 14px rgba(120,120,130,.12); }
+        #loveq-desk-layer .duo-nm{ display:flex; gap:22px; font-size:9px; color:#7c7c85; letter-spacing:.02em; }
+        #loveq-desk-layer .duo-ln{ font-size:7px; color:#9a9aa2; letter-spacing:.02em; text-align:center;
+          line-height:1.4; max-width:100%; }
+        #loveq-desk-layer .duo-loc{ margin-top:auto; font-size:6.5px; color:#b0b0b8; letter-spacing:.04em; }
+
+</style>
 
 </head>
 <body>
@@ -3239,7 +3499,7 @@
     });
 
 
-    var _temp = '--', _bat = '--';
+    var _temp = '--', _bat = '--', _wtxt = '';
     function tick() {
         var d = new Date(), h = d.getHours(), m = d.getMinutes();
         if (clockEl) clockEl.textContent = (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m);
@@ -3247,6 +3507,8 @@
         for (var i = 0; i < live.length; i++) {
             var k = live[i].getAttribute('data-live'), v = null;
             if (k === 'hms') v = statHMS();
+            else if (k === 'hm') v = statHM();
+            else if (k === 'wtxt') v = (_wtxt || '');
             else if (k === 'md') v = statMD();
             else if (k === 'wd') v = statWD();
             else if (k === 'mon') v = statMON();
@@ -3272,11 +3534,15 @@
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(function (pos) {
                 var la = pos.coords.latitude.toFixed(2), lo = pos.coords.longitude.toFixed(2);
-                fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m')
+                fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,weather_code')
                     .then(function (r) { return r.json(); })
                     .then(function (j) {
                         if (j && j.current && typeof j.current.temperature_2m === 'number') {
-                            _temp = Math.round(j.current.temperature_2m) + '°C';
+                            _temp = Math.round(j.current.temperature_2m) + '°';
+                            if (typeof j.current.weather_code === 'number') {
+                                var _wc = j.current.weather_code, _wm = {0:'晴',1:'晴',2:'多云',3:'阴',45:'雾',48:'雾',51:'小雨',53:'小雨',55:'中雨',56:'冻雨',57:'冻雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'阵雨',81:'阵雨',82:'强阵雨',85:'阵雪',86:'阵雪',95:'雷阵雨',96:'雷阵雨',99:'雷阵雨'};
+                                _wtxt = _wm[_wc] || '';
+                            }
                             tick();
                         }
                     }).catch(function () {});
@@ -4034,14 +4300,28 @@
         pol3:  { type: 'pol3',  tag: '★ WinterStarRing', title: 'DorisWorld', text: '' },
         cfc:   { type: 'cfc',   tag: 'emo...', title: 'Rainbow', text: 'Hide in your heart' },
         annow: { type: 'annow', tag: '我紧靠右', title: '你在左边', text: '', date: '' },
-        clockw:{ type: 'clockw', tag: '', title: '', text: '' }
+        clockw:{ type: 'clockw', tag: '', title: '', text: '' },
+        rcgray: { type: 'rcgray', tag: 'iNeEDu', title: '404NoT FounD:', text: '♥♡♡' },
+        rcbutr: { type: 'rcbutr', tag: 'wings of sound', title: 'Midnight Butterfly', text: '' },
+        dav:    { type: 'dav', tag: '我の小世界!!!!☆', title: '☆: 🧴 | Daily 幸糊预告片：))', text: '' },
+        mint:   { type: 'mint', tag: '', title: '', text: '' },
+        winter: { type: 'winter', tag: 'ෆ( ⸝⸝•ᴗ•⸝⸝ )੭', title: 'ღ>ω<ღ幸福有时 爱随冬至ღ>ω<ღ', text: '', note2: '٩(•ᴗ•)۶' },
+        panel:  { type: 'panel', tag: '♡ HELLO ☾ ✩ ✦NICE DAY ~~', title: '林州', text: '' },
+        anni2:  { type: 'anni2', tag: '', title: '‧°+ 重度依赖 +°‧', text: '', date: '2024-05-08' },
+        anni3:  { type: 'anni3', tag: '冬日幸福時//>ワ</。', title: 'be in love', text: '', date: '2025-05-01' },
+        duo:    { type: 'duo', tag: 'cherry', title: 'arlan', text: '˚₊私の愛は永遠です˚₊ ·', loc: '林州', note2: '' }
     };
     var SIZE = {
         mood: 'full', note: 'full', photo: 'full', pulse: 'full',
-        anni: 'half', pcard: 'full', pol3: 'full', cfc: 'half', annow: 'full', clockw: 'full'
+        anni: 'half', pcard: 'full', pol3: 'full', cfc: 'half', annow: 'full', clockw: 'full',
+        rcgray: 'half', rcbutr: 'half', dav: 'full', mint: 'full', winter: 'full', panel: 'full',
+        anni2: 'half', anni3: 'half', duo: 'half'
     };
 
 
+        var BF_SVG = '<svg viewBox="0 0 100 100" fill="none"><g stroke="rgba(255,255,255,.92)" stroke-width="1.1" stroke-linejoin="round"><path d="M49 45 C33 20 9 15 7 31 C5 47 26 53 48 50Z" fill="rgba(255,255,255,.58)"/><path d="M51 45 C67 20 91 15 93 31 C95 47 74 53 52 50Z" fill="rgba(255,255,255,.58)"/><path d="M49 51 C35 63 21 72 23 82 C25 90 40 82 49 59Z" fill="rgba(255,255,255,.48)"/><path d="M51 51 C65 63 79 72 77 82 C75 90 60 82 51 59Z" fill="rgba(255,255,255,.48)"/><path d="M50 41 V66" stroke="rgba(255,255,255,.96)"/><path d="M50 41 C48 33 44 29 41 27" stroke-width=".85"/><path d="M50 41 C52 33 56 29 59 27" stroke-width=".85"/></g></svg>';
+        var WING_SVG = '<svg viewBox="0 0 40 24" fill="none"><path d="M37 12 C32 4 22 2 12 3 C6 4 2 7 3 9 C9 7 16 7 20 9 C14 10 8 12 6 14 C14 14 23 14 31 13 C35 12.6 37 12 37 12Z" fill="rgba(255,255,255,.97)" stroke="rgba(196,202,214,.55)" stroke-width=".6"/></svg>';
+        var AWING_SVG = '<svg viewBox="0 0 34 22" fill="none"><path d="M31 11 C27 4 18 2 10 3 C5 4 2 6 3 8 C8 6 14 6 17 8 C12 9 7 11 5 12.6 C12 12.6 20 12.6 26 11.8 C29 11.6 31 11 31 11Z" fill="rgba(255,255,255,.96)" stroke="rgba(196,196,206,.5)" stroke-width=".6"/></svg>';
         function bgImg(v) { return v ? ' style="background-image:url(' + v + ')"' : ''; }
         function daysSince(s) {
             if (!s) return 0;
@@ -4053,6 +4333,126 @@
             return w.c ? ' data-c="' + w.c + '" style="--wg-c:' + w.c + '"' : '';
         }
         function wgInnerNew(w) {
+            if (w.type === 'rcgray') {
+                return '<div class="lq-wg lq-rc"' + cAttr(w) + '>'
+                    + '<span class="lq-rc-bg soft"' + bgImg(w.img) + '></span>'
+                    + '<span class="lq-rc-veil"></span>'
+                    + '<span class="lq-rc-halo"></span>'
+                    + '<span class="lq-rc-lines"><svg viewBox="0 0 200 200" preserveAspectRatio="none" fill="none">'
+                    +   '<path d="M46 74 C33 110 31 162 40 200" stroke="#ffffff" stroke-width="2.2" opacity=".96"/>'
+                    +   '<path d="M154 74 C167 110 169 162 160 200" stroke="#ffffff" stroke-width="1.8" opacity=".95"/>'
+                    +   '<circle cx="46" cy="72" r="3.4" fill="#fff"/>'
+                    +   '<circle cx="154" cy="72" r="3.4" fill="#fff"/>'
+                    + '</svg></span>'
+                    + '<span class="lq-rc-disc">'
+                    +   '<span class="lq-rc-cover"' + bgImg(w.img2) + '></span>'
+                    +   '<i class="lq-rc-x"></i><i class="lq-rc-x b"></i><i class="lq-rc-hole"></i>'
+                    + '</span>'
+                    + '<span class="lq-rc-plus">+</span>'
+                    + '<div class="lq-rc-name">' + esc(w.tag || 'iNeEDu') + '</div>'
+                    + '<div class="lq-rc-play">'
+                    +   '<div class="lq-rc-pt"><span>' + esc(w.title || '404NoT FounD:') + '</span><i>♡</i></div>'
+                    +   '<div class="lq-rc-love">' + esc(w.text || '♥♡♡') + '</div>'
+                    +   '<div class="lq-rc-bar"><i></i></div>'
+                    +   '<div class="lq-rc-cs"><span>◀◀</span><span>❚❚</span><span>▶▶</span><span>⟳</span></div>'
+                    + '</div></div>';
+            }
+            if (w.type === 'rcbutr') {
+                return '<div class="lq-wg lq-rc lq-rcbutr"' + cAttr(w) + '>'
+                    + '<span class="lq-rc-bg"' + bgImg(w.img) + '></span>'
+                    + '<span class="lq-rc-disc">'
+                    +   '<span class="lq-rc-cover"' + bgImg(w.img2) + '></span>'
+                    +   '<span class="lq-rc-hole"></span>'
+                    +   '<span class="lq-rc-bfly">' + BF_SVG + '</span>'
+                    + '</span>'
+                    + '<div class="lq-rc-panel">'
+                    +   '<div class="lq-rcp-t">' + esc(w.title || 'Midnight Butterfly') + '</div>'
+                    +   '<div class="lq-rcp-s">' + esc(w.tag || 'wings of sound') + '</div>'
+                    +   '<div class="lq-rcp-bar"><i></i><b></b></div>'
+                    +   '<div class="lq-rcp-cs"><span>◀◀</span><b>❚❚</b><span>▶▶</span></div>'
+                    + '</div></div>';
+            }
+            if (w.type === 'dav') {
+                return '<div class="lq-wg lq-dav"' + cAttr(w) + '>'
+                    + '<div class="lq-dav-row dav-w1"><span class="lq-dav-av"' + bgImg(w.img) + '></span>'
+                    +   '<span class="lq-dav-t">' + esc(w.title || '☆: 🧴 | Daily 幸糊预告片：))') + '</span></div>'
+                    + '<div class="lq-dav-row dav-w2">'
+                    +   '<span class="lq-dav-t"><b data-live="hm">' + statHM() + '</b>' + esc(w.tag || '我の小世界!!!!☆') + '</span>'
+                    +   '<span class="lq-dav-av"' + bgImg(w.img2) + '></span></div>'
+                    + '<i class="lq-dav-star s1">✦</i><i class="lq-dav-star s2">✦</i><i class="lq-dav-star s3">✦</i>'
+                    + '</div>';
+            }
+            if (w.type === 'mint') {
+                return '<div class="lq-wg lq-mint"' + cAttr(w) + '>'
+                    + '<div class="mint-l"><div class="mint-it">It\u2019s</div>'
+                    +   '<div class="mint-big" data-live="hm">' + statHM() + '</div>'
+                    +   '<div class="mint-now">Now</div></div>'
+                    + '<div class="mint-r"><div class="mint-avw">'
+                    +   '<span class="mint-wing l">' + WING_SVG + '</span>'
+                    +   '<span class="mint-av"' + bgImg(w.img) + '></span>'
+                    +   '<span class="mint-wing r">' + WING_SVG + '</span>'
+                    +   '</div>'
+                    +   '<div class="mint-pill"><span data-live="md">' + statMD() + '</span><b>♥</b><span data-live="wd">' + statWD() + '</span></div>'
+                    + '</div></div>';
+            }
+            if (w.type === 'winter') {
+                return '<div class="lq-wg lq-winter"' + cAttr(w) + '>'
+                    + '<span class="wt-bg"' + bgImg(w.img3) + '></span>'
+                    + '<span class="wt-veil"></span>'
+                    + '<span class="wt-time" data-live="hm">' + statHM() + '</span>'
+                    + '<div class="wt-avs"><span class="wt-av"' + bgImg(w.img) + '></span>'
+                    +   '<span class="wt-av"' + bgImg(w.img2) + '></span></div>'
+                    + '<div class="wt-ids"><span>' + esc(w.tag || 'ෆ( ⸝⸝•ᴗ•⸝⸝ )੭') + '</span>'
+                    +   '<span>' + esc(w.note2 || '٩(•ᴗ•)۶') + '</span></div>'
+                    + '<div class="wt-line">' + esc(w.title || 'ღ>ω<ღ幸福有时 爱随冬至ღ>ω<ღ') + '</div>'
+                    + '<span class="wt-date" data-live="md">' + statMD() + '</span>'
+                    + '</div>';
+            }
+            if (w.type === 'panel') {
+                return '<div class="lq-wg lq-panel"' + cAttr(w) + '>'
+                    + '<div class="pn-top"><span>' + esc(w.title || '林州') + '</span>'
+                    +   '<span data-live="temp">' + _temp + '</span>'
+                    +   '<span data-live="wtxt">' + (_wtxt || '') + '</span></div>'
+                    + '<div class="pn-bar"><span class="pn-av"' + bgImg(w.img) + '></span>'
+                    +   '<div class="pn-mid"><div class="pn-time" data-live="hm">' + statHM() + '</div>'
+                    +   '<div class="pn-sub">' + esc(w.tag || '♡ HELLO ☾ ✩ ✦NICE DAY ~~') + '</div></div>'
+                    +   '<div class="pn-right"><b data-live="md">' + statMD() + '</b><i data-live="wd">' + statWD() + '</i></div>'
+                    + '</div></div>';
+            }
+            if (w.type === 'anni2') {
+                return '<div class="lq-wg lq-anni2"' + cAttr(w) + '>'
+                    + '<span class="a2-bg"' + bgImg(w.img3) + '></span>'
+                    + '<div class="a2-top"><i>♥</i><b>' + daysSince(w.date) + '</b><i>♥</i></div>'
+                    + '<div class="a2-avs"><span class="a2-av"' + bgImg(w.img) + '></span>'
+                    +   '<span class="a2-av"' + bgImg(w.img2) + '></span></div>'
+                    + '<div class="a2-date">' + esc(String(w.date || '2024-05-08').replace(/-/g, '/')) + '</div>'
+                    + '<div class="a2-foot"><span class="a2-w">' + AWING_SVG + '</span>'
+                    +   '<span>' + esc(w.title || '‧°+ 重度依赖 +°‧') + '</span>'
+                    +   '<span class="a2-w r">' + AWING_SVG + '</span></div>'
+                    + '</div>';
+            }
+            if (w.type === 'anni3') {
+                return '<div class="lq-wg lq-anni3"' + cAttr(w) + '>'
+                    + '<span class="a3-bg"' + bgImg(w.img3) + '></span>'
+                    + '<div class="a3-ph"><span class="a3-p"' + bgImg(w.img) + '></span>'
+                    +   '<span class="a3-p"' + bgImg(w.img2) + '></span></div>'
+                    + '<div class="a3-row"><i></i><span class="a3-name">' + esc(w.title || 'be in love') + '</span>'
+                    +   '<span class="a3-num">' + daysSince(w.date) + '</span><span class="a3-unit">days</span><i></i></div>'
+                    + '<div class="a3-pill">' + esc(w.tag || '冬日幸福時//>ワ</。') + '</div>'
+                    + '</div>';
+            }
+            if (w.type === 'duo') {
+                return '<div class="lq-wg lq-duo"' + cAttr(w) + '>'
+                    + '<span class="duo-bg"' + bgImg(w.img3) + '></span>'
+                    + (w.note2 ? '<span class="duo-tip">' + esc(w.note2) + '</span>' : '')
+                    + '<div class="duo-avs"><span class="duo-av"' + bgImg(w.img) + '></span>'
+                    +   '<span class="duo-av"' + bgImg(w.img2) + '></span></div>'
+                    + '<div class="duo-card">'
+                    +   '<div class="duo-nm"><span>' + esc(w.title || 'arlan') + '</span><span>' + esc(w.tag || 'cherry') + '</span></div>'
+                    +   '<div class="duo-ln">' + esc(w.text || '˚₊私の愛は永遠です˚₊ ·') + '</div>'
+                    +   '<div class="duo-loc">◉ ' + esc(w.loc || '林州') + '</div>'
+                    + '</div></div>';
+            }
             if (w.type === 'anni') {
                 return '<div class="lq-wg lq-frostcard lq-anni"' + cAttr(w) + '>'
                     + '<div class="anni-names"><span class="anni-npill">' + esc(w.title || '乖乖耶') + '</span>'
@@ -4118,6 +4518,7 @@
         }
         function two2(n) { return n < 10 ? '0' + n : '' + n; }
         function statHMS() { var d = new Date(); return two2(d.getHours()) + ':' + two2(d.getMinutes()) + ':' + two2(d.getSeconds()); }
+        function statHM() { var d = new Date(); return two2(d.getHours()) + ':' + two2(d.getMinutes()); }
         function statMD() { var d = new Date(); return two2(d.getMonth() + 1) + '-' + two2(d.getDate()); }
         function statWD() { return '周' + '日一二三四五六'.charAt(new Date().getDay()); }
         function statMON() {
@@ -4873,7 +5274,16 @@
         pol3:   { c: '#44454f', imgs: 3, names: ['照片 1', '照片 2', '照片 3'], f: [['tag', '小标签'], ['title', '标题']] },
         cfc:    { c: '#40414b', imgs: 1, names: ['头像'], f: [['tag', '左上小气泡'], ['title', '胶囊 1'], ['text', '胶囊 2']] },
         annow:  { c: '#ffffff', imgs: 3, names: ['头像 1', '头像 2', '背景图'], date: 1, f: [['title', '左边的话'], ['tag', '右边的话']] },
-        clockw: { c: '#4b4c56', imgs: 1, names: ['背景图'], f: [] }
+        clockw: { c: '#4b4c56', imgs: 1, names: ['背景图'], f: [] },
+        rcgray: { c: '#1f1f1f', imgs: 2, names: ['背景照片', '唱片封面'], f: [['tag','文字 1（唱片下方）'],['title','文字 2（播放卡标题）'],['text','文字 3（小爱心）']] },
+        rcbutr: { c: '#2a2a2a', imgs: 2, names: ['背景照片', '唱片中间封面'], f: [['title','名称'],['tag','名称 2']] },
+        dav:    { c: '#41414b', imgs: 2, names: ['照片 1', '照片 2'], f: [['title','名称'],['tag','名称 2']] },
+        mint:   { c: '#63666f', imgs: 1, names: ['照片'], f: [] },
+        winter: { c: '#ffffff', imgs: 3, names: ['头像 1', '头像 2', '背景图'], f: [['tag','左边小字'],['note2','右边小字'],['title','中间文案']] },
+        panel:  { c: '#5f6270', imgs: 1, names: ['照片'], f: [['title','左上（城市）'],['tag','底部小字']] },
+        anni2:  { c: '#5b5b63', imgs: 3, names: ['照片 1', '照片 2', '背景图'], date: 1, f: [['title','底部文字']] },
+        anni3:  { c: '#6b6b74', imgs: 3, names: ['照片 1', '照片 2', '背景图'], date: 1, f: [['title','左边文字'],['tag','底部文案']] },
+        duo:    { c: '#54545c', imgs: 3, names: ['照片 1', '照片 2', '背景图'], f: [['title','名称'],['tag','名称 2'],['text','中间文案'],['loc','地点']] }
     };
     var imgPending = { 1: null, 2: null, 3: null };
 
@@ -5053,6 +5463,7 @@
             id: 'w' + Date.now().toString(36),
             type: type, tag: t.tag || '', title: t.title || '', text: t.text || '',
             img: '', img2: '', img3: '', date: t.date || '',
+            note2: t.note2 || '', loc: t.loc || '', c: '',
             p: cur, x: nx, y: ny
         };
         widgets.push(w);
@@ -5079,6 +5490,15 @@
     function renderList() {
         if (!wgListEl) return;
         var items = [
+            { type: 'rcgray', name: '① ins 灰耳机唱片', html: wgInner(TPL.rcgray) },
+            { type: 'rcbutr', name: '② ins 黑白蝴蝶唱片', html: wgInner(TPL.rcbutr) },
+            { type: 'dav',    name: '③ 双头像胶囊（双 ins 风）', html: wgInner(TPL.dav) },
+            { type: 'mint',   name: '④ 韩系极简 · 时间头像', html: wgInner(TPL.mint) },
+            { type: 'winter', name: '⑤ 冬日氛围头像', html: wgInner(TPL.winter) },
+            { type: 'panel',  name: '⑥ ins 灵动面板 · 时间', html: wgInner(TPL.panel) },
+            { type: 'anni2',  name: '⑦ 双人纪念日 · 动', html: wgInner(TPL.anni2) },
+            { type: 'anni3',  name: '⑧ 双人纪念日 · 粉', html: wgInner(TPL.anni3) },
+            { type: 'duo',    name: '⑨ ins 灰双人主页', html: wgInner(TPL.duo) },
             { type: 'anni',   name: '纪念日 · 竖版', html: wgInner(TPL.anni) },
             { type: 'annow',  name: '纪念日 · 横版', html: wgInner(TPL.annow) },
             { type: 'clockw', name: '大时钟 · 横版', html: wgInner(TPL.clockw) },
@@ -8086,6 +8506,6 @@
         </div>
     </div>
 
-<script src="js/listen.js?v=32"></script>
+<script src="js/listen.js?v=33"></script>
 </body>
 </html>
