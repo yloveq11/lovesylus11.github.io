@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=62">
+    <link rel="stylesheet" href="css/skin-paper.css?v=64">
 
     <style id="css-live-preview-style">
 </style>
@@ -1461,6 +1461,7 @@
     };
 
     function loveqOpenApp(key) {
+        if (key === 'chat' && window.lqUnreadClear) window.lqUnreadClear();
         var _n = Date.now();
         if (window.__lqKey === key && _n - (window.__lqT || 0) < 350) return;
         window.__lqKey = key; window.__lqT = _n;
@@ -3440,6 +3441,69 @@
 .tvx-fc:nth-child(11n+5){ transform:rotate(-.8deg); }
 .tvx-three-item{ width:128px; }
 .tvx-img-s{ width:128px; height:218px; }
+/* ——— 修蓝条：App 页与顶栏换成暖白，跟卡片一套色 ——— */
+#loveq-desk-layer .lq-appview{
+  background:linear-gradient(178deg, #fbf8f3, #f3ede4) !important;
+}
+#loveq-desk-layer .lq-av-bar{
+  background:linear-gradient(180deg, rgba(251,248,243,.96), rgba(251,248,243,.66)) !important;
+  border-bottom:none !important;
+  box-shadow:0 6px 18px rgba(120,104,80,.06) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%) !important;
+  backdrop-filter:blur(20px) saturate(160%) !important;
+}
+#loveq-desk-layer .lq-av-title{ color:#4a3f2f !important; }
+/* 滚动别再卡：容器自己滚，别让子块抢 */
+#loveq-desk-layer .lq-av-body{
+  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+#loveq-desk-layer .lq-appview .modal.lq-inline,
+#loveq-desk-layer .lq-appview .modal.lq-inline .modal-content{
+  overflow:visible !important; max-height:none !important;
+}
+/* ——— 修「蓝条」：塞进 App 页的原站弹窗别再自己铺冷底色 ——— */
+#loveq-desk-layer .lq-appview .modal.lq-in-app,
+#loveq-desk-layer .lq-appview .modal.lq-in-app .modal-content,
+#loveq-desk-layer .lq-appview .modal.lq-in-app .modal-main-view{
+  background:transparent !important;
+  box-shadow:none !important;
+  border:none !important;
+}
+#loveq-desk-layer .lq-appview .modal.lq-in-app .modal-sidebar{
+  background:transparent !important;
+  border-bottom:none !important;
+  box-shadow:none !important;
+}
+#loveq-desk-layer .lq-appview .modal.lq-in-app .modal-title{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  color:#4a3f2f !important;
+  font-size:16px !important;
+  font-weight:600 !important;
+  padding:10px 18px !important;
+}
+#loveq-desk-layer .lq-appview .modal.lq-in-app .modal-title i{ color:#a89474 !important; }
+#loveq-desk-layer .lq-appview .modal.lq-in-app .sidebar-btn{
+  background:transparent !important;
+  color:#7b6a54 !important;
+}
+#loveq-desk-layer .lq-appview .modal.lq-in-app .sidebar-btn.active{
+  background:rgba(255,255,255,.72) !important;
+  color:#4a3f2f !important;
+  box-shadow:0 4px 12px rgba(60,48,32,.10) !important;
+}
+
+/* 传讯未读小点 */
+#loveq-desk-layer .lq-badge{
+  position:absolute; top:-3px; right:-3px; min-width:17px; height:17px; padding:0 4px;
+  border-radius:9px; background:#e2504a; color:#fff; font-size:10.5px; font-weight:600;
+  display:none; align-items:center; justify-content:center; line-height:1;
+  box-shadow:0 2px 6px rgba(200,60,50,.35); z-index:3; pointer-events:none;
+}
+#loveq-desk-layer .lq-dock .lq-app{ position:relative; }
+#loveq-desk-layer .lq-dock .lq-badge{ top:-2px; right:-2px; }
 /* ——— LQSET-V3：一个模块一个界面 ——— */
 .lqst-page-hd{ display:flex; align-items:center; gap:10px; margin:2px 2px 12px; flex:0 0 auto; }
 .lqst-page-hd .lqst-back{
@@ -3846,6 +3910,7 @@
                 <button class="lq-app" data-lq="chat" type="button" aria-label="传讯" onclick="window.lqTap&&window.lqTap('chat')">
                     <span class="lq-tile lq-c-chat"><svg viewBox="0 0 24 24"><path d="M20.2 11.4c0 4-3.7 7.2-8.2 7.2a9.6 9.6 0 0 1-2.6-.36L5 20.4l1.1-3.3a6.9 6.9 0 0 1-2.3-5.1c0-4 3.7-7.2 8.2-7.2s8.2 3.2 8.2 7.2z"/></svg></span>
                     <span class="lq-label">传讯</span>
+                    <span class="lq-badge" id="lqDockBadge">0</span>
                 </button>
                 <button class="lq-app" data-lq="cards" type="button" aria-label="字卡库" onclick="window.lqTap&&window.lqTap('cards')">
                     <span class="lq-tile lq-c-cards"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="12" rx="2.2"/><path d="M7.5 3.6h10A2.4 2.4 0 0 1 20 6v9.2"/><path d="M6.6 11h6.4"/></svg></span>
@@ -4250,6 +4315,79 @@
             else if (window.loveqToast) window.loveqToast(t);
         } catch (e) {}
     }
+
+    /* ===== 未读计数（桌面传讯角标） ===== */
+    var LQ_UNREAD_KEY = 'lqUnreadCount';
+    function lqUnreadGet() {
+        try { return Math.max(0, parseInt(localStorage.getItem(LQ_UNREAD_KEY) || '0', 10) || 0); } catch (e) { return 0; }
+    }
+    function lqUnreadRender() {
+        var b = document.getElementById('lqDockBadge');
+        if (!b) return;
+        var n = lqUnreadGet();
+        b.textContent = n > 99 ? '99+' : String(n);
+        b.style.display = n > 0 ? 'flex' : 'none';
+    }
+    window.lqUnreadSet = function (n) {
+        try { localStorage.setItem(LQ_UNREAD_KEY, String(Math.max(0, n | 0))); } catch (e) {}
+        lqUnreadRender();
+    };
+    window.lqUnreadBump = function () { window.lqUnreadSet(lqUnreadGet() + 1); };
+    window.lqUnreadClear = function () { window.lqUnreadSet(0); };
+    setTimeout(lqUnreadRender, 400);
+
+    /* 不在聊天界面（桌面 / 别的 App / 页面在后台）才算未读 */
+    window.lqNotifyIncoming = function () {
+        var inChat = false;
+        try {
+            var d = document.getElementById('loveq-desk-layer');
+            var v = document.getElementById('lqAppView');
+            var deskOn = d && !d.classList.contains('lq-hide');
+            var appOn = v && v.classList.contains('on');
+            inChat = !deskOn && !appOn && !document.hidden;
+        } catch (e) { inChat = false; }
+        if (!inChat) window.lqUnreadBump();
+        if (document.hidden && window.Notification && Notification.permission === 'granted') {
+            try {
+                var nm = (typeof lqPartnerName === 'function' ? lqPartnerName() : '') || 'TA';
+                new Notification(nm + ' 发来一条消息');
+            } catch (e2) {}
+        }
+    };
+
+    /* ===== 待回复计划：切后台不丢，回来超时立刻补 ===== */
+    var LQ_PLAN_KEY = 'lqReplyPlan';
+    function lqPlanRead() {
+        try { return JSON.parse(localStorage.getItem(LQ_PLAN_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function lqPlanClear() {
+        window.__lqPlan = null;
+        try { localStorage.removeItem(LQ_PLAN_KEY); } catch (e) {}
+    }
+    window.lqArmReply = function (delayMs, ignore) {
+        delayMs = Math.max(0, Number(delayMs) || 0);
+        var plan = { at: Date.now() + delayMs, hidden: !!ignore };
+        window.__lqPlan = plan;
+        try { localStorage.setItem(LQ_PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
+        if (window._pendingReplyTimer) { clearTimeout(window._pendingReplyTimer); window._pendingReplyTimer = null; }
+        window._pendingReplyTimer = setTimeout(function () {
+            window._pendingReplyTimer = null;
+            window.lqFirePlan();
+        }, delayMs);
+    };
+    window.lqFirePlan = function () {
+        var p = window.__lqPlan || lqPlanRead();
+        if (!p) return;
+        if (Date.now() < p.at) return;
+        lqPlanClear();
+        if (p.hidden) return;
+        try { if (window.simulateReply) window.simulateReply(); } catch (e) {}
+    };
+    setInterval(function () { window.lqFirePlan(); }, 3000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) setTimeout(function () { window.lqFirePlan(); }, 160);
+    });
+    window.addEventListener('focus', function () { setTimeout(function () { window.lqFirePlan(); }, 160); });
 
     function lqClosePage() {
         var v = document.getElementById('lqAppView');
@@ -5129,6 +5267,17 @@
             }
         }
 
+        /* 回复速度在「常用 · 传讯」里已经有了，这里别再来一份 */
+        var dup = m.querySelector('#reply-delay-min-slider');
+        if (dup) {
+            var dupCard = dup.closest('.cs-card');
+            var dupLab = dupCard ? dupCard.previousElementSibling : null;
+            if (dupLab && dupLab.classList && dupLab.classList.contains('cs-group-label')) {
+                dupLab.style.setProperty('display', 'none', 'important');
+            }
+            if (dupCard) dupCard.style.setProperty('display', 'none', 'important');
+        }
+
         var tg = m.querySelector('#time-format-options');
         if (tg) {
             tg.style.setProperty('display', 'grid', 'important');
@@ -5991,7 +6140,12 @@
     /* 返回按钮 */
     (function () {
         var b = document.getElementById('lqAvBack');
-        if (b) b.addEventListener('click', lqClosePage);
+        if (b) b.addEventListener('click', function () {
+            try {
+                if (APV_KEY === 'settings' && LQST_PAGE) { lqstGoto(null); return; }
+            } catch (e) {}
+            lqClosePage();
+        });
     })();
 
     function applyWall(name) {
@@ -9624,7 +9778,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=27"></script>
+    <script src="js/core.js?v=29"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -9635,7 +9789,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=39"></script> 
+    <script src="js/games.js?v=41"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 

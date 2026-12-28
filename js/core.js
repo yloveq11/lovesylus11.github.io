@@ -1607,10 +1607,17 @@ if (!isBatchMode && type === 'normal') {
             }
             if (DOMElements.chatContainer) DOMElements.chatContainer.scrollTop = DOMElements.chatContainer.scrollHeight;
         }
-        window._pendingReplyTimer = setTimeout(() => {
-            window._pendingReplyTimer = null;
-            simulateReply();
-        }, randomDelay);
+        if (window.lqArmReply) {
+            window.lqArmReply(randomDelay, false);
+        } else {
+            window._pendingReplyTimer = setTimeout(() => {
+                window._pendingReplyTimer = null;
+                simulateReply();
+            }, randomDelay);
+        }
+    } else if (window.lqArmReply) {
+        /* 已读不回：也把计划存下来，到点了只标已读，不会再冒出回复 */
+        window.lqArmReply(randomDelay, true);
     }
 }
 };
@@ -2498,3 +2505,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+
+
+/* ===== 对方来新消息时提醒（桌面角标 / 后台通知） ===== */
+(function () {
+    var orig = window.simulateReply;
+    if (typeof orig !== 'function') return;
+    window.simulateReply = function () {
+        var before = 0;
+        try { before = document.querySelectorAll('.message-content-wrapper').length; } catch (e) {}
+        var r = orig.apply(this, arguments);
+        setTimeout(function () {
+            try {
+                var after = document.querySelectorAll('.message-content-wrapper').length;
+                if (after > before && window.lqNotifyIncoming) window.lqNotifyIncoming();
+            } catch (e) {}
+        }, 120);
+        return r;
+    };
+})();
