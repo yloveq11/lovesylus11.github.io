@@ -6909,7 +6909,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v82 · 12-28 16:00';
+    var LQ_BUILD = 'v83 · 12-28 16:03';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -8984,7 +8984,14 @@
             var k = el.getAttribute('data-lq') || ('app' + i);
             var rec = desk.app[k];
             if (!rec) {
-                rec = desk.app[k] = { p: 0, x: (i % 4) * cw, y: Math.floor(i / 4) * 96 };
+                /* v83：新图标找第一个空格子，别再按序号硬塞（会和已有图标摞在一起） */
+                var _fc = 0, _fr = 0, _found = false;
+                for (var _rr = 0; _rr < 12 && !_found; _rr++) {
+                    for (var _cc = 0; _cc < 4; _cc++) {
+                        if (!taken['0:' + _cc + ':' + _rr]) { _fc = _cc; _fr = _rr; _found = true; break; }
+                    }
+                }
+                rec = desk.app[k] = { p: 0, x: Math.round(_fc * cw), y: _fr * 96 };
                 writeJSON(PKEY, desk);
             }
             if (rec.p >= desk.pages) rec.p = desk.pages - 1;
@@ -9076,19 +9083,38 @@
             if (gh < 240) continue;
             var as = g.querySelectorAll('.lq-app');
             if (!as.length) continue;
+            var cw = cellW() || 82;
             var maxTop = Math.max(0, gh - 96);
+            /* v83：越界的图标不再全摞到同一行（那就是「几个图标重叠」的原因），
+               改成往下找空格子；这一页真排不下就原样留着，绝不硬塞 */
+            var used = {};
+            for (var u = 0; u < as.length; u++) {
+                used[Math.round((parseFloat(as[u].style.top) || 0) / 96) + ':' +
+                     Math.round((parseFloat(as[u].style.left) || 0) / cw)] = 1;
+            }
             for (var i = 0; i < as.length; i++) {
                 var el = as[i];
                 var y = parseFloat(el.style.top) || 0;
-                var ny = y;
-                if (ny < 0) ny = 0;
-                if (ny > maxTop) ny = Math.floor(maxTop / 96) * 96;
-                if (ny === y) continue;
-                el.style.top = ny + 'px';
+                if (y >= 0 && y <= maxTop) continue;
+                var col = Math.max(0, Math.min(3, Math.round((parseFloat(el.style.left) || 0) / cw)));
+                var row0 = Math.max(0, Math.floor(maxTop / 96));
+                var spot = null;
+                for (var r = row0; r >= 0 && !spot; r--) {
+                    for (var c = 0; c < 4; c++) {
+                        var cc = (col + c) % 4;
+                        if (!used[r + ':' + cc]) { spot = [cc, r]; break; }
+                    }
+                }
+                if (!spot) continue;                 /* 排不下就不动它 */
+                used[spot[1] + ':' + spot[0]] = 1;
+                used[Math.round(y / 96) + ':' + col] = 0;
+                el.style.left = (spot[0] * 25) + '%';
+                el.style.top = (spot[1] * 96) + 'px';
                 var k = el.getAttribute('data-lq');
                 if (k && desk.app[k]) {
                     desk.app[k].p = p;
-                    desk.app[k].y = ny;
+                    desk.app[k].x = Math.round(spot[0] * cw);
+                    desk.app[k].y = spot[1] * 96;
                 }
                 changed = true;
             }
@@ -13603,7 +13629,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v82';
+    var MY = 'v83';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
