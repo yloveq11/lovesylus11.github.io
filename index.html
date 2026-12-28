@@ -5208,7 +5208,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v48 · 12-28 11:42';
+    var LQ_BUILD = 'v49 · 12-28 11:58';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -5224,8 +5224,7 @@
             ['show', '显示 · 昵称', '气泡显示、梦角与我的名字'],
             ['look', '外观设置', '主题、字体背景、气泡样式、头像']
         ]],
-        ['高 级 · 数 据', [
-            ['adv', '高级功能', '自定义回复、统计、纪念日、心情等'],
+        ['数 据 · 维 护', [
             ['data', '数据管理', '存储占用、备份与恢复'],
             ['maint', '维护', '清除缓存并更新']
         ]]
@@ -5346,23 +5345,6 @@
                 '</div>' +
                 '<div class="lqst-ver">当前版本 ' + LQ_BUILD + '</div>' +
                 '<div class="lqst-tip">点上面那一行会清掉旧缓存并重新拉取，之后版本号变了就说明更新成功。</div>';
-        } else if (LQST_PAGE === 'adv') {
-            var advItems = [
-                ['custom-replies-function', '自定义回复', '字卡、氛围感、公告'],
-                ['stats-function', '消息统计', '聊了多少、什么时候聊的'],
-                ['decision-function', '抉择', '两个选项帮你选一个'],
-                ['fortune-lenormand-function', '运势 · 占卜', '每日运势和占卜'],
-                ['anniversary-function', '重要日', '记在一起的第几天'],
-                ['mood-function', '心晴手账', '每天的心情记录'],
-                ['envelope-function', '信封投递', '写信、回信'],
-                ['music-player-toggle', '悬浮音乐播放器', '打开 / 关闭']
-            ];
-            var ah = '';
-            for (var ai = 0; ai < advItems.length; ai++) {
-                ah += lqstRow(LQST_ICONS.more, advItems[ai][1], advItems[ai][2], '', 'adv:' + advItems[ai][0]);
-            }
-            h += '<div class="lqst-group"><div class="lqst-hd">实 用 工 具</div>' + ah + '</div>' +
-                 '<div class="lqst-tip">点一行就会打开那个功能。</div>';
         } else {
             h += lqstSec(LQST_PAGE);
         }
@@ -11073,7 +11055,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v48';
+    var MY = 'v49';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11118,6 +11100,9 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
 
 
 
