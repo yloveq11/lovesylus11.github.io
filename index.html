@@ -4011,6 +4011,35 @@
   border-radius:0 !important; background:none !important; box-shadow:none !important;
   font-size:13.5px !important; color:#32363d !important; text-align:left !important;
 }
+
+        /* ===== 心情编辑器覆盖层：搬进 App 页后铺满、能滚、盖在最上层 ===== */
+        #lqAppView #mood-selector-overlay{
+            position:fixed !important; left:0 !important; top:0 !important;
+            width:100% !important; height:100% !important; inset:0 !important;
+            z-index:2100 !important; padding:16px !important;
+            align-items:center !important; justify-content:center !important;
+            box-sizing:border-box !important;
+        }
+        #lqAppView #mood-selector-overlay .mood-selector-card{
+            max-height:86vh !important; overflow-y:auto !important;
+            -webkit-overflow-scrolling:touch !important; width:100% !important;
+            max-width:360px !important; box-sizing:border-box !important;
+        }
+        /* 心情页顶部快捷条 */
+        #lqMoodQuick{
+            display:flex; gap:8px; margin:0 0 10px; padding:0 2px;
+            position:relative; z-index:3;
+        }
+        #lqMoodQuick .lq-mq-btn{
+            flex:1 1 0; border:none; border-radius:12px; padding:10px 6px;
+            font:600 12.5px/1 var(--font-family); letter-spacing:.02em;
+            background:var(--accent-color); color:#fff; cursor:pointer;
+            box-shadow:0 6px 16px rgba(var(--accent-color-rgb,127,166,205),.28);
+        }
+        #lqMoodQuick .lq-mq-btn.ghost{
+            background:rgba(255,255,255,.78); color:#4a5b6d; box-shadow:0 4px 12px rgba(58,78,100,.10);
+        }
+        #lqMoodQuick .lq-mq-btn:active{ transform:scale(.97); }
 </style>
 </head>
 <body>
@@ -4708,6 +4737,7 @@
         if (!v) return;
         v.classList.remove('on');
         v.setAttribute('aria-hidden', 'true');
+        try { lqMoodOverlay(false); } catch (e) {}
         lqUnhostModal();
         var b = document.getElementById('lqAvBody');
         if (b) { b.classList.remove('lq-av-hosted'); b.innerHTML = ''; }
@@ -4728,6 +4758,7 @@
         APV_BODY.scrollTop = 0;
         APV_ACT.classList.remove('on');
         APV_ACT.onclick = null;
+        try { lqMoodOverlay(false); } catch (e) {}
         lqUnhostModal();
         if (key === 'tarot') {
             APV_TITLE.textContent = '塔罗';
@@ -4746,11 +4777,13 @@
             if (!lqHostModal('mood')) {
                 APV_BODY.innerHTML = '<div class="dt-empty">心情页暂时打不开</div>';
             } else {
+                try { lqMoodOverlay(true); } catch (e) {}
                 var paintMood = function () {
                     if (!paintMood._n) {
                         paintMood._n = 1;
                         try { var bc = document.getElementById('btn-view-calendar'); if (bc) bc.click(); } catch (e) {}
                     }
+                    try { lqMoodQuickBar(); } catch (e) {}
                     try { if (typeof renderMoodCalendar === 'function') renderMoodCalendar(); } catch (e) {}
                 };
                 paintMood();
@@ -5412,7 +5445,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v56 · 12-28 19:40';
+    var LQ_BUILD = 'v57 · 12-28 20:05';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -6031,6 +6064,66 @@
         }
         return true;
     }
+
+    /* 心情编辑器覆盖层原来是挂在聊天页(main-chat-area)里的，
+       聊天页被桌面盖住后它就永远看不见 —— 用到时临时搬进 App 页，退出再搬回去 */
+    function lqMoodQuickBar() {
+        if (!window.__lqMoodGuard) {
+            window.__lqMoodGuard = 1;
+            document.addEventListener('click', function (ev) {
+                var t = ev.target;
+                if (!t || !t.closest) return;
+                if (!t.closest('#calendar-grid') && !t.closest('#lqMoodQuick')) return;
+                setTimeout(function () {
+                    var o = document.getElementById('mood-selector-overlay');
+                    if (o && !o.classList.contains('active') && o.parentElement) {
+                        o.classList.add('active');
+                    }
+                }, 90);
+            }, true);
+        }
+        var m = document.getElementById('mood-modal');
+        if (!m || document.getElementById('lqMoodQuick')) return;
+        var bar = document.createElement('div');
+        bar.id = 'lqMoodQuick';
+        bar.innerHTML =
+            '<button type="button" class="lq-mq-btn" data-t="me">写今天的心情</button>' +
+            '<button type="button" class="lq-mq-btn ghost" data-t="partner">看梦角今天</button>';
+        var first = m.querySelector('.modal-content') || m;
+        first.insertBefore(bar, first.firstChild);
+        bar.addEventListener('click', function (ev) {
+            var b = ev.target.closest ? ev.target.closest('.lq-mq-btn') : null;
+            if (!b) return;
+            var t = b.getAttribute('data-t');
+            var today = new Date();
+            var ds = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+            try {
+                if (t === 'partner') {
+                    var e = (window.moodData || {})[ds];
+                    if (e && e.partner) { if (typeof showDayDetails === 'function') { showDayDetails(ds, e); return; } }
+                }
+                if (typeof openMoodSelector === 'function') openMoodSelector(ds, t);
+            } catch (err) {}
+        });
+    }
+
+    function lqMoodOverlay(on) {
+        var ov = document.getElementById('mood-selector-overlay');
+        if (!ov) return;
+        if (!ov._lqHome) ov._lqHome = ov.parentNode;
+        if (on) {
+            var body = document.getElementById('lqAvBody');
+            if (body && ov.parentNode !== body) {
+                body.appendChild(ov);
+            }
+        } else {
+            try { ov.classList.remove('active'); } catch (e) {}
+            if (ov._lqHome && ov.parentNode !== ov._lqHome) {
+                try { ov._lqHome.appendChild(ov); } catch (e) {}
+            }
+        }
+    }
+    window.lqMoodOverlay = lqMoodOverlay;
 
     function renderGroupApp() {
         var cfg = { enabled: false, members: [], showAvatar: true, showName: true };
@@ -11452,7 +11545,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v56';
+    var MY = 'v57';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11497,6 +11590,12 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
+
+
+
 
 
 
