@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=65">
+    <link rel="stylesheet" href="css/skin-paper.css?v=68">
 
     <style id="css-live-preview-style">
 </style>
@@ -1291,6 +1291,113 @@
         #lqAvBody .lqst-backbar{ padding:4px 0 2px; }
         #lqAvBody .lqst-backbar button{ border:1px solid rgba(160,140,110,.28); border-radius:999px; padding:7px 13px;
             background:rgba(255,255,255,.75); font:600 11.5px/1 var(--font-family); color:#7d7264; cursor:pointer; }
+
+
+        /* ——— V50：字卡库 / 心情 这类「装进来的原站页」整页融进暖白，不留白条黄块 ——— */
+        #lqAvBody.lq-av-hosted{ display:block !important; padding:0 !important; }
+        #lqAvBody #custom-replies-modal{
+            position:static !important; inset:auto !important; top:auto !important; left:auto !important;
+            width:100% !important; height:auto !important; max-height:none !important;
+            margin:0 !important; padding:0 !important; display:block !important;
+            overflow:visible !important; z-index:auto !important; background:transparent !important;
+        }
+        #lqAvBody #custom-replies-modal .modal-content{
+            position:static !important; inset:auto !important;
+            width:100% !important; max-width:none !important;
+            height:auto !important; max-height:none !important;
+            margin:0 !important; padding:0 !important; display:block !important;
+            overflow:visible !important; background:transparent !important;
+        }
+        #lqAvBody #custom-replies-modal .modal-main-view{
+            background:transparent !important; display:block !important;
+            overflow:visible !important; height:auto !important; max-height:none !important;
+            min-height:0 !important; padding:0 !important; margin:0 !important;
+        }
+        #lqAvBody .modal.lq-in-app .modal-title{ display:none !important; }
+        /* 三大类：小胶囊，不要白底条 */
+        #lqAvBody .modal.lq-in-app .modal-sidebar{
+            background:transparent !important; border:none !important; box-shadow:none !important;
+            padding:0 0 11px !important; gap:8px !important;
+            justify-content:flex-start !important; flex-wrap:nowrap !important;
+            overflow-x:auto !important; white-space:nowrap !important;
+        }
+        #lqAvBody .modal.lq-in-app .modal-sidebar::-webkit-scrollbar,
+        #lqAvBody .modal.lq-in-app .reply-tabs::-webkit-scrollbar{ display:none; }
+        #lqAvBody .modal.lq-in-app .sidebar-btn{
+            flex:0 0 auto !important; width:auto !important; height:auto !important;
+            padding:7px 14px !important; border:none !important; border-radius:999px !important;
+            background:rgba(255,255,255,.62) !important; color:#7c6c55 !important;
+            font:500 12px/1 var(--font-family) !important;
+            display:inline-flex !important; align-items:center !important; gap:6px !important;
+            box-shadow:0 4px 12px rgba(60,48,32,.07) !important; margin:0 !important;
+        }
+        #lqAvBody .modal.lq-in-app .sidebar-btn i{ font-size:11px !important; opacity:.72; }
+        #lqAvBody .modal.lq-in-app .sidebar-btn.active{
+            background:linear-gradient(140deg,#d3b581,#bd9c69) !important; color:#fff !important;
+            box-shadow:0 6px 16px rgba(150,120,70,.26) !important;
+        }
+        /* 二级标签：小胶囊，不要整条黄底 */
+        #lqAvBody .modal.lq-in-app .reply-tabs{
+            background:transparent !important; border:none !important; box-shadow:none !important;
+            padding:0 0 10px !important; gap:7px !important; display:flex !important;
+            overflow-x:auto !important; white-space:nowrap !important; flex-shrink:0 !important;
+        }
+        #lqAvBody .modal.lq-in-app .reply-tab-btn{
+            flex:0 0 auto !important; padding:6px 13px !important; border-radius:999px !important;
+            background:rgba(160,140,110,.10) !important; border:none !important;
+            font:500 11.5px/1 var(--font-family) !important; color:#7b6f5f !important;
+            box-shadow:none !important; white-space:nowrap !important; margin:0 !important;
+        }
+        #lqAvBody .modal.lq-in-app .reply-tab-btn.active{
+            background:rgba(201,168,106,.26) !important; color:#8a6f3c !important; font-weight:600 !important;
+        }
+        /* 工具条：去掉白底与分隔线 */
+        #lqAvBody .modal.lq-in-app .reply-toolbar{
+            background:transparent !important; border:none !important; box-shadow:none !important;
+            padding:0 !important; flex-shrink:0 !important; margin:0 !important;
+        }
+        #lqAvBody .modal.lq-in-app .reply-toolbar > div{
+            border-bottom:none !important;
+            padding:0 0 10px !important;
+            border-top:none !important;
+        }
+        #lqAvBody .modal.lq-in-app .toolbar-icon-btn{
+            border:1px solid rgba(160,140,110,.18) !important;
+            background:rgba(255,255,255,.6) !important; color:#8a7a63 !important;
+            border-radius:9px !important;
+        }
+        #lqAvBody .modal.lq-in-app .toolbar-icon-btn.active{
+            background:rgba(201,168,106,.2) !important; color:#8a6f3c !important;
+            border-color:rgba(201,168,106,.35) !important;
+        }
+        /* 列表区：自己不再滚，交给整页滚，去掉「切割感」 */
+        #lqAvBody #custom-replies-modal .content-list-area{
+            background:transparent !important; border:none !important;
+            height:auto !important; min-height:0 !important; max-height:none !important;
+            flex:0 0 auto !important; overflow:visible !important;
+            padding:0 0 10px !important;
+        }
+        #lqAvBody #custom-replies-modal .content-list-area.grid-mode{
+            height:auto !important; overflow:visible !important;
+            padding-bottom:10px !important; align-content:start !important;
+        }
+        /* 底部按钮跟着内容走，不再悬空 */
+        #lqAvBody #custom-replies-modal .modal-buttons{ display:none !important; }
+        #lqAvBody.lq-av-hosted{ padding-bottom:78px !important; }
+        /* 新加的组件闪一下，眼能找到 */
+        #loveq-desk-layer .lq-wg-wrap.lq-new{
+            box-shadow:0 0 0 2px rgba(201,168,106,.9), 0 10px 30px rgba(150,120,70,.28) !important;
+            animation:lqWgNew 1.6s ease;
+        }
+        @keyframes lqWgNew{
+            0%{transform:scale(.94);opacity:.4;}
+            40%{transform:scale(1.02);opacity:1;}
+            100%{transform:scale(1);opacity:1;}
+        }
+        #lqAvBody .lqst-ver{
+            margin:10px 0 2px; text-align:center;
+            font:500 11px/1.6 var(--font-family); color:#b0a494; letter-spacing:.4px;
+        }
 
         @media (prefers-reduced-motion:reduce){
             #loveq-desk-layer *{transition:none!important;animation:none!important;}
@@ -4417,6 +4524,61 @@
     }
     window.lqClosePage = lqClosePage;
 
+
+    /* 上下滑动保险：原生滚动不灵时自己接管，保证设置/长页都能翻 */
+    (function () {
+        var view = document.getElementById('lqAppView');
+        var body = document.getElementById('lqAvBody');
+        if (!view || !body) return;
+        var active = false, sy = 0, st = 0, dir = 0, lastY = 0, lastT = 0, vel = 0, raf = 0;
+        function innerScroller(el) {
+            while (el && el !== body && el !== view) {
+                var cs = getComputedStyle(el);
+                if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 4 && el.clientHeight > 30) return el;
+                el = el.parentElement;
+            }
+            return null;
+        }
+        function stopMomentum() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+        view.addEventListener('touchstart', function (e) {
+            stopMomentum();
+            active = false; dir = 0; vel = 0;
+            if (e.touches.length !== 1) return;
+            var t = e.target, tag = (t.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+            if (body.scrollHeight <= body.clientHeight + 2) return;
+            if (innerScroller(t)) return;
+            active = true;
+            sy = lastY = e.touches[0].clientY;
+            st = body.scrollTop;
+            lastT = Date.now();
+        }, { passive: true });
+        view.addEventListener('touchmove', function (e) {
+            if (!active || e.touches.length !== 1) return;
+            var y = e.touches[0].clientY, dy = y - sy;
+            if (!dir) { if (Math.abs(dy) < 6) return; dir = 1; }
+            e.preventDefault();
+            var now = Date.now(), dt = now - lastT;
+            if (dt > 0) vel = (lastY - y) / dt;
+            lastY = y; lastT = now;
+            body.scrollTop = st - dy;
+        }, { passive: false });
+        function end() {
+            if (!active) return;
+            active = false;
+            if (!dir || Math.abs(vel) < 0.15) return;
+            var v = vel * 16;
+            (function step() {
+                v *= 0.94;
+                if (Math.abs(v) < 0.5) { raf = 0; return; }
+                body.scrollTop = body.scrollTop + v;
+                raf = requestAnimationFrame(step);
+            })();
+        }
+        view.addEventListener('touchend', end, { passive: true });
+        view.addEventListener('touchcancel', end, { passive: true });
+    })();
+
     function lqOpenPage(key) {
         var v = document.getElementById('lqAppView');
         if (!v) return;
@@ -4435,6 +4597,12 @@
             renderTarotApp();
         } else if (key === 'cards') {
             APV_TITLE.textContent = '字卡库';
+            APV_ACT.textContent = '＋';
+            APV_ACT.classList.add('on');
+            APV_ACT.onclick = function () {
+                var ab = document.getElementById('add-custom-reply');
+                if (ab) ab.click();
+            };
             if (!lqHostModal('cards')) APV_BODY.innerHTML = '<div class="dt-empty">字卡库暂时打不开</div>';
         } else if (key === 'mood') {
             APV_TITLE.textContent = '心情';
@@ -5084,6 +5252,9 @@
             '</div>';
     }
 
+    /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
+    var LQ_BUILD = 'v45 · 12-28 10:10';
+
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
     var LQST_MODS = [
@@ -5166,6 +5337,7 @@
                 h += '</div>';
             }
             h += '<div class="lqst-tip">点任意一行进去改，改完点左上角返回。这里只放这个功能自己的数值和开关。</div>';
+            h += '<div class="lqst-ver">当前版本 ' + LQ_BUILD + '</div>';
             host.innerHTML = h;
             lqstBind();
             return;
@@ -5206,7 +5378,8 @@
             h += '<div class="lqst-group"><div class="lqst-hd">维 护</div>' +
                 lqstRow(LQST_ICONS.more, '清除缓存并更新', '上传了新文件但界面没变，点这里', '', 'purge') +
                 '</div>' +
-                '<div class="lqst-tip">清理之后会自动刷新一次页面。</div>';
+                '<div class="lqst-ver">当前版本 ' + LQ_BUILD + '</div>' +
+                '<div class="lqst-tip">点上面那一行会清掉旧缓存并重新拉取，之后版本号变了就说明更新成功。</div>';
         } else {
             h += lqstSec(LQST_PAGE);
         }
@@ -5443,7 +5616,10 @@
     function lqPurge() {
         try { loveqToast('正在清理缓存…', 'info', 1600); } catch (e) {}
         var go = function () {
-            setTimeout(function () { location.reload(); }, 400);
+            setTimeout(function () {
+                var u = location.pathname + '?u=' + Date.now() + (location.hash || '');
+                location.replace(u);
+            }, 400);
         };
         try {
             var tasks = [];
@@ -6626,6 +6802,62 @@
         }
     }
 
+
+    /* 组件跑到屏幕下面（一页只有一屏，超过就看不见也删不掉）→ 拉回可视区 */
+    function lqHealWidgets() {
+        var changed = false;
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            var g = pageGrid(w.p);
+            var pn = pageNode(w.p);
+            if (!g || !pn) continue;
+            var wrapEl = g.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+            if (!wrapEl) continue;
+            var H = pn.clientHeight;
+            if (H < 200) continue;
+            var wh = wrapEl.offsetHeight || 180;
+            var ww = wrapEl.offsetWidth || 300;
+            var y = parseFloat(wrapEl.style.top) || 0;
+            var x = parseFloat(wrapEl.style.left) || 0;
+            if (y >= -2 && y + wh <= H - 4) continue;   /* 已经在屏幕里 */
+            var rects = [], kids = g.children;
+            for (var k = 0; k < kids.length; k++) {
+                var el = kids[k];
+                if (el === wrapEl) continue;
+                rects.push([el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+            }
+            var best = -1;
+            var maxB = 0;
+            for (var rb = 0; rb < rects.length; rb++) {
+                var bb = rects[rb][1] + rects[rb][3];
+                if (bb > maxB) maxB = bb;
+            }
+            /* 先试「放在所有内容下面」，放得下就放这儿，最不挡东西 */
+            var cand = Math.round(maxB / 8) * 8 + 8;
+            if (cand + wh <= H - 4) best = cand;
+            for (var yy = 0; best < 0 && yy <= H - wh - 4; yy += 8) {
+                var ok = true;
+                for (var r = 0; r < rects.length; r++) {
+                    var q = rects[r];
+                    if (x < q[0] + q[2] - 6 && x + ww > q[0] + 6 && yy < q[1] + q[3] - 6 && yy + wh > q[1] + 6) { ok = false; break; }
+                }
+                if (ok) { best = yy; break; }
+            }
+            if (best < 0) best = Math.max(0, H - wh - 6);
+            w.x = Math.round(x); w.y = Math.round(best);
+            wrapEl.style.top = Math.round(best) + 'px';
+            wrapEl.style.left = Math.round(x) + 'px';
+            changed = true;
+        }
+        if (changed) {
+            writeJSON(WKEY, widgets);
+            if (!window.__lqWgHealTip) {
+                window.__lqWgHealTip = 1;
+                try { loveqToast('跑出屏幕的组件已经挪回来了'); } catch (e) {}
+            }
+        }
+    }
+
     function renderAll(keepScroll) {
         buildPages();
         var cw = cellW();
@@ -6696,6 +6928,7 @@
             try { pushIcons(_ws[_wi]); } catch (e) {}
         }
         for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
+        try { lqHealWidgets(); } catch (e) {}
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
         try { lqHealIcons(); } catch (e) {}
@@ -7210,11 +7443,15 @@
         var pv = { on: false, own: false, sx: 0, sy: 0, sl: 0, moving: false, t: 0 };
         pagesEl.addEventListener('pointerdown', function (e) {
             if (e.button !== undefined && e.button !== 0) return;
-            pv.on = true;
+            pv.on = false;
             pv.moving = false;
+            if (e.pointerType === 'mouse') return;
+            /* 只有从图标 / 组件上起手才需要手动接管，空白处交给原生滚动 */
+            if (!(e.target.closest && e.target.closest('.lq-wg-wrap, .lq-app'))) return;
+            pv.on = true;
             pv.sx = e.clientX; pv.sy = e.clientY;
             pv.sl = pagesEl.scrollLeft;
-            pv.own = !!(e.target.closest && e.target.closest('.lq-wg-wrap, .lq-app, .lq-grid'));
+            pv.own = true;
             pv.t = Date.now();
         }, { passive: true });
 
@@ -7526,9 +7763,21 @@
             note2: t.note2 || '', loc: t.loc || '', c: '', op: 100,
             p: cur, x: nx, y: ny
         };
+        var _pn = pageNode(cur);
+        var _H = _pn ? _pn.clientHeight : 600;
+        if (ny > _H - 190) ny = Math.max(0, Math.round((_H - 200) / 8) * 8);
         widgets.push(w);
         writeJSON(WKEY, widgets);
         renderAll();
+        try { lqHealWidgets(); } catch (e0) {}
+        setTimeout(function () {
+            try { scrollToPage(w.p, false); } catch (e1) {}
+            var el0 = document.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+            if (el0) {
+                el0.classList.add('lq-new');
+                setTimeout(function () { el0.classList.remove('lq-new'); }, 1700);
+            }
+        }, 90);
         return w;
     }
 
@@ -9842,7 +10091,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=30"></script>
+    <script src="js/core.js?v=33"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -9853,7 +10102,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=42"></script> 
+    <script src="js/games.js?v=45"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -10692,11 +10941,31 @@
 <script>
 (function () {
     try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('sw.js').catch(function () {});
-            });
-        }
+        if (!('serviceWorker' in navigator)) return;
+        if (!(location.protocol === 'https:' || location.hostname === 'localhost')) return;
+        /* 新版本装好了就自动接管并刷新一次，不用手动刷 */
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (sessionStorage.getItem('lqSwReloaded') === '1') return;
+            sessionStorage.setItem('lqSwReloaded', '1');
+            location.reload();
+        });
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                function poke() { try { reg.update(); } catch (e) {} }
+                poke();
+                setInterval(poke, 60000);
+                if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+                reg.addEventListener('updatefound', function () {
+                    var nw = reg.installing;
+                    if (!nw) return;
+                    nw.addEventListener('statechange', function () {
+                        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                            try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+                        }
+                    });
+                });
+            }).catch(function () {});
+        });
     } catch (e) {}
 })();
 </script>
@@ -10740,6 +11009,27 @@
 
 
 
+
+
+
+
+
+
+<script>
+/* 版本一变就提示一次，知道自己有没有更新上 */
+(function () {
+    try {
+        var K = 'lqLastBuild', cur = 'v45 · 12-28 10:10';
+        var old = localStorage.getItem(K);
+        if (old !== cur) {
+            localStorage.setItem(K, cur);
+            setTimeout(function () {
+                try { if (window.loveqToast) window.loveqToast('已更新到 ' + cur); } catch (e) {}
+            }, 1500);
+        }
+    } catch (e) {}
+})();
+</script>
 
 </body>
 </html>

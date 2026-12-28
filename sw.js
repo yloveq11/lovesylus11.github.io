@@ -1,8 +1,12 @@
-/* loveq 离线壳（网络优先，保证每次打开都是最新版） */
-const CACHE = 'loveq-v41';
+/* loveq 离线壳：导航请求一律走网络，保证每次打开都是最新版 */
+const CACHE = 'loveq-v45';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
+});
+
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') { self.skipWaiting(); }
 });
 
 self.addEventListener('activate', function (e) {
@@ -20,15 +24,20 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // 只处理自己站内的资源
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/audio')) return;
 
+  /* 页面本身（index.html）绝不读缓存，每次都拿最新的 */
+  const isDoc = req.mode === 'navigate' ||
+    (url.pathname === '/' || url.pathname === '/index.html' || /\/$/.test(url.pathname));
+
   e.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, isDoc ? { cache: 'no-store' } : undefined).then(function (res) {
       try {
-        const copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
       } catch (err) {}
       return res;
     }).catch(function () {
