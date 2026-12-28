@@ -292,9 +292,13 @@ function _renderModernToolbar() {
     let groupFilterHtml = '';
     if (hasGroupSupport && ctx.groups && ctx.groups.length > 0) {
         const allCount = ctx.items.length;
-        const ungroupedCount = ctx.items.filter(item =>
-            !ctx.groups.some(g => g.items && g.items.includes(item))
-        ).length;
+        /* 性能：先建 Set，避免「每条 × 每组 × includes」的平方级遍历 */
+        const _itemSet = new Set(ctx.items);
+        const _groupedSet = new Set();
+        ctx.groups.forEach(g => { (g.items || []).forEach(t => _groupedSet.add(t)); });
+        let _groupedInItems = 0;
+        _groupedSet.forEach(t => { if (_itemSet.has(t)) _groupedInItems++; });
+        const ungroupedCount = Math.max(0, allCount - _groupedInItems);
         groupFilterHtml = `
             <div id="group-filter-pills" style="
                 display:flex;gap:6px;overflow-x:auto;padding:8px 15px 0;
@@ -307,7 +311,7 @@ function _renderModernToolbar() {
                     未分组 <span class="gfp-count">${ungroupedCount}</span>
                 </button>
                 ${ctx.groups.map(g => {
-                    const cnt = (g.items || []).filter(item => ctx.items.includes(item)).length;
+                    const cnt = (g.items || []).filter(item => _itemSet.has(item)).length;
                     return `<button class="gfp-btn ${_activeGroupFilter === g.id ? 'gfp-active' : ''} ${g.disabled ? 'gfp-disabled' : ''}"
                         data-filter="${g.id}"
                         style="${_activeGroupFilter === g.id ? `background:${g.color}22;border-color:${g.color};color:${g.color};` : ''}">
@@ -550,7 +554,9 @@ function _renderModernToolbar() {
 
 function _renderCardViewWithGroups(list, items) {
     const ctx = _getGroupCtx();
-    const groups = ctx.groups;
+    const groups = ctx.groups || [];
+    /* 数据多/分组多时把每批条数调小，保证首屏秒开 */
+    _rlPageSize = (groups.length > 10 || items.length > 400) ? 26 : _CARD_PAGE_SIZE;
     const sourceItems = ctx.items;
     const disabledSet = _getDisabledItemsSet();
     // 预建索引 Map，避免 indexOf 的 O(n²) 查找
@@ -567,28 +573,33 @@ function _renderCardViewWithGroups(list, items) {
             return;
         }
 
-        /* v67：每条句子只归一个分组——重复句子按顺序「认领」，不再串到别的组里 */
+        /* v100：先按文本建位置索引，再让每条句子只被认领一次（线性，不再平方级） */
+        const posByText = new Map();
+        itemsWithIdx.forEach((c, i) => {
+            const arr = posByText.get(c.text);
+            if (arr) arr.push(i); else posByText.set(c.text, [i]);
+        });
         const claimedPos = new Set();
         const groupedTexts = new Set();
+        const entries = [];
         groups.forEach(g => {
             const groupItems = [];
             (g.items || []).forEach(t => {
                 groupedTexts.add(t);
-                for (let k = 0; k < itemsWithIdx.length; k++) {
-                    const cand = itemsWithIdx[k];
-                    if (cand.text !== t || claimedPos.has(k)) continue;
-                    claimedPos.add(k);
-                    groupItems.push(cand);
-                    break;
-                }
+                const arr = posByText.get(t);
+                if (!arr || !arr.length) return;
+                const pos = arr.shift();
+                claimedPos.add(pos);
+                groupItems.push(itemsWithIdx[pos]);
             });
-            _renderGroupBlock(list, g, groupItems, disabledSet);
+            entries.push([g, groupItems, false]);
         });
 
         const ungrouped = itemsWithIdx.filter((x, pos) => !claimedPos.has(pos) && !groupedTexts.has(x.text));
         if (ungrouped.length > 0) {
-            _renderGroupBlock(list, { id: '__ungrouped', name: '未分组', color: '#868E96', disabled: false }, ungrouped, disabledSet, true);
+            entries.push([{ id: '__ungrouped', name: '未分组', color: '#868E96', disabled: false }, ungrouped, true]);
         }
+        _renderGroupChunks(list, entries, disabledSet);
     } else if (_activeGroupFilter === 'ungrouped') {
         const groupedTexts2 = new Set();
         if (groups) groups.forEach(g => (g.items || []).forEach(t => groupedTexts2.add(t)));
@@ -696,10 +707,33 @@ function _renderGroupBlock(list, group, groupItems, disabledSet, isUngrouped = f
 }
 
 const _CARD_PAGE_SIZE = 80; // 每次最多渲染 80 张，超过时追加"显示更多"
+let _rlPageSize = _CARD_PAGE_SIZE;    // 当前生效的每批条数（组多时自动调小）
+
+/** 分组分批渲染：一次只画 14 个分组，剩下的点按钮再画 */
+function _renderGroupChunks(list, entries, disabledSet) {
+    let shown = 0;
+    const step = 14;
+    function draw() {
+        const end = Math.min(entries.length, shown + step);
+        for (; shown < end; shown++) {
+            const e = entries[shown];
+            _renderGroupBlock(list, e[0], e[1], disabledSet, e[2] === true);
+        }
+        if (shown < entries.length) {
+            const btn = document.createElement('button');
+            btn.style.cssText = 'width:100%;padding:12px;margin-top:6px;border:1.5px dashed var(--border-color);border-radius:12px;background:transparent;color:var(--text-secondary);font-size:12.5px;cursor:pointer;font-family:var(--font-family);';
+            btn.textContent = `显示剩余 ${entries.length - shown} 个分组`;
+            btn.onclick = () => { btn.remove(); draw(); };
+            list.appendChild(btn);
+        }
+    }
+    draw();
+}
 
 function _renderCardList(container, itemsWithIdx, disabledSet) {
+    const PS = _rlPageSize || _CARD_PAGE_SIZE;
     const total = itemsWithIdx.length;
-    const toRender = itemsWithIdx.slice(0, _CARD_PAGE_SIZE);
+    const toRender = itemsWithIdx.slice(0, PS);
     const remaining = total - toRender.length;
 
     const frag = document.createDocumentFragment();
@@ -714,7 +748,7 @@ function _renderCardList(container, itemsWithIdx, disabledSet) {
         btn.onclick = () => {
             btn.remove();
             const moreFrag = document.createDocumentFragment();
-            itemsWithIdx.slice(_CARD_PAGE_SIZE).forEach(({ text, idx }) => {
+            itemsWithIdx.slice(PS).forEach(({ text, idx }) => {
                 moreFrag.appendChild(_createCard(text, idx, disabledSet));
             });
             container.appendChild(moreFrag);
