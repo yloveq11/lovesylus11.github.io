@@ -5402,6 +5402,30 @@
           #amLock2 .lk-pad{gap:9px 16px;}
           #amLock2 .lk-key{max-width:66px;}
         }
+
+        /* 锁屏壁纸层 */
+        #amLock2 .lk-wall{
+          position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+          opacity:0;transition:opacity .35s ease;z-index:0;
+        }
+        #amLock2.has-wall{background:rgba(232,240,250,.06) !important;}
+        #amLock2.has-wall::before{
+          background:
+            radial-gradient(58% 34% at 50% 0%, rgba(255,255,255,.2) 0%, rgba(255,255,255,0) 72%),
+            linear-gradient(180deg, rgba(10,18,32,.18) 0%, rgba(10,18,32,0) 34%, rgba(10,18,32,.22) 100%) !important;
+        }
+        #amLock2.has-wall .lk-title,
+        #amLock2.has-wall .lk-brand{color:rgba(255,255,255,.94);}
+        #amLock2.has-wall .lk-dots i{border-color:rgba(255,255,255,.88);}
+        #amLock2.has-wall .lk-dots i.f{background:#fff;border-color:#fff;}
+        #amLock2.has-wall .lk-link{color:rgba(255,255,255,.9);}
+        #amLock2.has-wall .lk-key{
+          background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);
+          color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.25);
+        }
+        #amLock2.has-wall .lk-key span{color:rgba(255,255,255,.72);}
+        #amLock2.has-wall .lk-key:active{background:rgba(255,255,255,.34);}
+        #amLock2.has-wall .lk-in{position:relative;z-index:2;}
 </style>
 </head>
 <body>
@@ -7563,7 +7587,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v93 · 12-28 17:52';
+    var LQ_BUILD = 'v94 · 12-28 18:19';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -7735,6 +7759,19 @@
                 + '<div class="lqst-row" style="cursor:default;justify-content:center;" onclick="window.lqLockSavePin()">'
                 + '<span class="lqst-tx" style="text-align:center;"><span class="lqst-nm">保存密码</span></span>'
                 + '</div></div>'
+                + '<div class="lqst-group"><div class="lqst-hd">锁 屏 壁 纸</div>'
+                + '<div class="lqst-row" onclick="window.lkPickWall()">'
+                + '<span class="lqst-tx"><span class="lqst-nm">换一张壁纸</span>'
+                + '<span class="lqst-ds">从相册里选一张，会自动压到合适大小</span></span>'
+                + '<span class="lqst-go">›</span></div>'
+                + '<div class="lqst-row" style="cursor:default;">'
+                + '<span class="lqst-tx"><span class="lqst-nm">壁纸透明度</span>'
+                + '<span class="lqst-ds">往左更透，能看见桌面</span></span>'
+                + '<span class="lqst-v" id="lkOpV">' + (window.lkCfg ? (window.lkCfg().wall ? window.lkCfg().op + '%' : '未设置') : '未设置') + '</span></div>'
+                + '<div class="lqst-slide"><input type="range" min="0" max="100" step="2" value="' + (window.lkCfg ? window.lkCfg().op : 88) + '" oninput="window.lkSetOp(this.value);document.getElementById(&quot;lkOpV&quot;).textContent=this.value+&quot;%&quot;"></div>'
+                + '<div class="lqst-row" onclick="window.lkClearWall()" style="justify-content:center;">'
+                + '<span class="lqst-tx" style="text-align:center;"><span class="lqst-nm">清掉壁纸</span></span></div>'
+                + '</div>'
                 + '<div class="lqst-tip">密码只存在这台设备的本地存储里，不会上传。忘了密码可以先关掉这个开关进来，再重新设一个。</div>';
         } else if (LQST_PAGE === 'boot') {
             var _spOn = !(typeof settings !== 'undefined' && settings && settings.splashOn === false);
@@ -14369,7 +14406,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v93';
+    var MY = 'v94';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -14638,6 +14675,7 @@
 
 <!-- ===== Amour 锁屏 v2 ===== -->
 <div id="amLock2">
+  <img class="lk-wall" id="lkWall" alt="">
   <div class="lk-in">
     <div class="lk-title">输入密码</div>
     <div class="lk-dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
@@ -14671,6 +14709,66 @@
     try { var r = JSON.parse(localStorage.getItem(KEY) || '{}'); if (r && typeof r === 'object') { o.on = !!r.on; o.pin = String(r.pin||''); } } catch(e){}
     return o;
   }
+  var CKEY = 'q2_lockv2';
+  function lcfg(){
+    var o = { wall:'', op:88 };
+    try { var r = JSON.parse(localStorage.getItem(CKEY) || '{}'); if (r && typeof r === 'object') {
+      o.wall = r.wall || ''; o.op = (typeof r.op === 'number') ? r.op : 88;
+    } } catch(e){}
+    return o;
+  }
+  function saveCfg(o){ try { localStorage.setItem(CKEY, JSON.stringify(o)); } catch(e){ } }
+  window.lkCfg = lcfg;
+  window.lkSetOp = function(v){
+    var o = lcfg(); o.op = Math.max(0, Math.min(100, Number(v)||0)); saveCfg(o); applyWall();
+  };
+  window.lkClearWall = function(){
+    var o = lcfg(); o.wall = ''; saveCfg(o); applyWall();
+    if (typeof renderSettingsApp === 'function') renderSettingsApp();
+    if (window.loveqToast) { try { loveqToast('锁屏壁纸已清掉'); } catch(e){} }
+  };
+  window.lkPickWall = function(){
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = function(){
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var max = 1500, w = img.width, h = img.height, sc = 1;
+          if (w > max || h > max) sc = Math.min(max / w, max / h);
+          var cv = document.createElement('canvas');
+          cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          var data = cv.toDataURL('image/jpeg', 0.82);
+          var o2 = lcfg(); o2.wall = data; saveCfg(o2); applyWall();
+          if (typeof renderSettingsApp === 'function') renderSettingsApp();
+          if (window.loveqToast) { try { loveqToast('锁屏壁纸已换好'); } catch(e){} }
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  };
+  function applyWall(){
+    var el = document.getElementById('amLock2');
+    var im = document.getElementById('lkWall');
+    if (!el || !im) return;
+    var c = lcfg();
+    if (c.wall) {
+      im.src = c.wall;
+      im.style.opacity = (c.op / 100).toFixed(2);
+      el.classList.add('has-wall');
+    } else {
+      im.removeAttribute('src');
+      im.style.opacity = 0;
+      el.classList.remove('has-wall');
+    }
+  }
+  window.lkApplyWall = applyWall;
   var layer, dots, msg, buf = '', unlocked = false, ready = false;
   function paint(){
     if (!dots) return;
@@ -14708,6 +14806,7 @@
     if (!o.on || !/^\d{4}$/.test(o.pin)) { layer.style.display = 'none'; return; }
     layer.style.display = 'flex';
     requestAnimationFrame(function(){ layer.classList.add('on'); });
+    applyWall();
     setTimeout(function(){ ready = true; }, 300);
     layer.addEventListener('click', function(ev){
       var b = ev.target.closest ? ev.target.closest('.lk-key') : null;
