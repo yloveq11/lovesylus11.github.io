@@ -1739,6 +1739,11 @@ if (!isBatchMode && type === 'normal') {
         })();
 
         window.simulateReply = function() {
+            /* 先把可能残留的「正在输入」收起来：后面任何提前 return 都不会让它一直挂着 */
+            try {
+                var _ti0 = document.getElementById('typing-indicator-wrapper');
+                if (_ti0) _ti0.style.display = 'none';
+            } catch (e) {}
             function showTypingIndicator() {
                 if (!settings.typingIndicatorEnabled) return;
                 const tiWrapper = document.getElementById('typing-indicator-wrapper');
@@ -1828,7 +1833,8 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
             const _dmax = Math.max(_dmin, Number(settings.replyDelayMax) || 0);
             for (let i = 0; i < replyCount; i++) {
                 if (i === 0) {
-                    delay += _dmin + Math.random() * Math.max(0, _dmax - _dmin);
+                    /* 回复时间已经在计划里等过了，这里只留一小段「打字」停顿 */
+                    delay += 700 + Math.random() * 1800;
                 } else {
                     delay += 700 + Math.random() * 1600;
                 }

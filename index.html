@@ -5225,7 +5225,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v50 · 12-28 12:10';
+    var LQ_BUILD = 'v51 · 12-28 12:22';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -5270,9 +5270,30 @@
     }
 
     function lqstGoto(key) {
+        var prev = LQST_PAGE;
         LQST_PAGE = key || null;
         renderSettingsApp();
+        try {
+            if (key && !prev) history.pushState({ lqst: 1 }, '');
+        } catch (e) {}
     }
+
+    /* 设置里的「返回」：有子页就回子页上一层 */
+    window.__lqstBack = function () {
+        if (!LQST_PAGE) return false;
+        LQST_PAGE = null;
+        renderSettingsApp();
+        return true;
+    };
+
+    /* 手机系统返回键 / 手势返回：优先在设置内部退一层 */
+    window.addEventListener('popstate', function () {
+        try {
+            var v = document.getElementById('lqAppView');
+            if (!v || !v.classList.contains('on')) return;
+            if (LQST_PAGE) { LQST_PAGE = null; renderSettingsApp(); }
+        } catch (e) {}
+    });
 
     function renderSettingsApp() {
         var host = document.getElementById('lqAvBody');
@@ -5649,6 +5670,29 @@
             setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
         });
     }
+
+    /* ——— 「对方正在输入」卡死自动收起 ——— */
+    (function () {
+        var ti = document.getElementById('typing-indicator-wrapper');
+        if (!ti) return;
+        var shownAt = 0;
+        function tick() {
+            var vis = ti.style.display && ti.style.display !== 'none' && getComputedStyle(ti).display !== 'none';
+            if (vis) {
+                if (!shownAt) shownAt = Date.now();
+                else if (Date.now() - shownAt > 75000) {
+                    var inner = ti.querySelector('.typing-indicator');
+                    if (inner) inner.classList.add('hiding');
+                    setTimeout(function () {
+                        ti.style.display = 'none';
+                        if (inner) inner.classList.remove('hiding');
+                    }, 220);
+                    shownAt = 0;
+                }
+            } else shownAt = 0;
+        }
+        setInterval(tick, 5000);
+    })();
 
     /* ——— 设置页上下滑动的兜底：内层划不动时把手势交给整页，并且滑完不误触 ——— */
     (function () {
@@ -6423,9 +6467,7 @@
     (function () {
         var b = document.getElementById('lqAvBack');
         if (b) b.addEventListener('click', function () {
-            try {
-                if (APV_KEY === 'settings' && LQST_PAGE) { lqstGoto(null); return; }
-            } catch (e) {}
+            try { if (window.__lqstBack && window.__lqstBack()) return; } catch (e) {}
             lqClosePage();
         });
     })();
@@ -10181,7 +10223,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=34"></script>
+    <script src="js/core.js?v=35"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -11125,7 +11167,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v50';
+    var MY = 'v51';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11170,6 +11212,9 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
 
 
 
