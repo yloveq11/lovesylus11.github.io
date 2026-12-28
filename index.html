@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=68">
+    <link rel="stylesheet" href="css/skin-paper.css?v=69">
 
     <style id="css-live-preview-style">
 </style>
@@ -5253,7 +5253,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v45 · 12-28 10:10';
+    var LQ_BUILD = 'v46 · 12-28 10:25';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -10091,7 +10091,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=33"></script>
+    <script src="js/core.js?v=34"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -10102,7 +10102,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=45"></script> 
+    <script src="js/games.js?v=46"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
@@ -11019,7 +11019,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v45 · 12-28 10:10';
+        var K = 'lqLastBuild', cur = 'v46 · 12-28 10:25';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -11031,5 +11031,54 @@
 })();
 </script>
 
+
+<script>
+/* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
+(function () {
+    var MY = 'v46';
+    function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
+    function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
+    function hardReload() {
+        var ps = [];
+        try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+                ps.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+                    for (var i = 0; i < rs.length; i++) { try { rs[i].unregister(); } catch (e) {} }
+                }).catch(function () {}));
+            }
+        } catch (e) {}
+        try {
+            if (window.caches && caches.keys) {
+                ps.push(caches.keys().then(function (ks) {
+                    for (var i = 0; i < ks.length; i++) { try { caches.delete(ks[i]); } catch (e) {} }
+                }).catch(function () {}));
+            }
+        } catch (e) {}
+        Promise.all(ps).catch(function () {}).then(function () {
+            setTimeout(function () {
+                location.replace(location.pathname + '?u=' + Date.now());
+            }, 200);
+        });
+    }
+    function check() {
+        if (tries() >= 2) return;
+        fetch('sw.js?_=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+            return r.text();
+        }).then(function (t) {
+            var mm = /loveq-v(\d+)/.exec(t || '');
+            if (!mm) return;
+            var remote = 'v' + mm[1];
+            if (remote === MY) return;
+            bump();
+            hardReload();
+        }).catch(function () {});
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) setTimeout(check, 900);
+    });
+    window.addEventListener('load', function () { setTimeout(check, 2600); });
+    setInterval(check, 120000);
+})();
+</script>
 </body>
 </html>
