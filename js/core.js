@@ -402,13 +402,34 @@ const loadData = async () => {
 
         if (savedCustomReplies) customReplies = savedCustomReplies;
         if (savedReplyGroups) window.customReplyGroups = savedReplyGroups;
-        /* 二改：没有旧存档时，载入站内自带的字卡与分组 */
-        if ((!savedCustomReplies || !savedCustomReplies.length) && CONSTANTS.REPLY_MESSAGES && CONSTANTS.REPLY_MESSAGES.length) {
-            customReplies = CONSTANTS.REPLY_MESSAGES.slice();
-        }
-        if ((!savedReplyGroups || !savedReplyGroups.length) && CONSTANTS.REPLY_GROUPS && CONSTANTS.REPLY_GROUPS.length) {
-            window.customReplyGroups = JSON.parse(JSON.stringify(CONSTANTS.REPLY_GROUPS));
-        }
+        /* 二改②：不再自动灌入站内自带的字卡；如果你存的正好还是原样预置，就清空一次，留给你自己加 */
+        try {
+            var _presetMsgs = (CONSTANTS.REPLY_MESSAGES || []);
+            var _samePreset = false;
+            if (savedCustomReplies && savedCustomReplies.length && _presetMsgs.length &&
+                savedCustomReplies.length === _presetMsgs.length) {
+                _samePreset = true;
+                for (var _pi = 0; _pi < _presetMsgs.length; _pi++) {
+                    if (savedCustomReplies[_pi] !== _presetMsgs[_pi]) { _samePreset = false; break; }
+                }
+            }
+            if (_samePreset) {
+                customReplies = [];
+                try { localforage.setItem(getStorageKey('customReplies'), []); } catch (e1) {}
+            }
+            var _presetG = (CONSTANTS.REPLY_GROUPS || []);
+            var _sameG = false;
+            if (savedReplyGroups && savedReplyGroups.length && _presetG.length &&
+                savedReplyGroups.length === _presetG.length) {
+                _sameG = JSON.stringify(savedReplyGroups) === JSON.stringify(_presetG);
+            }
+            if (_sameG) {
+                window.customReplyGroups = [];
+                try { localforage.setItem(getStorageKey('customReplyGroups'), []); } catch (e2) {}
+            }
+        } catch (e3) {}
+        if (!customReplies) customReplies = [];
+        if (!window.customReplyGroups) window.customReplyGroups = [];
         if (savedPokeGroups) window.customPokeGroups = savedPokeGroups;
         if (savedStatusGroups) window.customStatusGroups = savedStatusGroups;
         if (savedAnniversaries) anniversaries = savedAnniversaries;
@@ -1997,6 +2018,8 @@ function showModal(modalElement, focusElement = null) {
                 clearTimeout(modalElement._hideTimeout);
                 modalElement._hideTimeout = null;
             }
+            modalElement.style.opacity = '';
+            modalElement.style.transition = '';
             modalElement.style.display = 'flex';
             requestAnimationFrame(() => {
                 const content = modalElement.querySelector('.modal-content');
@@ -2016,9 +2039,15 @@ function showModal(modalElement, focusElement = null) {
                 content.style.opacity = '0';
                 content.style.transform = 'translateY(20px) scale(0.95)';
             }
+            /* 整层一起淡出，别让黑罩子突然消失造成一下"闪" */
+            modalElement.style.transition = 'opacity .2s ease';
+            modalElement.style.opacity = '0';
             if (modalElement._hideTimeout) clearTimeout(modalElement._hideTimeout);
             modalElement._hideTimeout = setTimeout(() => {
                 modalElement.style.display = 'none';
+                modalElement.style.opacity = '';
+                modalElement.style.transition = '';
+                modalElement._hideTimeout = null;
             }, 300);
         }
 

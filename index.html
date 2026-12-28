@@ -2017,9 +2017,20 @@
     window.addEventListener('resize', placeFab);
     window.addEventListener('orientationchange', function () { setTimeout(placeFab, 260); });
 
+    function lqDeskToggle(hide) {
+        var layer = document.getElementById('loveq-desk-layer');
+        if (!layer) return;
+        var prev = layer.style.transition;
+        layer.style.transition = 'none';
+        if (hide) layer.classList.add('lq-hide');
+        else layer.classList.remove('lq-hide');
+        void layer.offsetWidth;
+        layer.style.transition = (prev || '');
+    }
+
     function loveqHideDesk() {
         var layer = document.getElementById('loveq-desk-layer');
-        if (layer) layer.classList.add('lq-hide');
+        lqDeskToggle(true);
         var fab = document.getElementById('lqFab');
         if (fab) { fab.classList.add('on'); placeFab(); }
         try { sessionStorage.setItem('q2_desk_seen', '1'); } catch (e) {}
@@ -2047,7 +2058,7 @@
     function loveqShowDesk() {
         hideAllModals();
         var layer = document.getElementById('loveq-desk-layer');
-        if (layer) layer.classList.remove('lq-hide');
+        lqDeskToggle(false);
         var fab = document.getElementById('lqFab');
         if (fab) fab.classList.remove('on');
     }
@@ -7608,7 +7619,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v97 · 12-28 18:45';
+    var LQ_BUILD = 'v98 · 12-28 18:58';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -14427,7 +14438,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v97';
+    var MY = 'v98';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
