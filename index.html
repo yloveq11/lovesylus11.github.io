@@ -5745,7 +5745,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v71 · 12-29 03:20';
+    var LQ_BUILD = 'v72 · 12-29 03:45';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -7998,6 +7998,7 @@
         el.__lqDragBound = true;
         var timer = null, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pid = null;
         var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null;
+        var intX = 0, maxXC = 0;   /* intX：手指想让组件去的位置（没被边界夹过） */
         var sw0 = 0, swipe = false;
 
         function start() {
@@ -8007,15 +8008,29 @@
             layer.classList.add('lq-edit');
             if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
             if (tickT) clearInterval(tickT);
-            tickT = setInterval(tick, 180);
+            tickT = setInterval(tick, 160);
+            if (!window.__lqDragHinted) {
+                window.__lqDragHinted = 1;
+                try { loveqToast('抓起来了，拖到左右边缘停一下能翻页'); } catch (e) {}
+            }
         }
         function tick() {
             if (!dragging) { clearInterval(tickT); tickT = null; return; }
-            var w = window.innerWidth, dir = 0;
-            if (lastX > w - 40) dir = 1;
-            else if (lastX < 40) dir = -1;
+            /* v72：热区按“这一页格子”在屏幕上的真实矩形算（宽 20%，最少 34px 起），
+               窗口被缩放、装成全屏也不影响 */
+            var gEl = el.parentNode;
+            var fr = (gEl && gEl.getBoundingClientRect) ? gEl.getBoundingClientRect() : layer.getBoundingClientRect();
+            var zone = Math.max(34, fr.width * 0.20);
+            var leftEdge = fr.left + zone, rightEdge = fr.right - zone, dir = 0;
+            if (lastX > rightEdge) dir = 1;
+            else if (lastX < leftEdge) dir = -1;
+            /* 组件本身被往左/往右拖出了这一页的边界（整屏宽的卡片也适用）→ 也算翻页 */
+            if (dir === 0) {
+                if (intX > maxXC + 40) dir = 1;
+                else if (intX < -40) dir = -1;
+            }
             if (dir !== 0) {
-                if (dir === edgeDir) edgeT += 150;
+                if (dir === edgeDir) edgeT += 160;
                 else { edgeDir = dir; edgeT = 0; }
                 if (edgeT >= 300) { edgeT = 0; turn(dir); }
             } else { edgeDir = 0; edgeT = 0; }
@@ -8041,6 +8056,7 @@
             sx = lastX; sy = lastY;
             savePos(kind, id, nx, nl, oy);
             scrollToPage(nx, true);
+            try { loveqToast('第 ' + (nx + 1) + ' 页'); } catch (e) {}
             if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
         }
 
@@ -8051,7 +8067,7 @@
             if (!dragging) {
                 /* v70：横着走一大段才算滑动（手指轻微抖一下别把长按拖拽掐死），
                    翻页本体交给 pagesEl 的手势 */
-                if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.9) {
                     if (timer) { clearTimeout(timer); timer = null; }
                     return;
                 }
@@ -8065,6 +8081,7 @@
             var maxX = Math.max(0, (el.parentNode.clientWidth || cw0 * 4) - (el.offsetWidth || cw0));
             var pg = el.parentNode.parentNode;
             var maxY = pg ? Math.max(0, pg.clientHeight - el.offsetHeight - 10) : 99999;
+            intX = ox + dx; maxXC = maxX;
             var nx2 = Math.min(Math.max(0, ox + dx), maxX);
             var ny2 = Math.min(Math.max(0, oy + dy), maxY);
             if (kind === 'app') {
@@ -12076,7 +12093,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v71';
+    var MY = 'v72';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
