@@ -5436,6 +5436,9 @@
         #amLock2:not(.has-wall){
           background:linear-gradient(170deg, rgba(228,240,253,.88) 0%, rgba(206,224,246,.82) 58%, rgba(233,243,253,.88) 100%) !important;
         }
+
+        /* 全局兜底底色：图层交接的缝隙也不露白 */
+        body{background:#e6ebf5 !important;}
 </style>
 </head>
 <body>
@@ -6159,11 +6162,19 @@
         v.classList.remove('on');
         v.classList.remove('mo-mode');
         v.setAttribute('aria-hidden', 'true');
-        try { lqMoodOverlay(false); } catch (e) {}
-        lqUnhostModal();
-        var b = document.getElementById('lqAvBody');
-        if (b) { b.classList.remove('lq-av-hosted'); b.classList.remove('mo-on'); b.innerHTML = ''; }
-        APV_KEY = '';
+        /* 滑出的 0.34 秒里内容先留着，别让底板露出来（原来闪白就闪在这） */
+        var _keepKey = APV_KEY;
+        setTimeout(function () {
+            try {
+                if (!v || v.classList.contains('on')) return;
+                if (APV_KEY !== _keepKey) return;
+                try { lqMoodOverlay(false); } catch (e) {}
+                lqUnhostModal();
+                var b = document.getElementById('lqAvBody');
+                if (b) { b.classList.remove('lq-av-hosted'); b.classList.remove('mo-on'); b.innerHTML = ''; }
+                APV_KEY = '';
+            } catch (e) {}
+        }, 340);
     }
     window.lqClosePage = lqClosePage;
 
@@ -7597,7 +7608,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v96 · 12-28 18:33';
+    var LQ_BUILD = 'v97 · 12-28 18:45';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -14416,7 +14427,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v96';
+    var MY = 'v97';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
