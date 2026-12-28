@@ -7619,7 +7619,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v102 · 12-28 19:41';
+    var LQ_BUILD = 'v103 · 12-28 20:00';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -14449,7 +14449,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v102';
+    var MY = 'v103';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -14915,6 +14915,33 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+<script>
+/* v103：头像一变（不管从聊天页换、还是从设置里换），消息列表和桌面组件立刻跟着换 */
+(function () {
+    function lqAvatarSync() {
+        try { if (typeof renderMessages === 'function') renderMessages(true); } catch (e) {}
+        try { if (window.lqRenderDesk) window.lqRenderDesk(true); } catch (e) {}
+    }
+    window.lqAvatarSync = lqAvatarSync;
+    function watchAvatar(id) {
+        var el = document.getElementById(id);
+        if (!el || el.__lqAvObs) return;
+        el.__lqAvObs = 1;
+        var mo = new MutationObserver(function () {
+            clearTimeout(el.__lqAvT);
+            el.__lqAvT = setTimeout(lqAvatarSync, 90);
+        });
+        mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'src'] });
+    }
+    function watchAll() { watchAvatar('my-avatar'); watchAvatar('partner-avatar'); }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(watchAll, 600); });
+    } else { setTimeout(watchAll, 600); }
+    setTimeout(watchAll, 2500);
+    setTimeout(watchAll, 6000);
 })();
 </script>
 </body>
