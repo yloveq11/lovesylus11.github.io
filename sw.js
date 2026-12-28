@@ -1,5 +1,5 @@
 /* loveq 离线壳：导航请求一律走网络，保证每次打开都是最新版 */
-const CACHE = 'loveq-v87';
+const CACHE = 'loveq-v91';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();

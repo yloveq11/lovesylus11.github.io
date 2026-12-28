@@ -4902,9 +4902,9 @@
         #amSplashLayer{
           position:fixed;inset:0;z-index:1200000;
           background:
-            radial-gradient(60% 40% at 50% 5%, rgba(158,178,220,.17) 0%, rgba(158,178,220,0) 70%),
-            radial-gradient(72% 52% at 80% 97%, rgba(201,143,116,.14) 0%, rgba(201,143,116,0) 74%),
-            radial-gradient(115% 76% at 50% 40%, #3b4358 0%, #283040 46%, #1a1f29 78%, #131720 100%);
+            radial-gradient(58% 38% at 50% 2%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 72%),
+            radial-gradient(70% 46% at 82% 98%, rgba(201,143,116,.16) 0%, rgba(201,143,116,0) 74%),
+            radial-gradient(120% 78% at 50% 34%, #f3f8ff 0%, #e2edfb 34%, #cddcef 68%, #b9cbe3 100%);
           overflow:hidden;opacity:1;transform:none;
           transition:opacity .62s ease, transform .82s cubic-bezier(.3,.7,.3,1);
           font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
@@ -4986,16 +4986,299 @@
 
         #amSplashLayer::after{
           content:"";position:absolute;inset:0;pointer-events:none;
-          background:radial-gradient(ellipse at 50% 40%, rgba(10,13,19,0) 38%, rgba(10,13,19,.5) 100%);
+          background:
+            radial-gradient(60% 34% at 50% 6%, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 70%),
+            radial-gradient(120% 90% at 50% 60%, rgba(255,255,255,0) 58%, rgba(160,184,216,.24) 100%);
         }
         #amSplashLayer .am-mid::before{
-          content:"";position:absolute;left:50%;top:8px;width:230px;height:230px;
+          content:"";position:absolute;left:50%;top:10px;width:250px;height:250px;
           transform:translate(-50%,-50%);border-radius:50%;
-          background:radial-gradient(circle,rgba(206,220,245,.16),rgba(206,220,245,0) 66%);
-          filter:blur(10px);pointer-events:none;
+          background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 66%);
+          filter:blur(12px);pointer-events:none;
         }
-        #amSplashLayer .am2-tag{color:rgba(238,242,249,.6) !important;margin-top:15px !important;}
-        #amSplashLayer .am-word{font-size:33px !important;letter-spacing:.28em !important;}
+        /* 浅蓝月色：覆盖深色值 */
+        #amSplashLayer .am2-grain{display:none;}
+        #amSplashLayer .am2-halo{
+          background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.14) 42%,rgba(255,255,255,0) 70%);
+          filter:blur(6px);
+        }
+        #amSplashLayer .am2-halo::after{
+          content:"";position:absolute;inset:33%;border-radius:50%;
+          border:1px solid rgba(255,255,255,.7);
+          box-shadow:0 0 26px rgba(255,255,255,.35) inset;
+        }
+        #amSplashLayer .am2-halo::before{
+          content:"";position:absolute;inset:20%;border-radius:50%;
+          border:1px solid rgba(255,255,255,.34);
+        }
+        #amSplashLayer .am-tile{
+          background:linear-gradient(170deg,#b3c2dc 0%,#8499bd 55%,#66799f 100%);
+          box-shadow:
+            0 26px 44px -20px rgba(52,74,112,.5),
+            0 0 0 1px rgba(255,255,255,.55) inset,
+            0 10px 0 -6px rgba(255,255,255,.32),
+            0 0 0 9px rgba(255,255,255,.42);
+        }
+        #amSplashLayer .am-word{
+          font-size:33px;letter-spacing:.28em;color:#39445c;
+          text-shadow:0 1px 0 rgba(255,255,255,.95),0 8px 26px rgba(90,116,160,.22);
+        }
+        #amSplashLayer .am2-rule{background:linear-gradient(90deg,rgba(184,124,95,0),#b87c5f 50%,rgba(184,124,95,0));}
+        #amSplashLayer .am2-tag{color:rgba(58,72,96,.55);margin-top:15px;font-weight:400;}
+        #amSplashLayer .am-bar{background:rgba(72,94,126,.16);}
+        #amSplashLayer .am-bar i{background:linear-gradient(90deg,rgba(184,124,95,.95),#7b8fb2);}
+
+        /* ===== Amour 开屏 v4：晨雾微光（浅蓝） ===== */
+        #amSplashLayer{
+          background:
+            radial-gradient(52% 30% at 50% -4%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 74%),
+            radial-gradient(64% 42% at 6% 12%, rgba(188,206,232,.42) 0%, rgba(188,206,232,0) 76%),
+            radial-gradient(58% 40% at 96% 8%, rgba(226,206,214,.30) 0%, rgba(226,206,214,0) 74%),
+            radial-gradient(72% 46% at 84% 98%, rgba(201,143,116,.13) 0%, rgba(201,143,116,0) 76%),
+            linear-gradient(178deg, #f7fbff 0%, #eaf2fb 42%, #dde8f6 72%, #cfdcf0 100%) !important;
+        }
+        #amSplashLayer::after{
+          background:
+            radial-gradient(130% 92% at 50% 58%, rgba(255,255,255,0) 56%, rgba(150,174,209,.26) 100%) !important;
+        }
+        #amSplashLayer .am2-halo{
+          background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,255,255,.34) 38%,rgba(255,255,255,0) 70%) !important;
+          filter:blur(8px) !important;
+        }
+        #amSplashLayer .am-mid::before{
+          background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 68%) !important;
+          filter:blur(14px) !important;
+        }
+        #amSplashLayer .am-tile{
+          width:78px !important;height:78px !important;border-radius:25px !important;
+          box-shadow:
+            0 26px 40px -18px rgba(58,78,112,.42),
+            0 0 0 1px rgba(255,255,255,.55) inset,
+            0 0 0 9px rgba(255,255,255,.36),
+            0 0 0 10px rgba(255,255,255,.22) !important;
+        }
+        #amSplashLayer .am-word{
+          color:#2b3550 !important;
+          text-shadow:0 1px 0 rgba(255,255,255,.85),0 10px 26px rgba(120,144,182,.22) !important;
+        }
+        #amSplashLayer .am2-rule{
+          background:linear-gradient(90deg,rgba(201,143,116,0),#c1856a 50%,rgba(201,143,116,0)) !important;
+          height:1.5px !important;
+        }
+        #amSplashLayer .am2-tag{color:rgba(72,92,128,.62) !important;letter-spacing:.36em !important;}
+        #amSplashLayer .am-bar{
+          background:rgba(96,116,150,.16) !important;
+          bottom:9.5% !important;left:37%;right:37%;
+        }
+        #amSplashLayer .am-bar i{background:linear-gradient(90deg,rgba(193,133,106,.9),#8fa6c8) !important;}
+        /* 悬浮光点：细小、缓慢呼吸 */
+        #amSplashLayer .am-bok{position:absolute;border-radius:50%;pointer-events:none;filter:blur(7px);
+          background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);
+          animation:amBok 5.6s ease-in-out infinite alternate;}
+        #amSplashLayer .am-bok.b1{width:150px;height:150px;left:-46px;top:19%;opacity:.52;}
+        #amSplashLayer .am-bok.b2{width:96px;height:96px;right:-26px;top:29%;opacity:.4;animation-delay:1.4s;}
+        #amSplashLayer .am-bok.b3{width:180px;height:180px;right:-60px;bottom:14%;opacity:.3;animation-delay:2.2s;}
+        #amSplashLayer .am-bok.b4{width:70px;height:70px;left:11%;bottom:24%;opacity:.34;animation-delay:.8s;}
+        @keyframes amBok{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.06)}}
+        /* 极细内框，像画册留白 */
+        #amSplashLayer .am-frame{
+          position:absolute;inset:18px;border:1px solid rgba(124,148,186,.16);border-radius:24px;
+          pointer-events:none;opacity:0;animation:amFrame 1.2s ease .3s forwards;
+        }
+        @keyframes amFrame{to{opacity:1}}
+        @media (max-width:520px){
+          #amSplashLayer .am-frame{inset:14px;border-radius:22px;}
+        }
+
+        /* ===== Amour 开屏 v5：雾光玻璃（参考雾白机/水波纹） ===== */
+        #amSplashLayer{
+          background:
+            linear-gradient(196deg,#e9f2fb 0%,#d8e6f5 28%,#c3d4e8 58%,#adc0d8 84%,#9fb4cf 100%) !important;
+        }
+        #amSplashLayer::before{
+          content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+          background:
+            radial-gradient(44% 32% at 20% 16%, rgba(255,255,255,.66) 0%, rgba(255,255,255,0) 74%),
+            radial-gradient(40% 30% at 84% 12%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 70%),
+            radial-gradient(52% 38% at 70% 76%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 74%),
+            radial-gradient(60% 44% at 16% 88%, rgba(186,208,232,.55) 0%, rgba(186,208,232,0) 76%);
+          filter:blur(2px);
+          animation:amMist 16s ease-in-out infinite alternate;
+        }
+        @keyframes amMist{
+          from{transform:translate3d(0,0,0) scale(1);opacity:.9}
+          to{transform:translate3d(-2.2%,1.4%,0) scale(1.05);opacity:1}
+        }
+        #amSplashLayer::after{
+          background:
+            radial-gradient(120% 88% at 50% 56%, rgba(255,255,255,0) 52%, rgba(140,166,201,.28) 100%),
+            linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 26%) !important;
+        }
+        #amSplashLayer .am2-grain{opacity:.05 !important;mix-blend-mode:soft-light !important;}
+        /* 光斑改成大团漂移雾气 */
+        #amSplashLayer .am-bok{
+          filter:blur(26px) !important;
+          background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 72%) !important;
+          animation:amDrift2 26s ease-in-out infinite alternate !important;
+        }
+        #amSplashLayer .am-bok.b1{width:260px !important;height:260px !important;left:-90px !important;top:14% !important;opacity:.55 !important;}
+        #amSplashLayer .am-bok.b2{width:200px !important;height:200px !important;right:-70px !important;top:26% !important;opacity:.42 !important;animation-delay:2s !important;}
+        #amSplashLayer .am-bok.b3{width:300px !important;height:300px !important;right:-120px !important;bottom:6% !important;opacity:.34 !important;animation-delay:4s !important;}
+        #amSplashLayer .am-bok.b4{width:180px !important;height:180px !important;left:6% !important;bottom:18% !important;opacity:.4 !important;animation-delay:1s !important;}
+        @keyframes amDrift2{
+          from{transform:translate3d(0,0,0) scale(1)}
+          to{transform:translate3d(16px,-14px,0) scale(1.12)}
+        }
+        /* 中间：小图标 + 大字 + 小字，留白更松 */
+        #amSplashLayer .am2-halo{
+          width:min(150vw,640px) !important;height:min(150vw,640px) !important;
+          background:radial-gradient(circle,rgba(255,255,255,.72) 0%,rgba(255,255,255,.18) 42%,rgba(255,255,255,0) 72%) !important;
+          filter:blur(16px) !important;
+        }
+        #amSplashLayer .am-tile{
+          width:64px !important;height:64px !important;border-radius:20px !important;
+          box-shadow:0 20px 34px -16px rgba(56,78,112,.45),0 0 0 1px rgba(255,255,255,.6) inset,0 0 0 8px rgba(255,255,255,.34) !important;
+        }
+        #amSplashLayer .am-word{
+          margin-top:26px !important;font-size:36px !important;letter-spacing:.34em !important;
+          color:#24314c !important;
+          text-shadow:0 2px 18px rgba(255,255,255,.7),0 14px 34px rgba(90,116,156,.18) !important;
+        }
+        #amSplashLayer .am2-rule{margin-top:22px !important;height:1px !important;}
+        #amSplashLayer .am2-tag{
+          margin-top:16px !important;font-size:8.5px !important;letter-spacing:.42em !important;
+          color:rgba(64,84,120,.58) !important;
+        }
+        /* 底部 ENTER */
+        #amSplashLayer .am-enter{
+          position:absolute;left:0;right:0;bottom:15.5%;text-align:center;
+          font-size:9px;letter-spacing:.5em;text-indent:.5em;color:rgba(64,84,120,.5);
+          opacity:0;animation:amEnter 1.1s ease 1.15s forwards;
+        }
+        #amSplashLayer .am-enter::after{
+          content:"";display:block;width:26px;height:1px;margin:9px auto 0;
+          background:linear-gradient(90deg,rgba(96,118,154,0),rgba(96,118,154,.5),rgba(96,118,154,0));
+        }
+        @keyframes amEnter{to{opacity:1;letter-spacing:.44em}}
+        #amSplashLayer .am-bar{bottom:6.8% !important;left:36%;right:36%;background:rgba(96,116,150,.13) !important;}
+
+        /* 玻璃斜光：一层很淡的掠过 */
+        #amSplashLayer .am-sheen{
+          position:absolute;left:-30%;top:-10%;width:160%;height:70%;
+          background:linear-gradient(103deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 64%);
+          transform:rotate(-7deg);filter:blur(14px);opacity:.5;pointer-events:none;
+          animation:amSheen 9s ease-in-out infinite alternate;
+        }
+        @keyframes amSheen{
+          from{transform:rotate(-7deg) translate3d(-3%,-2%,0);opacity:.32}
+          to{transform:rotate(-7deg) translate3d(4%,3%,0);opacity:.6}
+        }
+        #amSplashLayer .am-frame{border-color:rgba(255,255,255,.42) !important;}
+
+        /* ===== Amour 开屏 v6：月下涟漪（真图打底 + 缓推 + 叠加光雾） ===== */
+        #amSplashLayer{background:#0b1524 !important;}
+        #amSplashLayer .am-bg{
+          position:absolute;left:-6%;top:-6%;width:112%;height:112%;z-index:0;
+          object-fit:cover;object-position:50% 46%;
+          animation:amKen 16s ease-out both;
+          filter:saturate(.94) brightness(.98);
+        }
+        @keyframes amKen{from{transform:scale(1.015) translate3d(0,0,0)}to{transform:scale(1.075) translate3d(0,-1.2%,0)}}
+        #amSplashLayer .am-scrim{
+          position:absolute;inset:0;z-index:1;pointer-events:none;
+          background:
+            radial-gradient(120% 80% at 50% 44%, rgba(6,12,24,0) 42%, rgba(6,12,24,.55) 100%),
+            linear-gradient(180deg, rgba(7,14,26,.55) 0%, rgba(7,14,26,.1) 34%, rgba(6,12,22,.52) 100%);
+        }
+        /* 关掉旧的雾光渐变层，只留颗粒 */
+        #amSplashLayer::before{display:none !important;}
+        #amSplashLayer::after{
+          background:radial-gradient(120% 86% at 50% 52%, rgba(4,10,20,0) 46%, rgba(4,10,20,.5) 100%) !important;
+          z-index:2;
+        }
+        #amSplashLayer .am2-grain{z-index:3 !important;mix-blend-mode:overlay !important;opacity:.06 !important;}
+        #amSplashLayer .am-bok{z-index:2 !important;opacity:.3 !important;filter:blur(30px) !important;}
+        #amSplashLayer .am-sheen{z-index:2 !important;opacity:.28 !important;mix-blend-mode:screen !important;}
+        #amSplashLayer .am-frame{z-index:4 !important;border-color:rgba(255,255,255,.28) !important;}
+        /* 中央文字：压在涟漪上方，靠下一点更稳 */
+        #amSplashLayer .am-mid{top:47% !important;z-index:4;}
+        #amSplashLayer .am2-halo{
+          background:radial-gradient(circle,rgba(6,12,24,.62) 0%,rgba(6,12,24,.18) 46%,rgba(6,12,24,0) 72%) !important;
+          filter:blur(24px) !important;
+        }
+        #amSplashLayer .am-tile{
+          width:58px !important;height:58px !important;border-radius:18px !important;
+          box-shadow:0 16px 30px -14px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.34) inset,0 0 0 7px rgba(255,255,255,.1) !important;
+          opacity:.96 !important;
+        }
+        #amSplashLayer .am-word{
+          margin-top:24px !important;font-size:38px !important;letter-spacing:.36em !important;
+          color:#f4f8ff !important;
+          text-shadow:0 2px 26px rgba(0,0,0,.55),0 0 40px rgba(150,190,255,.22) !important;
+        }
+        #amSplashLayer .am2-rule{
+          background:linear-gradient(90deg,rgba(255,255,255,0),rgba(226,196,178,.9) 50%,rgba(255,255,255,0)) !important;
+          margin-top:20px !important;
+        }
+        #amSplashLayer .am2-tag{color:rgba(238,244,255,.62) !important;margin-top:15px !important;}
+        #amSplashLayer .am-enter{color:rgba(238,244,255,.5) !important;z-index:4;bottom:16% !important;}
+        #amSplashLayer .am-enter::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0)) !important;}
+        #amSplashLayer .am-bar{bottom:7.4% !important;background:rgba(255,255,255,.16) !important;z-index:4;}
+        #amSplashLayer .am-bar i{background:linear-gradient(90deg,rgba(226,196,178,.95),#eaf2ff) !important;}
+
+        /* ===== Amour 开屏 v7：晨蓝雾光（纯 CSS，浅蓝） ===== */
+        #amSplashLayer .am-bg{display:none !important;}
+        #amSplashLayer .am-scrim{display:none !important;}
+        #amSplashLayer{
+          background:
+            radial-gradient(52% 30% at 50% 0%, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 74%),
+            radial-gradient(62% 40% at 8% 10%, rgba(186,206,234,.42) 0%, rgba(186,206,234,0) 76%),
+            radial-gradient(56% 38% at 94% 6%, rgba(228,209,216,.28) 0%, rgba(228,209,216,0) 74%),
+            radial-gradient(70% 44% at 86% 96%, rgba(201,143,116,.12) 0%, rgba(201,143,116,0) 76%),
+            linear-gradient(178deg,#f8fbff 0%,#ecf3fb 40%,#dde8f6 70%,#cfdcf0 100%) !important;
+        }
+        #amSplashLayer::before{
+          display:block !important;content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+          background:
+            radial-gradient(46% 32% at 20% 16%, rgba(255,255,255,.62) 0%, rgba(255,255,255,0) 74%),
+            radial-gradient(42% 30% at 82% 12%, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 72%),
+            radial-gradient(54% 38% at 72% 78%, rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 74%);
+          filter:blur(3px);
+          animation:amMist 18s ease-in-out infinite alternate !important;
+        }
+        #amSplashLayer::after{
+          background:radial-gradient(124% 88% at 50% 56%, rgba(255,255,255,0) 52%, rgba(142,167,201,.26) 100%) !important;
+          z-index:2;
+        }
+        #amSplashLayer .am2-grain{z-index:3 !important;mix-blend-mode:soft-light !important;opacity:.05 !important;}
+        #amSplashLayer .am-bok{opacity:.42 !important;filter:blur(26px) !important;z-index:1 !important;}
+        #amSplashLayer .am-sheen{z-index:1 !important;opacity:.42 !important;mix-blend-mode:normal !important;}
+        #amSplashLayer .am-frame{z-index:4 !important;border-color:rgba(124,148,186,.18) !important;}
+        #amSplashLayer .am-mid{top:45.5% !important;z-index:4;}
+        #amSplashLayer .am2-halo{
+          width:min(130vw,560px) !important;height:min(130vw,560px) !important;
+          background:radial-gradient(circle,rgba(255,255,255,.8) 0%,rgba(255,255,255,.24) 44%,rgba(255,255,255,0) 72%) !important;
+          filter:blur(20px) !important;
+        }
+        #amSplashLayer .am-tile{
+          width:66px !important;height:66px !important;border-radius:21px !important;
+          box-shadow:0 22px 36px -18px rgba(58,78,112,.42),0 0 0 1px rgba(255,255,255,.6) inset,0 0 0 8px rgba(255,255,255,.4) !important;
+          opacity:1 !important;
+        }
+        #amSplashLayer .am-word{
+          margin-top:24px !important;font-size:36px !important;letter-spacing:.34em !important;
+          color:#26314a !important;
+          text-shadow:0 1px 0 rgba(255,255,255,.9),0 12px 30px rgba(112,138,178,.22) !important;
+        }
+        #amSplashLayer .am2-rule{
+          background:linear-gradient(90deg,rgba(201,143,116,0),#c1856a 50%,rgba(201,143,116,0)) !important;
+          height:1.5px !important;margin-top:22px !important;
+        }
+        #amSplashLayer .am2-tag{color:rgba(66,88,124,.62) !important;margin-top:16px !important;}
+        #amSplashLayer .am-enter{color:rgba(66,88,124,.52) !important;z-index:4;bottom:16% !important;}
+        #amSplashLayer .am-enter::after{background:linear-gradient(90deg,rgba(96,118,154,0),rgba(96,118,154,.45),rgba(96,118,154,0)) !important;}
+        #amSplashLayer .am-bar{bottom:7.6% !important;background:rgba(96,116,150,.14) !important;z-index:4;}
+        #amSplashLayer .am-bar i{background:linear-gradient(90deg,rgba(193,133,106,.9),#8fa6c8) !important;}
 </style>
 </head>
 <body>
@@ -7157,7 +7440,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v87 · 12-28 17:08';
+    var LQ_BUILD = 'v91 · 12-28 17:36';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -10923,6 +11206,14 @@
         </div>
     </div>
         <div class="am-splash" id="amSplashLayer">
+          <img class="am-bg" src="img/amour-splash.jpg" alt="">
+          <div class="am-scrim"></div>
+
+          <div class="am-enter">E N T E R</div>
+
+          <div class="am-frame"></div>
+          <i class="am-sheen"></i><i class="am-bok b1"></i><i class="am-bok b2"></i><i class="am-bok b3"></i><i class="am-bok b4"></i>
+
             <div class="am2-grain"></div>
             <div class="am2-halo"></div>
             <div class="am-mid">
@@ -13931,7 +14222,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v87';
+    var MY = 'v91';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
