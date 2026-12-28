@@ -3665,6 +3665,23 @@
 .lqst-page-hd .lqst-page-ds{ font-size:11px; color:#a09484; margin-left:auto; }
 .lqst-row .lqst-go{ color:#c3b7a4; font-size:15px; flex:0 0 auto; }
 
+/* ——— 关键：搬进来的原站面板内部不许再有自己的滚动条，否则手势被吞、翻不到底 ——— */
+#lqAvBody{
+  overflow-y:auto !important; overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch !important;
+  touch-action:pan-y !important; overscroll-behavior:contain;
+}
+#lqAvBody .modal.lq-inline,
+#lqAvBody .modal.lq-inline .modal-content,
+#lqAvBody .modal.lq-inline div,
+#lqAvBody .modal.lq-inline main,
+#lqAvBody .modal.lq-inline section,
+#lqAvBody .modal.lq-inline ul,
+#lqAvBody .modal.lq-inline form{
+  overflow:visible !important; max-height:none !important; touch-action:pan-y !important;
+}
+#lqAvBody .modal.lq-inline .cs-panel{ overflow:visible !important; max-height:none !important; height:auto !important; }
+
 /* ——— LQSET-V2：设置页按「一条一行」重排 ——— */
 .lqst-sec{ margin:10px 0 22px; }
 .lqst-sec:empty{ display:none; }
@@ -5208,7 +5225,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v49 · 12-28 11:58';
+    var LQ_BUILD = 'v50 · 12-28 12:10';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -5632,6 +5649,59 @@
             setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
         });
     }
+
+    /* ——— 设置页上下滑动的兜底：内层划不动时把手势交给整页，并且滑完不误触 ——— */
+    (function () {
+        var b = document.getElementById('lqAvBody');
+        if (!b) return;
+        var sy = 0, startTop = 0, dragging = false, moved = 0, lastMove = 0;
+
+        function innerScroller(el) {
+            while (el && el !== b) {
+                var cs = getComputedStyle(el);
+                if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') &&
+                    el.scrollHeight > el.clientHeight + 2) return el;
+                el = el.parentElement;
+            }
+            return null;
+        }
+
+        b.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1) { dragging = false; return; }
+            var t = e.target;
+            if (t && t.closest && t.closest('input,select,textarea')) { dragging = false; return; }
+            dragging = true; moved = 0;
+            sy = e.touches[0].clientY;
+            startTop = b.scrollTop;
+        }, { passive: true });
+
+        b.addEventListener('touchmove', function (e) {
+            if (!dragging || e.touches.length !== 1) return;
+            var y = e.touches[0].clientY;
+            var dy = sy - y;
+            if (Math.abs(dy) < 4) return;
+            moved = Math.max(moved, Math.abs(dy));
+            lastMove = Date.now();
+            var lim = innerScroller(e.target);
+            if (lim) {
+                var atTop = lim.scrollTop <= 1;
+                var atBot = lim.scrollTop + lim.clientHeight >= lim.scrollHeight - 1;
+                if (!(dy > 0 && atBot) && !(dy < 0 && atTop)) return;   /* 内层还能滚，交给它 */
+            }
+            if (e.cancelable) e.preventDefault();
+            b.scrollTop = startTop + dy;
+        }, { passive: false });
+
+        b.addEventListener('touchend', function () { dragging = false; }, { passive: true });
+
+        /* 刚滑过就抬手的那一下不算点击，避免误触下面的开关 */
+        b.addEventListener('click', function (e) {
+            if (moved > 12 && Date.now() - lastMove < 320) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+        }, true);
+    })();
 
     function lqPurge() {
         try { loveqToast('正在清理缓存…', 'info', 1600); } catch (e) {}
@@ -11055,7 +11125,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v49';
+    var MY = 'v50';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11100,6 +11170,9 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
 
 
 
