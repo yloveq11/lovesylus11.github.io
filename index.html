@@ -64,7 +64,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=64">
+    <link rel="stylesheet" href="css/skin-paper.css?v=65">
 
     <style id="css-live-preview-style">
 </style>
@@ -1381,7 +1381,23 @@
         if (fab) { fab.classList.add('on'); placeFab(); }
         try { sessionStorage.setItem('q2_desk_seen', '1'); } catch (e) {}
         armBack();
+        lqChatToBottom();
     }
+
+    /* 打开聊天时别停在最上面，直接跳到最新那句话 */
+    function lqChatToBottom() {
+        var cc = document.getElementById('chat-container');
+        if (!cc) return;
+        cc.style.scrollBehavior = 'auto';
+        cc.scrollTop = cc.scrollHeight;
+        requestAnimationFrame(function () {
+            if (cc) cc.scrollTop = cc.scrollHeight;
+        });
+        setTimeout(function () { if (cc) cc.scrollTop = cc.scrollHeight; }, 120);
+        setTimeout(function () { if (cc) cc.scrollTop = cc.scrollHeight; }, 420);
+        setTimeout(function () { if (cc) cc.scrollTop = cc.scrollHeight; }, 900);
+    }
+    window.lqChatToBottom = lqChatToBottom;
 
     /* 回到桌面：不刷新、不重新加载 */
     window.loveqShowDesk = loveqShowDesk;
@@ -7188,6 +7204,54 @@
             if (stTimer) return;
             stTimer = setTimeout(function () { stTimer = null; syncDots(); }, 90);
         }, { passive: true });
+
+        /* 图标/小组件是 touch-action:none，从它们上面起手时原生滚不动，
+           这里自己接管横向翻页；长按拖动组件时不抢 */
+        var pv = { on: false, own: false, sx: 0, sy: 0, sl: 0, moving: false, t: 0 };
+        pagesEl.addEventListener('pointerdown', function (e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            pv.on = true;
+            pv.moving = false;
+            pv.sx = e.clientX; pv.sy = e.clientY;
+            pv.sl = pagesEl.scrollLeft;
+            pv.own = !!(e.target.closest && e.target.closest('.lq-wg-wrap, .lq-app, .lq-grid'));
+            pv.t = Date.now();
+        }, { passive: true });
+
+        pagesEl.addEventListener('pointermove', function (e) {
+            if (!pv.on) return;
+            if (typeof draggingEl !== 'undefined' && draggingEl) { pv.on = false; return; }
+            var dx = e.clientX - pv.sx, dy = e.clientY - pv.sy;
+            if (!pv.moving) {
+                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                    pv.moving = true;
+                    pagesEl.style.scrollSnapType = 'none';
+                } else if (Math.abs(dy) > 14) {
+                    pv.on = false;
+                    return;
+                } else {
+                    return;
+                }
+            }
+            if (!pv.moving) return;
+            pagesEl.scrollLeft = pv.sl - dx;
+        }, { passive: true });
+
+        function endSwipe() {
+            if (!pv.on) return;
+            var moved = pv.moving;
+            pv.on = false;
+            pv.moving = false;
+            pagesEl.style.scrollSnapType = '';
+            if (!moved) return;
+            var w = pagesEl.clientWidth || 1;
+            var idx = Math.round(pagesEl.scrollLeft / w);
+            idx = Math.max(0, Math.min(desk.pages - 1, idx));
+            scrollToPage(idx, true);
+        }
+        pagesEl.addEventListener('pointerup', endSwipe);
+        pagesEl.addEventListener('pointercancel', endSwipe);
+        pagesEl.addEventListener('pointerleave', endSwipe);
     }
 
 
@@ -9778,7 +9842,7 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=29"></script>
+    <script src="js/core.js?v=30"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -9789,7 +9853,7 @@
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=41"></script> 
+    <script src="js/games.js?v=42"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
