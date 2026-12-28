@@ -319,9 +319,9 @@
           backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
           overflow:hidden;color:#2f3339;
         }
-        #loveq-desk-layer .lq-wg-mood{padding:15px 16px;display:flex;gap:16px;align-items:center;min-height:174px;}
+        #loveq-desk-layer .lq-wg-mood{padding:14px 16px;display:flex;gap:16px;align-items:center;min-height:160px;}
         #loveq-desk-layer .lq-wg-polaroid{
-          flex:0 0 auto;width:118px;height:150px;border-radius:16px;background:#fff;
+          flex:0 0 auto;width:106px;height:136px;border-radius:15px;background:#fff;
           box-shadow:0 5px 16px rgba(60,65,73,.10);transform:none;
           padding:0;position:relative;overflow:hidden;
         }
@@ -1132,7 +1132,7 @@
         }
         /* v82：soft mood 左边照片再放大一档，去掉白框/斜角，只留照片本体 */
         #loveq-desk-layer .lq-wg-polaroid.lq-has-img{
-          width:118px;height:150px;padding:0;border-radius:16px;
+          width:106px;height:136px;padding:0;border-radius:15px;
           background-size:cover;background-position:center;
           box-shadow:0 5px 16px rgba(60,65,73,.10);transform:none;
         }
@@ -6909,7 +6909,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v83 · 12-28 16:03';
+    var LQ_BUILD = 'v84 · 12-28 16:06';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9036,9 +9036,10 @@
             g2.appendChild(wrap);
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
-            /* 只显示，不纠正、不回写。组件位置以你拖到的为准，它不会自己动。 */
+            /* 只显示、不纠正，但顶部留一点透气：离屏幕顶至少 14px */
             yy = Math.round(yy / 96) * 96;
             if (yy < 0) yy = 0;
+            if (yy < 14) yy = 14;
             wrap.style.left = Math.round(xx) + 'px';
             wrap.style.top = yy + 'px';
             bindDrag(wrap, 'wg', w.id);
@@ -9482,6 +9483,7 @@
                     x = best;
                 } else { x = 0; }
                 y = Math.round(y / 96) * 96;
+                if (y < 14) y = 14;
             }
             else {
                 x = Math.max(0, Math.min(Math.round(x / cw) * cw, cw * 3));
@@ -13629,7 +13631,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v83';
+    var MY = 'v84';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
