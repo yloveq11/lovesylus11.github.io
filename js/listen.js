@@ -29,6 +29,7 @@
         waitUntil: 0,
         togetherStart: 0,
         inviteSec: 30,
+        veil: 48,
         songs: [
             { n: '夜色', a: '一起听', id: '33894312', pic: '' }
         ]
@@ -67,6 +68,8 @@
     for (var dk in DEF) { if (!(dk in LS)) LS[dk] = DEF[dk]; }
     if (!Array.isArray(LS.songs) || !LS.songs.length) LS.songs = DEF.songs.slice();
     if (LS.inviteSec !== 60) LS.inviteSec = 30;
+    if (!isFinite(Number(LS.veil))) LS.veil = DEF.veil;
+    LS.veil = Math.max(0, Math.min(100, Math.round(Number(LS.veil))));
 
     var ACCT = readJSON(AKEY, null);
     if (!ACCT || typeof ACCT !== 'object') ACCT = {};
@@ -174,6 +177,7 @@
             elL.style.backgroundImage = '';
             elL.classList.remove('has-bg');
         }
+        elL.style.setProperty('--lq-ls-veil', String(Math.max(0, Math.min(100, Number(LS.veil))) / 100));
         if (elDrawer) elDrawer.setAttribute('data-lst', t);
     }
 
@@ -1339,6 +1343,14 @@
         }
     }
 
+    function veilHint(v) {
+        v = Number(v) || 0;
+        if (v <= 15) return '几乎没有遮罩，图最清楚；字可能会有点吃力，自己看着调。';
+        if (v <= 40) return '图比较清楚，字也还能看清。想要照片感就停在这一档。';
+        if (v <= 65) return '中间档：图和字都能照顾到，默认就停在这里。';
+        return '遮罩偏重，图会变得很淡，只留一点氛围。';
+    }
+
     function renderSettings() {
         var name = partnerName();
         elDTitle.textContent = '一起听设置';
@@ -1347,7 +1359,10 @@
             + '<div class="lq-ls-sw' + (LS.theme === 'dark' ? ' on' : '') + '" id="lqLsSwDark"><span>夜间模式' + (LS.theme === 'dark' ? '（现在是黑的）' : '（现在是白的）') + '</span><i></i></div>'
             + '<div class="lq-ls-field" style="margin-top:12px"><label>背景图</label><button class="lq-ls-add" id="lqLsBgPick" type="button" style="margin:0;height:36px;border-style:solid">从相册选一张</button></div>'
             + '<button class="lq-ls-add" id="lqLsBgClear" type="button" style="margin-top:8px">恢复默认背景</button>'
-            + '<p class="lq-ls-priv">换背景图之后会自动压一层浅色遮罩，保证字看得清。</p>'
+            + '<div class="lq-ls-field" style="margin-top:12px"><label>背景遮罩</label>'
+            + '<input type="range" min="0" max="100" step="4" id="lqLsVeil" value="' + LS.veil + '">'
+            + '<span id="lqLsVeilV" class="lq-ls-rangeval">' + LS.veil + '%</span></div>'
+            + '<p class="lq-ls-priv" id="lqLsVeilHint">' + veilHint(LS.veil) + '</p>'
             + '<div class="lq-ls-h">双人状态</div>'
             + '<div class="lq-ls-staterow">'
             + '<span class="dot' + (LS.together ? ' on' : '') + '"></span>'
@@ -1405,6 +1420,17 @@
             LS.bg = ''; save(); applyLook();
             toast('已恢复默认背景');
         });
+        var vl = byId('lqLsVeil');
+        var vlv = byId('lqLsVeilV');
+        var vlh = byId('lqLsVeilHint');
+        if (vl) vl.addEventListener('input', function () {
+            LS.veil = Math.max(0, Math.min(100, parseInt(vl.value, 10) || 0));
+            if (vlv) vlv.textContent = LS.veil + '%';
+            if (vlh) vlh.textContent = veilHint(LS.veil);
+            applyLook();
+            save();
+        });
+
         var swAuto = byId('lqLsSwAuto');
         if (swAuto) swAuto.addEventListener('click', function () {
             LS.auto = !LS.auto;

@@ -2393,6 +2393,7 @@
     <style id="lq-listen-style">
         /* ================= 一起听 ================= */
         #loveq-desk-layer .lq-listen{
+            --lq-ls-veil:.48;
             position:absolute; inset:0; z-index:260;
             display:flex; flex-direction:column;
             background:radial-gradient(120% 70% at 18% 0%, #1d2436 0%, rgba(10,13,20,1) 58%, #05070c 100%);
@@ -2405,7 +2406,7 @@
         /* 自定义背景图时压一层遮罩，保证字看得清 */
         #loveq-desk-layer .lq-listen.has-bg::after{
             content:''; position:absolute; inset:0; z-index:1;
-            background:rgba(4,7,14,.66); pointer-events:none;
+            background:rgba(4,7,14,var(--lq-ls-veil,.48)); pointer-events:none;
         }
         /* ===== 日间模式 ===== */
         #loveq-desk-layer .lq-listen[data-lst="light"]{
@@ -2414,12 +2415,12 @@
             color:#1b1f27;
         }
         #loveq-desk-layer .lq-listen[data-lst="light"].has-bg::after{
-            background:rgba(250,251,255,.78);
+            background:rgba(250,251,255,var(--lq-ls-veil,.48));
         }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-stars{ display:none; }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-info b{ color:#1b1f27; }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-info span{ color:rgba(27,31,39,.52); }
-        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-tip{ color:rgba(27,31,39,.58); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-tip{ color:rgba(27,31,39,.72); }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-icobtn{
             background:rgba(27,31,39,.07); color:#1b1f27;
         }
@@ -2436,7 +2437,7 @@
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-dot{
             background:#fff; box-shadow:0 0 0 2px rgba(27,31,39,.2), 0 2px 6px rgba(0,0,0,.16);
         }
-        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-time{ color:rgba(27,31,39,.48); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-time{ color:rgba(27,31,39,.62); }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-ctrl button{ color:rgba(27,31,39,.82); }
         #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-ctrl button.main{
             background:rgba(27,31,39,.07); color:#1b1f27;
@@ -3109,7 +3110,7 @@
             margin:7px 0 0; font-size:10.5px; letter-spacing:.06em;
             color:rgba(255,255,255,.32);
         }
-        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-hint{ color:rgba(27,31,39,.3); }
+        #loveq-desk-layer .lq-listen[data-lst="light"] .lq-ls-hint{ color:rgba(27,31,39,.46); }
         #loveq-desk-layer .lq-ls-bar{ padding-top:10px; }
         #loveq-desk-layer .lq-ls-ctrl{ padding-top:10px; padding-bottom:4px; }
         #loveq-desk-layer .lq-ls-foot{
@@ -6715,7 +6716,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v78 · 12-28 15:02';
+    var LQ_BUILD = 'v79 · 12-28 15:10';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -13269,7 +13270,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v78';
+    var MY = 'v79';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
