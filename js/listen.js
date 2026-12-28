@@ -631,6 +631,17 @@
         if (elInv) elInv.classList.remove('on');
         stopInvTimer();
     }
+    /* 把百分比翻译成“大概多久来一次”，这样调多少心里有数 */
+    function lsLuckHint(v) {
+        v = Math.max(0, Math.min(100, Number(v) || 0));
+        if (v <= 0) return '0% 就是永远不自己来，只能你主动邀。';
+        var gap = Math.round(360000 * (50 / Math.max(1, v))) / 60000;
+        var txt;
+        if (gap >= 60) txt = (gap / 60).toFixed(1).replace('.0', '') + ' 小时';
+        else txt = Math.round(gap) + ' 分钟';
+        return '现在是 ' + v + '%：大约每 ' + txt + ' 最多来一次（不会 20 秒试一次了）。';
+    }
+
     function showPartnerInvite() {
         if (!LS.auto) return;
         if (LS.together || LS.waiting) return;
@@ -638,10 +649,25 @@
         if (elL.classList.contains('on')) return;
         if (elInv && elInv.classList.contains('on')) return;
         if (document.querySelector('#lqAppView.on')) return;
-        if (Date.now() - (window.__lsInvT || 0) < 180000) return;
-        if (Math.random() * 100 > (LS.luck || 0)) return;
+        var _luck = Math.max(0, Math.min(100, LS.luck || 0));
+        if (_luck <= 0) return;
+        /* 中规中矩：一次冷却按概率给，5% ≈ 一小时左右最多一次，50% ≈ 六分钟一次 */
+        var _gap = Math.round(360000 * (50 / Math.max(1, _luck)));
+        if (_gap < 180000) _gap = 180000;
+        if (_gap > 6 * 3600000) _gap = 6 * 3600000;
+        var _last = Math.max(window.__lsInvT || 0, Number(LS.lastInv || 0) || 0);
+        if (Date.now() - _last < _gap) return;
+        if (Math.random() * 100 > _luck) {
+            /* 没中也要等下一轮，避免每 20 秒反复抽 */
+            LS.lastInv = Date.now();
+            window.__lsInvT = Date.now();
+            save();
+            return;
+        }
 
+        LS.lastInv = Date.now();
         window.__lsInvT = Date.now();
+        save();
         paintAvatars();
         var sec = LS.inviteSec === 60 ? 60 : 30;
         var endAt = Date.now() + sec * 1000;
@@ -656,6 +682,8 @@
             if (left <= 0) {
                 hideInvite();
                 window.__lsInvT = Date.now();
+                LS.lastInv = Date.now();
+                save();
                 toast('邀请已经过期了');
             }
         }, 250);
@@ -667,6 +695,8 @@
     function rejectPartnerInvite() {
         hideInvite();
         window.__lsInvT = Date.now();
+        LS.lastInv = Date.now();
+        save();
         toast('你拒绝了这次一起听邀请');
     }
 
@@ -1328,7 +1358,7 @@
             + '<div class="lq-ls-h">互动</div>'
             + '<div class="lq-ls-sw' + (LS.auto ? ' on' : '') + '" id="lqLsSwAuto"><span>' + esc(name) + ' 会主动邀请你</span><i></i></div>'
             + '<div class="lq-ls-field"><label>主动概率</label><input type="range" min="0" max="100" step="5" id="lqLsLuck" value="' + (LS.luck || 0) + '"><span id="lqLsLuckV" class="lq-ls-rangeval">' + (LS.luck || 0) + '%</span></div>'
-            + '<p class="lq-ls-priv">关掉之后 ' + esc(name) + ' 就不会自己来邀你了，只能你主动邀。</p>'
+            + '<p class="lq-ls-priv" id="lqLsLuckHint">' + lsLuckHint(LS.luck || 0) + '</p>'
             + '<div class="lq-ls-h">邀请弹窗停留时间</div>'
             + '<div class="lq-ls-seg" id="lqLsSegInv">'
             + '<button type="button" data-sec="30" class="' + (LS.inviteSec !== 60 ? 'on' : '') + '">30 秒</button>'
@@ -1386,6 +1416,8 @@
         if (lk) lk.addEventListener('input', function () {
             LS.luck = parseInt(lk.value, 10) || 0;
             if (lkv) lkv.textContent = LS.luck + '%';
+            var lkh = byId('lqLsLuckHint');
+            if (lkh) lkh.textContent = lsLuckHint(LS.luck);
             save();
         });
         var seg = byId('lqLsSegInv');

@@ -4020,6 +4020,8 @@
 
 
 
+
+
 <div id="loveq-desk-layer" data-wall="paper">
     <div class="lq-phone">
 
@@ -4446,6 +4448,26 @@
                  +  '<span class="lq-nm">' + nm + '</span></button>';
         }
         g.innerHTML = html;
+        /* 毛玻璃那层 background 带 !important，格子里的预览图也必须 !important 才看得见 */
+        var cells = g.querySelectorAll('.lq-ico-cell');
+        for (var j = 0; j < cells.length; j++) {
+            var kk2 = cells[j].getAttribute('data-ick');
+            var uu2 = kk2 ? ICONS[kk2] : '';
+            var tl2 = cells[j].querySelector('.lq-tile');
+            if (!tl2) continue;
+            if (uu2) {
+                var pp2 = icoPos(kk2);
+                tl2.style.setProperty('background-image', 'url("' + uu2 + '")', 'important');
+                tl2.style.setProperty('background-size', 'cover', 'important');
+                tl2.style.setProperty('background-position', pp2[0] + '% ' + pp2[1] + '%', 'important');
+                var sv2 = tl2.querySelector('svg');
+                if (sv2) sv2.style.setProperty('opacity', '0', 'important');
+            } else {
+                tl2.style.removeProperty('background-image');
+                var sv3 = tl2.querySelector('svg');
+                if (sv3) sv3.style.removeProperty('opacity');
+            }
+        }
     }
 
     /* 装扮面板打开时刷新 */
@@ -4511,7 +4533,7 @@
         if (vy) vy.textContent = Math.round(y) + '%';
         paintIcons();
         var cell = document.querySelector('.lq-ico-cell[data-ick="' + ICO_FOCUS + '"] .lq-tile');
-        if (cell) cell.style.backgroundPosition = x + '% ' + y + '%';
+        if (cell) cell.style.setProperty('background-position', x + '% ' + y + '%', 'important');
     }
     window.showIcoPos = showIcoPos;
     document.addEventListener('input', function (e) {
@@ -5368,7 +5390,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v54 · 12-28 16:40';
+    var LQ_BUILD = 'v55 · 12-28 17:25';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -11408,7 +11430,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v54';
+    var MY = 'v55';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11453,6 +11475,9 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
 
 
 
