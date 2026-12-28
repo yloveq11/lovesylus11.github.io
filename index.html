@@ -7619,7 +7619,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v98 · 12-28 18:58';
+    var LQ_BUILD = 'v99 · 12-28 19:14';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -13142,7 +13142,7 @@
         </div>
     </div>
 
-    <input type="file" id="import-replies-input" accept=".json" style="display: none;">
+    <input type="file" id="import-replies-input" accept=".json,.txt,text/plain,application/json" style="display: none;">
     <input type="file" id="background-input" class="file-input" accept="image/*">
     <input type="file" id="import-input" class="file-input" accept=".json">
     <input type="file" id="sticker-file-input" class="file-input" accept="image/*" multiple>
@@ -14438,7 +14438,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v98';
+    var MY = 'v99';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {

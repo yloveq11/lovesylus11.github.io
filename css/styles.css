@@ -4804,11 +4804,37 @@
             background-color: var(--primary-bg);
             display: flex;
             flex-direction: column;
-            max-height: 80vh;
             padding: 0;
-            height: 90vh; 
-            max-height: 90vh; 
+            height: 86dvh;
+            max-height: 86dvh;
         }
+        /* 字卡库最吃性能：整屏毛玻璃模糊在手机上会卡成幻灯片，这里专门关掉 */
+        #custom-replies-modal.modal {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background-color: rgba(14,20,34,0.42) !important;
+            animation-duration: .18s !important;
+        }
+        #custom-replies-modal .content-list-area {
+            padding-bottom: 26px !important;
+            contain: content;
+        }
+        .rl-empty-hint {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 44px 26px; gap: 12px; text-align: center; color: var(--text-secondary);
+            grid-column: 1 / -1;
+        }
+        .rl-empty-hint .rl-eh-t {
+            font-size: 14.5px; font-weight: 600; color: var(--text-primary); opacity: .78;
+        }
+        .rl-empty-hint .rl-eh-s { font-size: 12.5px; line-height: 1.8; opacity: .7; }
+        .rl-empty-hint .rl-eh-btns { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+        .rl-empty-hint .rl-eh-btn {
+            padding: 9px 18px; border-radius: 22px; border: 1.5px solid var(--accent-color);
+            background: transparent; color: var(--accent-color); font-size: 13px; font-weight: 600;
+            font-family: var(--font-family); cursor: pointer;
+        }
+        .rl-empty-hint .rl-eh-btn.primary { background: var(--accent-color); color: #fff; }
 
 
         #custom-replies-modal .modal-title {

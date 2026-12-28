@@ -162,9 +162,10 @@ function _renderListContentOnly() {
     const filtered = q ? itemsToRender.filter(item => item.toLowerCase().includes(q)) : itemsToRender;
 
     if (filtered.length === 0) {
-        const empty = document.createElement('div');
-        empty.innerHTML = renderEmptyState(q ? `未找到 "${q}"` : '列表空空如也');
-        list.appendChild(empty.firstElementChild || empty);
+        const isCustom = currentMajorTab === 'reply' && currentSubTab === 'custom';
+        list.innerHTML = isCustom ? renderEmptyHint(q)
+            : renderEmptyState(q ? `未找到 "${q}"` : '列表空空如也');
+        if (isCustom) _bindEmptyHint(list);
         return;
     }
 
@@ -250,7 +251,9 @@ function renderReplyLibrary() {
     let filtered = q ? itemsToRender.filter(item => item.toLowerCase().includes(q)) : itemsToRender;
 
     if (filtered.length === 0) {
-        list.innerHTML = renderEmptyState(q ? `未找到"${q}"` : '列表空空如也');
+        list.innerHTML = (currentMajorTab === 'reply' && currentSubTab === 'custom')
+            ? renderEmptyHint(q) : renderEmptyState(q ? `未找到"${q}"` : '列表空空如也');
+        if (currentMajorTab === 'reply' && currentSubTab === 'custom') _bindEmptyHint(list);
         return;
     }
 
@@ -1401,6 +1404,62 @@ function renderEmptyState(text) {
     </div>`;
 }
 
+function renderEmptyHint(q) {
+    if (q) return renderEmptyState(`没有找到「${q}」`);
+    return `
+    <div class="rl-empty-hint">
+        <div class="rl-eh-t">字卡库还是空的</div>
+        <div class="rl-eh-s">可以导入你自己的字卡文件（.txt 或 .json）<br>TXT 一行一句，用【分组名】单独一行来分好组</div>
+        <div class="rl-eh-btns">
+            <button class="rl-eh-btn primary" id="rl-eh-import">导入字卡</button>
+            <button class="rl-eh-btn" id="rl-eh-add">手动新增</button>
+        </div>
+    </div>`;
+}
+
+function _bindEmptyHint(scope) {
+    const el = scope || document;
+    const imp = el.querySelector('#rl-eh-import');
+    if (imp) imp.onclick = () => {
+        const input = document.getElementById('import-replies-input');
+        if (input) input.click();
+        else showNotification('找不到导入入口，请刷新页面', 'error');
+    };
+    const add = el.querySelector('#rl-eh-add');
+    if (add) add.onclick = () => {
+        const b = document.getElementById('add-custom-reply');
+        if (b) b.click();
+    };
+}
+
+/** 纯文本字卡：一行一句；【组名】/## 组名/组名： 单独一行作为分组标记 */
+function _parseTXTReplies(text) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n');
+    const items = [];
+    const groups = [];
+    let cur = null;
+    let gid = 1;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('//')) continue;
+        let gname = null;
+        let mm = line.match(/^[【\[](.{1,30}?)[】\]]$/);
+        if (mm) gname = mm[1].trim();
+        if (!gname) { mm = line.match(/^#{1,3}\s*(.{1,30})$/); if (mm) gname = mm[1].trim(); }
+        if (!gname) { mm = line.match(/^(.{1,20}?)[：:]$/); if (mm) gname = mm[1].trim(); }
+        if (gname) {
+            cur = { id: gid, name: gname, color: GROUP_COLORS[(gid - 1) % GROUP_COLORS.length], items: [] };
+            groups.push(cur);
+            gid++;
+            continue;
+        }
+        items.push(line);
+        if (cur) cur.items.push(line);
+    }
+    return { customReplies: items, customReplyGroups: groups };
+}
+
 function _showExportUI() {
     // 读取公告数据（localStorage）
     let _annCustomData = {};
@@ -2274,12 +2333,17 @@ function initReplyLibraryListeners() {
             if (file.size > 50 * 1024 * 1024) { showNotification('文件过大', 'error'); return; }
             const reader = new FileReader();
             reader.onload = ev => {
-                let data;
-                try {
-                    data = _parseFlexibleJSON(ev.target.result);
-                } catch {
-                    showNotification('文件解析失败，请检查文件格式', 'error');
-                    return;
+                const raw = String(ev.target.result || '');
+                let data = null;
+                try { data = _parseFlexibleJSON(raw); } catch (_) { data = null; }
+                if (!data || typeof data !== 'object') {
+                    // 不是 JSON，就按纯文本字卡解析（一行一句 /【分组名】）
+                    const txt = _parseTXTReplies(raw);
+                    if (!txt.customReplies.length) {
+                        showNotification('文件里没读到字卡，检查是不是空文件或格式不对', 'error');
+                        return;
+                    }
+                    data = txt;
                 }
                 data = _normalizeImportData(data);
                 _showImportUI(data);
