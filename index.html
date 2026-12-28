@@ -1408,6 +1408,27 @@
         }
         #lqAvBody .lqst-in:focus{ border-color:rgba(201,168,106,.65); background:#fff; }
 
+        /* 图片按你调的位置显示，不再一律居中裁 */
+        .lq-wg[style*="background-image"],
+        .lq-wg [style*="background-image"]{
+            background-position: var(--wgp, 50% 50%) !important;
+            background-size: cover !important;
+        }
+
+        /* 编辑器里的实时预览 */
+        #lqEdBody .lq-ed-prevbox{
+            margin:0 0 12px; padding:10px 10px 4px; border-radius:16px;
+            background:rgba(28,32,42,.06); border:1px solid rgba(160,140,110,.16);
+        }
+        #lqEdBody .lq-ed-prev{ position:relative; width:100%; display:block; overflow:hidden; height:170px; }
+        #lqEdBody .lq-ed-prev .lq-wg-wrap{
+            position:static !important; left:auto !important; top:auto !important;
+            width:340px !important; max-width:none !important; margin:0 !important;
+            display:block !important; transform-origin:0 0 !important;
+        }
+        #lqEdBody .lq-ed-prev .lq-wg-edit,
+        #lqEdBody .lq-ed-prev .lq-wg-close{ display:none !important; }
+
         @media (prefers-reduced-motion:reduce){
             #loveq-desk-layer *{transition:none!important;animation:none!important;}
         }
@@ -5225,7 +5246,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v51 · 12-28 12:22';
+    var LQ_BUILD = 'v52 · 12-28 14:40';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -6642,6 +6663,11 @@
         function cAttr(w) {
             var head = (w && w.c) ? ' data-c="' + w.c + '"' : '';
             var deco = (w && w.c) ? ('--wg-c:' + w.c + ';') : '';
+            var fx = (w && w.fpx != null && w.fpx !== '') ? Number(w.fpx) : 50;
+            var fy = (w && w.fpy != null && w.fpy !== '') ? Number(w.fpy) : 50;
+            if (!isFinite(fx)) fx = 50;
+            if (!isFinite(fy)) fy = 50;
+            deco += '--wgp:' + fx + '% ' + fy + '%;';
             return head + ' style="' + deco + '--wg-op:' + lqOp(w) + '"';
         }
         function wgInnerNew(w) {
@@ -7712,7 +7738,7 @@
         var sp = ED_SPEC[w.type] || ED_SPEC.mood;
         var body = document.getElementById('lqEdBody');
         if (!body) return;
-        var html = '';
+        var html = '<div class="lq-ed-prevbox"><div class="lq-ed-prev" id="lqEdPrev"></div></div>';
         if (sp.imgs) {
             html += '<div class="lq-ed-imgs">';
             for (var i = 1; i <= sp.imgs; i++) {
@@ -7733,6 +7759,20 @@
             html += '<label class="lq-ed-field"><span>' + label + '</span><input data-fk="' + k + '" value="'
                 + String(val).replace(/"/g, '&quot;') + '"></label>';
         }
+        if (sp.imgs) {
+            var _fx = (w.fpx != null && w.fpx !== '') ? Math.round(Number(w.fpx)) : 50;
+            var _fy = (w.fpy != null && w.fpy !== '') ? Math.round(Number(w.fpy)) : 50;
+            if (!isFinite(_fx)) _fx = 50;
+            if (!isFinite(_fy)) _fy = 50;
+            html += '<label class="lq-ed-field"><span>图片位置 · 左右 <b id="lqFxVal">' + _fx + '%</b></span>'
+                + '<input type="range" min="0" max="100" step="2" id="lqEdFx" value="' + _fx + '"'
+                + ' oninput="var t=document.getElementById(\'lqFxVal\');if(t)t.textContent=this.value+\'%\';">'
+                + '</label>';
+            html += '<label class="lq-ed-field"><span>图片位置 · 上下 <b id="lqFyVal">' + _fy + '%</b></span>'
+                + '<input type="range" min="0" max="100" step="2" id="lqEdFy" value="' + _fy + '"'
+                + ' oninput="var t=document.getElementById(\'lqFyVal\');if(t)t.textContent=this.value+\'%\';">'
+                + '</label>';
+        }
         var _opv = Math.round(lqOp(w) * 100);
         html += '<label class="lq-ed-field lq-ed-op"><span>透明度 <b id="lqOpVal">' + _opv + '%</b></span>'
             + '<input type="range" min="20" max="100" step="5" data-fk="op" value="' + _opv + '"'
@@ -7747,7 +7787,63 @@
             html = '<p class="lq-wg-tip">这个卡片不用设置，直接就是时钟/心跳线</p>';
         }
         body.innerHTML = html;
+
+        /* 任何一项一改，上面的预览立刻跟着变 */
+        body.oninput = function () { if (window.lqEdRefresh) window.lqEdRefresh(); };
+        body.onchange = function () { if (window.lqEdRefresh) window.lqEdRefresh(); };
+        if (window.lqEdRefresh) window.lqEdRefresh();
     }
+
+    /* 用当前编辑器里的值拼一张临时卡片，用来实时预览 */
+    function lqEdTmp() {
+        var w0 = null;
+        for (var i = 0; i < widgets.length; i++) if (widgets[i].id === edId) w0 = widgets[i];
+        if (!w0) return null;
+        var t = JSON.parse(JSON.stringify(w0));
+        var body = document.getElementById('lqEdBody');
+        if (body) {
+            var fs = body.querySelectorAll('[data-fk]');
+            for (var j = 0; j < fs.length; j++) {
+                var k = fs[j].getAttribute('data-fk');
+                t[k] = fs[j].value;
+            }
+        }
+        if (imgPending[1]) t.img = imgPending[1];
+        if (imgPending[2]) t.img2 = imgPending[2];
+        if (imgPending[3]) t.img3 = imgPending[3];
+        var fx = document.getElementById('lqEdFx'), fy = document.getElementById('lqEdFy');
+        if (fx) t.fpx = fx.value;
+        if (fy) t.fpy = fy.value;
+        var dt = document.getElementById('lqEdDate');
+        if (dt) t.date = dt.value;
+        return t;
+    }
+
+    window.lqEdRefresh = function () {
+        var box = document.getElementById('lqEdPrev');
+        if (!box) return;
+        var t = lqEdTmp();
+        if (!t) return;
+        var half = (SIZE[t.type] === 'half');
+        box.innerHTML = '<div class="lq-wg-wrap ' + (half ? 'lq-half' : 'lq-full') + '">'
+            + wgInner(t) + '</div>';
+        /* 按真实手机宽度画，再整体缩到框里，保证所见即所得 */
+        var wrap = box.firstElementChild;
+        if (!wrap) return;
+        wrap.style.setProperty('width', '340px', 'important');
+        var natW = wrap.offsetWidth || 340;
+        var natH = wrap.offsetHeight || 180;
+        var bw = (box.parentNode ? box.parentNode.clientWidth : 0) || 340;
+        var zoom = bw / natW;
+        if (!(zoom > 0)) zoom = 1;
+        if (zoom > 1) zoom = 1;
+        var maxH = 168;
+        if (natH * zoom > maxH) zoom = maxH / natH;
+        wrap.style.zoom = zoom;
+        var shownW = natW * zoom;
+        wrap.style.marginLeft = Math.max(0, Math.round((bw - shownW) / 2)) + 'px';
+        box.style.height = Math.max(90, Math.ceil(natH * zoom) + 6) + 'px';
+    };
 
     function openEditor(id) {
         var w = null;
@@ -7806,6 +7902,9 @@
                     }
                     var dt = document.getElementById('lqEdDate');
                     if (dt) wd.date = dt.value;
+                    var fxEl = document.getElementById('lqEdFx'), fyEl = document.getElementById('lqEdFy');
+                    if (fxEl) wd.fpx = fxEl.value;
+                    if (fyEl) wd.fpy = fyEl.value;
                     if (imgPending[1]) wd.img = imgPending[1];
                     if (imgPending[2]) wd.img2 = imgPending[2];
                     if (imgPending[3]) wd.img3 = imgPending[3];
@@ -7863,7 +7962,15 @@
     }
     function newWidget(type) {
         var t = TPL[type] || TPL.mood;
-        var cur = curPage();
+        var here = curPage();
+        /* 放到最后一页，尽量不动你现在这一页的布局 */
+        var cur = Math.max(0, (desk.pages || 1) - 1);
+        if (cur === here) {
+            desk.pages = (desk.pages || 1) + 1;
+            buildPages();
+            writeJSON(PKEY, desk);
+            cur = desk.pages - 1;
+        }
         var maxB = 0;
         var g = pageGrid(cur) || pageGrid(0);
         if (g) {
@@ -7904,6 +8011,14 @@
         try { lqHealWidgets(); } catch (e0) {}
         setTimeout(function () {
             try { scrollToPage(w.p, false); } catch (e1) {}
+            try {
+                var tt = document.getElementById('lqToast');
+                if (tt) {
+                    tt.textContent = '新组件放在第 ' + (w.p + 1) + ' 页了';
+                    tt.classList.add('on');
+                    setTimeout(function () { tt.classList.remove('on'); }, 1800);
+                }
+            } catch (e2) {}
             var el0 = document.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
             if (el0) {
                 el0.classList.add('lq-new');
@@ -11167,7 +11282,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v51';
+    var MY = 'v52';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11212,6 +11327,27 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
