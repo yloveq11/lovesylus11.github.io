@@ -747,7 +747,7 @@ function _showMoodImportPicker(data) {
 
     const overlay = document.createElement('div');
     overlay.style.cssText = `
-        position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.6);
+        position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);
         backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;
     `;
     overlay.innerHTML = `

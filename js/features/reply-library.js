@@ -81,30 +81,22 @@ const ICONS = {
     s.id = 'rl-shared-styles';
     s.textContent = `
         .rl-card {
-            display:flex;align-items:flex-start;gap:0;padding:12px 14px 12px 17px;
-            border-radius:14px;border:1px solid rgba(137,148,167,.20);
-            background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.88));
-            margin-bottom:8px;
-            transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
-            position:relative;overflow:hidden;
-            box-shadow:0 1px 2px rgba(45,48,55,.03),0 4px 12px rgba(45,48,55,.035);
+            display:flex;align-items:flex-start;gap:0;padding:11px 13px;
+            border-radius:12px;border:1.5px solid var(--border-color);
+            background:var(--secondary-bg);margin-bottom:7px;
+            transition:all 0.18s;position:relative;overflow:hidden;
         }
-        .rl-card::before {
-            content:'';position:absolute;left:0;top:11px;bottom:11px;width:3px;
-            border-radius:0 3px 3px 0;
-            background:linear-gradient(180deg,rgba(var(--accent-color-rgb,180,140,100),.55),rgba(var(--accent-color-rgb,180,140,100),.18));
-        }
-        .rl-card:hover { border-color:rgba(var(--accent-color-rgb,180,140,100),.45);transform:translateY(-1px);box-shadow:0 2px 4px rgba(45,48,55,.04),0 8px 20px rgba(45,48,55,.07); }
-        .rl-card.rl-selected { border-color:var(--accent-color);background:rgba(var(--accent-color-rgb,180,140,100),0.10);box-shadow:0 0 0 2px rgba(var(--accent-color-rgb,180,140,100),.14); }
+        .rl-card:hover { border-color:var(--accent-color);transform:translateY(-1px);box-shadow:0 3px 12px rgba(0,0,0,0.08); }
+        .rl-card.rl-selected { border-color:var(--accent-color);background:rgba(var(--accent-color-rgb,180,140,100),0.08); }
         .rl-card-actions {
-            display:flex;gap:2px;margin-left:auto;flex-shrink:0;padding-left:6px;
+            display:flex;gap:3px;margin-left:auto;flex-shrink:0;padding-left:8px;
             opacity:0;transition:opacity 0.18s;align-items:center;
         }
         .rl-card:hover .rl-card-actions { opacity:1; }
         @media (hover:none) { .rl-card-actions { opacity:1; } }
         .rl-act-btn {
-            width:27px;height:27px;border-radius:8px;border:1px solid transparent;
-            background:rgba(255,255,255,.55);color:var(--text-secondary);cursor:pointer;
+            width:28px;height:28px;border-radius:8px;border:none;
+            background:transparent;color:var(--text-secondary);cursor:pointer;
             display:flex;align-items:center;justify-content:center;transition:all 0.15s;
             flex-shrink:0;
         }
@@ -130,59 +122,6 @@ const ICONS = {
             width:18px;height:18px;border-radius:5px;flex-shrink:0;margin-top:1px;
             display:flex;align-items:center;justify-content:center;transition:all 0.15s;
         }
-        /* 工具条（原先进来一次就重注入一份 <style>，现在统一放这里） */
-        .gfp-btn {
-            display:inline-flex;align-items:center;white-space:nowrap;
-            padding:5px 12px;border-radius:20px;border:1.5px solid var(--border-color);
-            background:var(--primary-bg);color:var(--text-secondary);
-            font-size:12px;cursor:pointer;font-family:var(--font-family);
-            transition:all 0.18s;flex-shrink:0;gap:2px;
-        }
-        .gfp-btn:hover { border-color:var(--accent-color);color:var(--accent-color); }
-        .gfp-btn.gfp-active { background:var(--accent-color);border-color:var(--accent-color);color:#fff; }
-        .gfp-btn.gfp-disabled { opacity:0.55; }
-        .gfp-count { font-size:10px;opacity:0.7;margin-left:2px; }
-        .toolbar-icon-btn {
-            width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border-color);
-            background:var(--primary-bg);color:var(--text-secondary);cursor:pointer;
-            display:flex;align-items:center;justify-content:center;transition:all 0.18s;
-            flex-shrink:0;
-        }
-        .toolbar-icon-btn:hover { border-color:var(--accent-color);color:var(--accent-color); }
-        .toolbar-icon-btn.active { background:var(--accent-color);border-color:var(--accent-color);color:#fff; }
-        .toolbar-icon-btn.toolbar-text-btn { width:auto;padding:0 10px;gap:5px;font:600 12px/1 var(--font-family); }
-        .toolbar-add-btn {
-            display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;
-            border-radius:10px;border:none;cursor:pointer;flex-shrink:0;
-            background:var(--accent-color);color:#fff;
-            font:600 12px/1 var(--font-family);
-            box-shadow:0 4px 12px rgba(var(--accent-color-rgb,180,140,100),.24);
-        }
-        .toolbar-add-btn:active { transform:scale(.97); }
-        .toolbar-row { display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap;row-gap:6px;border-bottom:1px solid var(--border-color); }
-        .toolbar-row::-webkit-scrollbar { display:none; }
-        .batch-act-pill {
-            display:inline-flex;align-items:center;gap:4px;
-            padding:5px 11px;border-radius:20px;border:1.5px solid var(--border-color);
-            background:var(--primary-bg);color:var(--text-primary);
-            font-size:12px;cursor:pointer;font-family:var(--font-family);transition:all 0.18s;
-        }
-        .batch-act-pill:hover { border-color:var(--accent-color);color:var(--accent-color); }
-        .batch-act-danger { border-color:rgba(239,68,68,.3);color:#ef4444; }
-        .batch-act-danger:hover { background:rgba(239,68,68,.08); }
-        .batch-act-disabled { opacity:0.4;pointer-events:none; }
-        .search-input-line {
-            display:flex;align-items:center;gap:8px;padding:8px 15px;
-            border-bottom:1px solid var(--border-color);animation:slideDown 0.18s ease;
-        }
-        @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
-        .search-input-line input {
-            flex:1;padding:7px 12px;border:1.5px solid var(--border-color);
-            border-radius:10px;background:var(--secondary-bg);color:var(--text-primary);
-            font-size:13px;font-family:var(--font-family);outline:none;transition:border 0.18s;
-        }
-        .search-input-line input:focus { border-color:var(--accent-color); }
-        .group-filter-pills::-webkit-scrollbar { display:none; }
     `;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -272,9 +211,7 @@ function renderReplyLibrary() {
                 _activeGroupFilter = null;
                 _searchVisible = false;
                 _searchQuery = '';
-                /* 先让点击态画出来，再在下一帧重建列表，切换不顿 */
-                if (typeof renderReplyLibraryRaf === 'function') renderReplyLibraryRaf();
-                else renderReplyLibrary();
+                renderReplyLibrary();
             });
         });
     }
@@ -346,6 +283,11 @@ function _renderModernToolbar() {
     const ctx = _getGroupCtx();
     const totalItems = isMainCustom ? customReplies.length : (isStickersTab ? stickerLibrary.length : 0);
     const selectedCount = _batchSelectedIndices.size;
+
+    const addBtnLabel = (() => {
+        if (!isMainCustom) return '新增';
+        return '新增字卡';
+    })();
 
     let groupFilterHtml = '';
     if (hasGroupSupport && ctx.groups && ctx.groups.length > 0) {
@@ -419,14 +361,52 @@ function _renderModernToolbar() {
         `;
     }
 
-    const showAddBtn = isMainCustom || isStickersTab;
-
     toolbar.innerHTML = `
-        <div class="toolbar-row">
-            ${showAddBtn ? `
-            <button class="toolbar-add-btn" id="tb-add-btn" title="${isMainCustom ? '手动新增字卡' : '上传表情'}">
-                ${ICONS.plus}<span>${isMainCustom ? '新增' : '添加'}</span>
-            </button>` : ''}
+        <style>
+            .gfp-btn {
+                display:inline-flex;align-items:center;white-space:nowrap;
+                padding:5px 12px;border-radius:20px;border:1.5px solid var(--border-color);
+                background:var(--primary-bg);color:var(--text-secondary);
+                font-size:12px;cursor:pointer;font-family:var(--font-family);
+                transition:all 0.18s;flex-shrink:0;gap:2px;
+            }
+            .gfp-btn:hover { border-color:var(--accent-color);color:var(--accent-color); }
+            .gfp-btn.gfp-active { background:var(--accent-color);border-color:var(--accent-color);color:#fff; }
+            .gfp-btn.gfp-disabled { opacity:0.55; }
+            .gfp-count { font-size:10px;opacity:0.7;margin-left:2px; }
+            .toolbar-icon-btn {
+                width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border-color);
+                background:var(--primary-bg);color:var(--text-secondary);cursor:pointer;
+                display:flex;align-items:center;justify-content:center;transition:all 0.18s;
+                flex-shrink:0;
+            }
+            .toolbar-icon-btn:hover { border-color:var(--accent-color);color:var(--accent-color); }
+            .toolbar-icon-btn.active { background:var(--accent-color);border-color:var(--accent-color);color:#fff; }
+            .batch-act-pill {
+                display:inline-flex;align-items:center;gap:4px;
+                padding:5px 11px;border-radius:20px;border:1.5px solid var(--border-color);
+                background:var(--primary-bg);color:var(--text-primary);
+                font-size:12px;cursor:pointer;font-family:var(--font-family);transition:all 0.18s;
+            }
+            .batch-act-pill:hover { border-color:var(--accent-color);color:var(--accent-color); }
+            .batch-act-danger { border-color:rgba(239,68,68,.3);color:#ef4444; }
+            .batch-act-danger:hover { background:rgba(239,68,68,.08); }
+            .batch-act-disabled { opacity:0.4;pointer-events:none; }
+            .search-input-line {
+                display:flex;align-items:center;gap:8px;padding:8px 15px;
+                border-bottom:1px solid var(--border-color);animation:slideDown 0.18s ease;
+            }
+            @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+            .search-input-line input {
+                flex:1;padding:7px 12px;border:1.5px solid var(--border-color);
+                border-radius:10px;background:var(--secondary-bg);color:var(--text-primary);
+                font-size:13px;font-family:var(--font-family);outline:none;transition:border 0.18s;
+            }
+            .search-input-line input:focus { border-color:var(--accent-color); }
+            .group-filter-pills::-webkit-scrollbar { display:none; }
+        </style>
+
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 15px;border-bottom:1px solid var(--border-color);">
             <button class="toolbar-icon-btn ${_searchVisible ? 'active' : ''}" id="tb-search-btn" title="搜索">
                 ${ICONS.search}
             </button>
@@ -442,11 +422,11 @@ function _renderModernToolbar() {
             <button class="toolbar-icon-btn ${_batchModeActive ? 'active' : ''}" id="tb-batch-btn" title="${_batchModeActive ? '退出批量' : '批量管理'}">
                 ${ICONS.batch}
             </button>` : ''}
-            <button class="toolbar-icon-btn toolbar-text-btn" id="tb-import-btn" title="导入字卡">
-                ${ICONS.import}<span>导入</span>
+            <button class="toolbar-icon-btn" id="tb-import-btn" title="导入">
+                ${ICONS.import}
             </button>
-            <button class="toolbar-icon-btn toolbar-text-btn" id="tb-export-btn" title="导出字卡">
-                ${ICONS.export}<span>导出</span>
+            <button class="toolbar-icon-btn" id="tb-export-btn" title="导出">
+                ${ICONS.export}
             </button>
         </div>
 
@@ -510,19 +490,7 @@ function _renderModernToolbar() {
     }
 
     toolbar.querySelector('#tb-dedup-btn')?.addEventListener('click', _runDedup);
-    const tbAdd = toolbar.querySelector('#tb-add-btn');
-    if (tbAdd) {
-        tbAdd.onclick = () => {
-            const b = document.getElementById('add-custom-reply');
-            if (b) b.click();
-            else showNotification('新增入口没找到，请刷新页面', 'error');
-        };
-    }
-    toolbar.querySelector('#tb-import-btn')?.addEventListener('click', () => {
-        const input = document.getElementById('import-replies-input');
-        if (input) input.click();
-        else showNotification('导入入口没找到，请刷新页面', 'error');
-    });
+    toolbar.querySelector('#tb-import-btn')?.addEventListener('click', () => document.getElementById('import-replies-input')?.click());
     toolbar.querySelector('#tb-export-btn')?.addEventListener('click', _showExportUI);
 
     toolbar.querySelectorAll('.gfp-btn').forEach(btn => {
@@ -2001,7 +1969,7 @@ function _showImportUI(data) {
 
 function _showIOSheet(title, subtitle, modules, icon, onConfirm, showMode = false) {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s ease;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s ease;';
 
     let modeVal = 'merge';
 
@@ -2112,7 +2080,7 @@ function _showIOSheet(title, subtitle, modules, icon, onConfirm, showMode = fals
 
 function _makeOverlay() {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;';
     return overlay;
 }
 
@@ -2152,8 +2120,8 @@ function _showBatchAddDialog() {
             @keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }
             @keyframes baGroupSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
         </style>
-        <div style="flex-shrink:0;font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">${currentSubTab === 'custom' ? '新增字卡' : '批量添加' + getCategoryName(currentSubTab)}</div>
-        <div style="flex-shrink:0;font-size:12px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">每行一条，点「添加」即可入库，自动去重</div>
+        <div style="flex-shrink:0;font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">批量添加${getCategoryName(currentSubTab)}</div>
+        <div style="flex-shrink:0;font-size:12px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">每行一条，自动去重</div>
 
         <div style="flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;">
             <textarea id="batch-add-input" rows="10" placeholder="在此粘贴内容，每行一条…" style="
@@ -2365,8 +2333,7 @@ function initReplyLibraryListeners() {
             _searchQuery = '';
             _activeGroupFilter = null;
             currentSubTab = LIBRARY_CONFIG[currentMajorTab].tabs[0].id;
-            if (typeof renderReplyLibraryRaf === 'function') renderReplyLibraryRaf();
-            else renderReplyLibrary();
+            renderReplyLibrary();
         });
     });
 
