@@ -5426,6 +5426,11 @@
         #amLock2.has-wall .lk-key span{color:rgba(255,255,255,.72);}
         #amLock2.has-wall .lk-key:active{background:rgba(255,255,255,.34);}
         #amLock2.has-wall .lk-in{position:relative;z-index:2;}
+
+        /* 开屏结束：彻底停掉所有动画，避免手机上反复闪 */
+        #amSplashLayer.am-done{display:none !important;}
+        #amSplashLayer.am-done *{animation:none !important;transition:none !important;}
+        #amSplashLayer.am-out{pointer-events:none !important;}
 </style>
 </head>
 <body>
@@ -7587,7 +7592,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v94 · 12-28 18:19';
+    var LQ_BUILD = 'v95 · 12-28 18:26';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -14406,10 +14411,15 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v94';
+    var MY = 'v95';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
+        try {
+            var last = Number(localStorage.getItem('lqHardReloadAt') || '0');
+            if (Date.now() - last < 20000) return;
+            localStorage.setItem('lqHardReloadAt', String(Date.now()));
+        } catch (e) {}
         var ps = [];
         try {
             if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
@@ -14533,7 +14543,8 @@
         if (gone) return;
         gone = true;
         L.classList.add('am-out');
-        setTimeout(function () { L.style.display = 'none'; }, 700);
+        L.style.pointerEvents = 'none';
+        setTimeout(function () { L.style.display = 'none'; L.style.visibility = 'hidden'; L.classList.add('am-done'); }, 520);
     }
     L.addEventListener('click', function () { setTimeout(hideSplash, 260); }, { passive: true });
     var tries = 0;
@@ -14696,7 +14707,7 @@
     </div>
     <div class="lk-foot">
       <button class="lk-link" id="lkForget">忘记密码？</button>
-      <button class="lk-link" id="lkCancel">取消</button>
+      <span class="lk-link" style="pointer-events:none;opacity:.5;">密码保护中</span>
     </div>
     <div class="lk-brand">Amour</div>
   </div>
@@ -14808,6 +14819,25 @@
     requestAnimationFrame(function(){ layer.classList.add('on'); });
     applyWall();
     setTimeout(function(){ ready = true; }, 300);
+    try { history.pushState({ amLock: 1 }, ''); } catch(e){}
+    window.addEventListener('popstate', function(){
+      if (unlocked) return;
+      try { history.pushState({ amLock: 1 }, ''); } catch(e){}
+    });
+    var lkAway = 0;
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) { lkAway = Date.now(); return; }
+      if (!lkAway) return;
+      if (Date.now() - lkAway < 90000) return;
+      var oo = st();
+      if (!oo.on || !/^\d{4}$/.test(oo.pin)) return;
+      unlocked = false; ready = false; buf = '';
+      paint(); applyWall();
+      layer.style.display = 'flex';
+      requestAnimationFrame(function(){ layer.classList.add('on'); });
+      setTimeout(function(){ ready = true; }, 300);
+    });
+
     layer.addEventListener('click', function(ev){
       var b = ev.target.closest ? ev.target.closest('.lk-key') : null;
       if (b && b.getAttribute('data-k')) push(b.getAttribute('data-k'));
