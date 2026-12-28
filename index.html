@@ -1528,6 +1528,64 @@
         #lqEdBody .lq-ed-prev .lq-wg-edit,
         #lqEdBody .lq-ed-prev .lq-wg-close{ display:none !important; }
 
+        /* ===== v75：编辑面板能整块滑到底 + 字体颜色改成站内色块 ===== */
+        #loveq-desk-layer .lq-ed-sheet2{
+            height:88% !important; max-height:88% !important;
+            padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        }
+        #lqEdBody{
+            flex:1 1 auto !important; min-height:0 !important;
+            overflow:hidden !important; display:flex !important; flex-direction:column !important;
+        }
+        #lqEdBody .lq-ed-fields{
+            flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
+            overflow-y:auto !important; overflow-x:hidden !important;
+            -webkit-overflow-scrolling:touch !important; overscroll-behavior:contain !important;
+            touch-action:pan-y !important;
+            padding:2px 2px 18px 0 !important;
+        }
+        #lqEdBody .lq-ed-swatches{ display:flex; flex-wrap:wrap; gap:9px; margin:6px 0 2px; }
+        #lqEdBody .lq-sw{
+            width:27px; height:27px; border-radius:50%; padding:0; cursor:pointer;
+            border:1px solid rgba(120,132,152,.34);
+            box-shadow:0 1px 3px rgba(80,90,110,.16) inset, 0 1px 2px rgba(80,90,110,.10);
+            -webkit-tap-highlight-color:transparent;
+        }
+        #lqEdBody .lq-ed-custom{
+            box-sizing:border-box !important; width:100% !important; max-width:100% !important;
+            margin:10px 0 4px; padding:10px 11px 6px; border-radius:13px;
+            background:rgba(255,255,255,.62); border:1px solid rgba(128,138,157,.18);
+        }
+        #lqEdBody .lq-ed-crow{
+            display:flex; align-items:center; gap:8px; margin-bottom:6px;
+            font:600 12px/1.4 var(--font-family); color:#5c6472;
+        }
+        #lqEdBody .lq-ed-crow b{ font-weight:600; color:#7a8292; font-size:11.5px; letter-spacing:.4px; }
+        #lqEdBody .lq-cv-dot{
+            width:22px; height:22px; border-radius:50%; display:inline-block;
+            border:1px solid rgba(120,132,152,.34); margin-left:auto;
+            box-shadow:0 1px 3px rgba(80,90,110,.18);
+        }
+        #lqEdBody .lq-ed-hue{
+            display:block; width:100%; margin:0 0 2px;
+            font:500 11px/1.4 var(--font-family); color:#6b6f7d;
+        }
+        #lqEdBody .lq-ed-hue input[type=range]{
+            -webkit-appearance:none; appearance:none; width:100%; height:22px;
+            background:transparent; margin:2px 0 0; display:block;
+        }
+        #lqEdBody .lq-ed-hue input[type=range]::-webkit-slider-runnable-track{
+            height:8px; border-radius:5px; border:1px solid rgba(120,132,152,.22);
+            background:linear-gradient(90deg,#ff3b30,#ff9500,#ffcc00,#34c759,#32ade6,#5856d6,#af52de,#ff3b30);
+        }
+        #lqEdBody .lq-ed-hue input[type=range]::-webkit-slider-thumb{
+            -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+            background:#fff; border:1px solid rgba(120,132,152,.5); margin-top:-6px;
+            box-shadow:0 2px 5px rgba(74,79,90,.28);
+        }
+        #lqEdBody .lq-sw[data-on="1"]{
+            outline:2px solid #6d7b93; outline-offset:2px;
+        }
         @media (prefers-reduced-motion:reduce){
             #loveq-desk-layer *{transition:none!important;animation:none!important;}
         }
@@ -5763,7 +5821,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v74 · 12-29 04:35';
+    var LQ_BUILD = 'v76 · 12-28 14:23';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -8514,6 +8572,47 @@
     };
     var imgPending = { 1: null, 2: null, 3: null };
 
+    /* v76：颜色换算（给站内自定义调色用） */
+    function lqHex2Hsl(hex) {
+        var h = String(hex || '#3c3d46').replace('#', '');
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) h = '3c3d46';
+        var r = parseInt(h.substr(0, 2), 16) / 255;
+        var g = parseInt(h.substr(2, 2), 16) / 255;
+        var b = parseInt(h.substr(4, 2), 16) / 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        var l = (mx + mn) / 2, d = mx - mn, hh = 0, sa = 0;
+        if (d > 0) {
+            sa = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+            if (mx === r) hh = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+            else if (mx === g) hh = ((b - r) / d + 2) / 6;
+            else hh = ((r - g) / d + 4) / 6;
+        }
+        return { h: Math.round(hh * 360), s: Math.round(sa * 100), l: Math.round(l * 100) };
+    }
+    function lqHsl2Hex(hh, sa, ll) {
+        var h = ((Number(hh) || 0) % 360) / 360;
+        var s0 = Math.max(0, Math.min(100, Number(sa) || 0)) / 100;
+        var l0 = Math.max(0, Math.min(100, Number(ll) || 0)) / 100;
+        function f(p, q, t) {
+            if (t < 0) t += 1;
+            if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+        }
+        var r, g, b;
+        if (s0 === 0) { r = g = b = l0; }
+        else {
+            var q = l0 < 0.5 ? l0 * (1 + s0) : l0 + s0 - l0 * s0;
+            var p = 2 * l0 - q;
+            r = f(p, q, h + 1 / 3); g = f(p, q, h); b = f(p, q, h - 1 / 3);
+        }
+        function h2(x) { var v = Math.round(x * 255); var t = v.toString(16); return t.length < 2 ? '0' + t : t; }
+        return '#' + h2(r) + h2(g) + h2(b);
+    }
+
     function buildEditor(w) {
         var sp = ED_SPEC[w.type] || ED_SPEC.mood;
         var body = document.getElementById('lqEdBody');
@@ -8570,8 +8669,32 @@
             + '<input type="range" min="20" max="100" step="5" data-fk="op" value="' + _opv + '"'
             + ' oninput="var t=document.getElementById(\'lqOpVal\');if(t)t.textContent=this.value+\'%\';">'
             + '</label>';
-        html += '<label class="lq-ed-field lq-ed-color"><span>字体颜色</span>'
-            + '<input type="color" data-fk="c" value="' + (w.c || sp.c || '#4b4c57') + '"></label>';
+        /* v75：不再用手机系统取色器（在浮层里点它会卡死），改成点色块 */
+        var _curC = String(w.c || sp.c || '#4b4c57').toLowerCase();
+        if (!/^#[0-9a-f]{3,8}$/.test(_curC)) _curC = String(sp.c || '#4b4c57').toLowerCase();
+        var _hsl = lqHex2Hsl(_curC);
+        var LQ_SW = ['#3c3d46', '#111111', '#ffffff', '#f38ba0', '#b39ddb', '#7aa7d9', '#c58f6a', '#8fb08a'];
+        var _swH = '';
+        for (var _si = 0; _si < LQ_SW.length; _si++) {
+            var _c1 = LQ_SW[_si];
+            _swH += '<button type="button" class="lq-sw" data-lqc="' + _c1 + '" title="' + _c1 + '"'
+                + ' style="background:' + _c1 + '"' + (_c1 === _curC ? ' data-on="1"' : '') + '></button>';
+        }
+        html += '<div class="lq-ed-field lq-ed-color"><span>字体颜色</span>'
+            + '<input type="hidden" data-fk="c" id="lqEdCv" value="' + _curC + '">'
+            + '<div class="lq-ed-swatches" id="lqEdSw">' + _swH + '</div>'
+            + '<div class="lq-ed-custom">'
+            + '<div class="lq-ed-crow"><span>自定义调色</span>'
+            + '<i class="lq-cv-dot" id="lqCvDot" style="background:' + _curC + '"></i>'
+            + '<b id="lqCvHex">' + _curC.toUpperCase() + '</b></div>'
+            + '<label class="lq-ed-hue"><span>色相</span>'
+            + '<input type="range" min="0" max="360" step="1" id="lqEdHue" value="' + _hsl.h + '"></label>'
+            + '<div class="lq-ed-posrow">'
+            + '<label class="lq-ed-pos"><span>浓淡</span>'
+            + '<input type="range" min="0" max="100" step="2" id="lqEdSat" value="' + _hsl.s + '"></label>'
+            + '<label class="lq-ed-pos"><span>明暗</span>'
+            + '<input type="range" min="8" max="97" step="1" id="lqEdLit" value="' + _hsl.l + '"></label>'
+            + '</div></div></div>';
         if (!sp.imgs && !sp.date && !sp.f.length) {
             html = '<p class="lq-wg-tip" style="margin:0 0 10px">这个卡片不用填字</p>' + html;
         }
@@ -8613,6 +8736,30 @@
             pv.addEventListener('pointerup', off);
             pv.addEventListener('pointercancel', off);
             pv.addEventListener('pointerleave', off);
+        })();
+
+        /* v76：自定义调色滑杆 → 改颜色 + 实时预览 */
+        (function () {
+            var ids = ['lqEdHue', 'lqEdSat', 'lqEdLit'];
+            function sync() {
+                var ev = document.getElementById('lqEdHue');
+                var sv = document.getElementById('lqEdSat');
+                var lv = document.getElementById('lqEdLit');
+                if (!ev || !sv || !lv) return;
+                var hex = lqHsl2Hex(ev.value, sv.value, lv.value);
+                var cv = document.getElementById('lqEdCv');
+                if (cv) cv.value = hex;
+                var dot = document.getElementById('lqCvDot');
+                if (dot) dot.style.background = hex;
+                var tx = document.getElementById('lqCvHex');
+                if (tx) tx.textContent = hex.toUpperCase();
+                var sws = document.querySelectorAll('#lqEdSw .lq-sw');
+                for (var k = 0; k < sws.length; k++) sws[k].removeAttribute('data-on');
+            }
+            for (var i = 0; i < ids.length; i++) {
+                var el = document.getElementById(ids[i]);
+                if (el) el.addEventListener('input', sync);
+            }
         })();
 
         /* 任何一项一改，上面的预览立刻跟着变（用 rAF 合帧，拖动滑杆时不会猛闪） */
@@ -8714,8 +8861,10 @@
             root.style.setProperty('--wgp', fx + '% ' + fy + '%');
             if (isFinite(fz) && fz > 100) root.style.setProperty('--wgz', 'auto ' + fz + '%');
             else root.style.removeProperty('--wgz');
-            root.style.setProperty('--wg-c', t.c || '');
-            root.setAttribute('data-c', t.c || '');
+            var _cSafe = String(t.c || '');
+            if (!/^#[0-9a-fA-F]{3,8}$/.test(_cSafe)) _cSafe = '';
+            root.style.setProperty('--wg-c', _cSafe);
+            root.setAttribute('data-c', _cSafe);
             root.style.setProperty('--wg-op', String(lqOp(t)));
             var lqLast = box.__lqt;
             if (lqLast) {
@@ -8789,6 +8938,30 @@
 
         edSheet.addEventListener('click', function (e) {
             var t = e.target;
+            /* v75：字体颜色色块 */
+            var swEl = t.closest ? t.closest('[data-lqc]') : null;
+            if (swEl) {
+                var cvEl = document.getElementById('lqEdCv');
+                if (cvEl) cvEl.value = swEl.getAttribute('data-lqc');
+                var allSw = edSheet.querySelectorAll('.lq-sw');
+                for (var si = 0; si < allSw.length; si++) {
+                    if (allSw[si] === swEl) allSw[si].setAttribute('data-on', '1');
+                    else allSw[si].removeAttribute('data-on');
+                }
+                var _hsl2 = lqHex2Hsl(swEl.getAttribute('data-lqc'));
+                var _e1 = document.getElementById('lqEdHue');
+                var _e2 = document.getElementById('lqEdSat');
+                var _e3 = document.getElementById('lqEdLit');
+                if (_e1) _e1.value = _hsl2.h;
+                if (_e2) _e2.value = _hsl2.s;
+                if (_e3) _e3.value = _hsl2.l;
+                var _dot = document.getElementById('lqCvDot');
+                if (_dot) _dot.style.background = swEl.getAttribute('data-lqc');
+                var _hx = document.getElementById('lqCvHex');
+                if (_hx) _hx.textContent = String(swEl.getAttribute('data-lqc')).toUpperCase();
+                lqEdSchedule();
+                return;
+            }
             if (t.id === 'lqEdSave') {
                 for (var i = 0; i < widgets.length; i++) {
                     if (widgets[i].id !== edId) continue;
@@ -8796,6 +8969,9 @@
                     var fs = edSheet.querySelectorAll('[data-fk]');
                     for (var j = 0; j < fs.length; j++) {
                         wd[fs[j].getAttribute('data-fk')] = fs[j].value.trim();
+                    }
+                    if (!/^#[0-9a-fA-F]{3,8}$/.test(String(wd.c || ''))) {
+                        wd.c = (ED_SPEC[wd.type] && ED_SPEC[wd.type].c) || '#4b4c57';
                     }
                     var dt = document.getElementById('lqEdDate');
                     if (dt) wd.date = dt.value;
@@ -12179,7 +12355,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v74';
+    var MY = 'v76';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
