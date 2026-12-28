@@ -4040,6 +4040,170 @@
             background:rgba(255,255,255,.78); color:#4a5b6d; box-shadow:0 4px 12px rgba(58,78,100,.10);
         }
         #lqMoodQuick .lq-mq-btn:active{ transform:scale(.97); }
+
+        /* ===== 塔罗 v58：安静的牌背 + 牌阵不再歪斜 + 三张牌可左右滑 ===== */
+        /* 1) 牌背：去掉细密斜条纹（散光看多张会抖），改成低对比纯色渐变 */
+        #loveq-desk-layer .tvx-back,
+        #loveq-desk-layer .tvx-stack,
+        #loveq-desk-layer .tvx-fan-card,
+        #loveq-desk-layer .tvx-fan-in,
+        #loveq-desk-layer .tvx-fc,
+        #loveq-desk-layer .tv-back{
+            background-color:#1b2334 !important;
+            background-image:linear-gradient(165deg,#26314a 0%,#1b2334 62%,#141b2a 100%) !important;
+            border:1px solid rgba(150,168,194,.42) !important;
+            box-shadow:0 4px 12px rgba(18,24,40,.26) !important;
+        }
+        /* 大牌背面加一个极简单的内框 + 中心小点，清楚但不晃眼 */
+        #loveq-desk-layer .tvx-back::after,
+        #loveq-desk-layer .tvx-stack::after{
+            content:'' !important; position:absolute !important; inset:7% !important;
+            border:1px solid rgba(150,168,194,.20) !important; border-radius:4px !important;
+            background:radial-gradient(circle at 50% 50%, rgba(188,207,234,.55) 0 3.2%, rgba(188,207,234,0) 4.4%) !important;
+            pointer-events:none !important;
+        }
+        /* 2) 摊开的牌阵：全部摆正，不再随机歪一点点（歪 + 密 = 看着浮动） */
+        #loveq-desk-layer .tvx-fc,
+        #loveq-desk-layer .tvx-fc:nth-child(7n),
+        #loveq-desk-layer .tvx-fc:nth-child(7n+3),
+        #loveq-desk-layer .tvx-fc:nth-child(11n+5){
+            transform:none !important; opacity:1 !important;
+        }
+        #loveq-desk-layer .tvx-rail{ gap:12px 9px !important; padding:0 14px !important; }
+        #loveq-desk-layer .tvx-fc.is-taken{ opacity:.14 !important; }
+
+        /* 3) 抽出来的三张：可以左右滑，两头不再被切掉 */
+        #loveq-desk-layer .tvx-reveal-row,
+        #loveq-desk-layer .tvx-three{
+            display:flex !important; flex-wrap:nowrap !important;
+            justify-content:flex-start !important;
+            gap:10px !important;
+            overflow-x:auto !important; overflow-y:hidden !important;
+            -webkit-overflow-scrolling:touch !important;
+            scroll-snap-type:x mandatory !important;
+            padding:2px 16px 10px !important;
+            margin-left:-16px !important; margin-right:-16px !important;
+            box-sizing:border-box !important;
+        }
+        #loveq-desk-layer .tvx-reveal-row > *,
+        #loveq-desk-layer .tvx-three > *{
+            flex:0 0 auto !important; scroll-snap-align:center !important;
+        }
+        #loveq-desk-layer .tvx-reveal-row::after,
+        #loveq-desk-layer .tvx-three::after{ content:''; flex:0 0 4px; }
+
+        /* ===== v59：三叠牌长得一样（中间的也带内框和小点）+ 叠上写左/中/右 ===== */
+        #loveq-desk-layer .tvx-stack,
+        #loveq-desk-layer .tvx-fc{ position:relative !important; display:block !important; }
+        #loveq-desk-layer .tvx-stack::after,
+        #loveq-desk-layer .tvx-fc::after{
+            content:'' !important; position:absolute !important; inset:7% !important;
+            border:1px solid rgba(150,168,194,.20) !important; border-radius:4px !important;
+            background:radial-gradient(circle at 50% 50%, rgba(188,207,234,.55) 0 3.2%, rgba(188,207,234,0) 4.4%) !important;
+            pointer-events:none !important;
+        }
+
+        /* ===== v60：卡背可选（6 套，随时切换） ===== */
+#loveq-desk-layer{
+    --cb1-img: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2066%20106%22%3E%3Cg%20fill%3D%22%23cfe0f6%22%20fill-opacity%3D%220.55%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2222%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2230%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2248%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2258%22%20r%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2276%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2288%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2234%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2294%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2258%22%20r%3D%221%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), radial-gradient(circle at 50% 30%, rgba(126,160,210,.22), rgba(126,160,210,0) 62%), linear-gradient(165deg,#2a3752 0%,#1b2436 62%,#151b29 100%);
+    --cb2-img: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2066%20106%22%3E%3Cpath%20d%3D%22M44%2036a16%2016%200%201%201-14-18%2013%2013%200%201%200%2014%2018z%22%20fill%3D%22%23dbe7fa%22%20fill-opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2230%22%20r%3D%221.4%22%20fill%3D%22%23cfe0f6%22%20fill-opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2270%22%20r%3D%221.5%22%20fill%3D%22%23cfe0f6%22%20fill-opacity%3D%220.40%22%2F%3E%3C%2Fsvg%3E"), radial-gradient(circle at 70% 62%, rgba(150,178,220,.16), rgba(150,178,220,0) 58%), linear-gradient(160deg,#26324a 0%,#1a2234 70%,#141a27 100%);
+  --cb3-img: linear-gradient(180deg, rgba(255,255,255,.07) 0 8%, rgba(255,255,255,0) 30%), linear-gradient(165deg,#232e43 0%,#19212f 100%);
+  --cb4-img: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2066%20106%22%3E%3Cpath%20d%3D%22M17%2096V50a16%2016%200%200%201%2032%200v46%22%20fill%3D%22none%22%20stroke%3D%22%23e0cc9f%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M24%2096V51a9%209%200%200%201%2018%200v45%22%20fill%3D%22none%22%20stroke%3D%22%23e0cc9f%22%20stroke-opacity%3D%220.28%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2226%22%20r%3D%222.4%22%20fill%3D%22%23e0cc9f%22%20fill-opacity%3D%220.55%22%2F%3E%3C%2Fsvg%3E"), radial-gradient(circle at 50% 88%, rgba(224,204,159,.10), rgba(224,204,159,0) 62%), linear-gradient(165deg,#242c38 0%,#1a2029 100%);
+  --cb5-img: linear-gradient(112deg, rgba(255,255,255,0) 22%, rgba(255,255,255,.095) 42%, rgba(255,255,255,0) 62%), linear-gradient(170deg,#2a3750 0%,#1a2333 100%);
+    --cb6-img: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2066%20106%22%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2253%22%20r%3D%2221%22%20fill%3D%22none%22%20stroke%3D%22%23cfe0f6%22%20stroke-opacity%3D%220.34%22%20stroke-width%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2253%22%20r%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%23cfe0f6%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2215%22%20r%3D%221.6%22%20fill%3D%22%23cfe0f6%22%20fill-opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2291%22%20r%3D%221.6%22%20fill%3D%22%23cfe0f6%22%20fill-opacity%3D%220.45%22%2F%3E%3C%2Fsvg%3E"), radial-gradient(circle at 50% 46%, rgba(140,170,215,.16), rgba(140,170,215,0) 64%), linear-gradient(165deg,#1f293c 0%,#161d2b 100%);
+}
+#loveq-desk-layer[data-cb="1"] .tvx-back,
+#loveq-desk-layer[data-cb="1"] .tvx-stack,
+#loveq-desk-layer[data-cb="1"] .tvx-fan-card,
+#loveq-desk-layer[data-cb="1"] .tvx-fan-in,
+#loveq-desk-layer[data-cb="1"] .tvx-fc{
+  background-image:var(--cb1-img) !important;
+  background-color:transparent !important;
+}
+#loveq-desk-layer[data-cb="2"] .tvx-back,
+#loveq-desk-layer[data-cb="2"] .tvx-stack,
+#loveq-desk-layer[data-cb="2"] .tvx-fan-card,
+#loveq-desk-layer[data-cb="2"] .tvx-fan-in,
+#loveq-desk-layer[data-cb="2"] .tvx-fc{
+  background-image:var(--cb2-img) !important;
+  background-color:transparent !important;
+}
+#loveq-desk-layer[data-cb="3"] .tvx-back,
+#loveq-desk-layer[data-cb="3"] .tvx-stack,
+#loveq-desk-layer[data-cb="3"] .tvx-fan-card,
+#loveq-desk-layer[data-cb="3"] .tvx-fan-in,
+#loveq-desk-layer[data-cb="3"] .tvx-fc{
+  background-image:var(--cb3-img) !important;
+  background-color:transparent !important;
+}
+#loveq-desk-layer[data-cb="4"] .tvx-back,
+#loveq-desk-layer[data-cb="4"] .tvx-stack,
+#loveq-desk-layer[data-cb="4"] .tvx-fan-card,
+#loveq-desk-layer[data-cb="4"] .tvx-fan-in,
+#loveq-desk-layer[data-cb="4"] .tvx-fc{
+  background-image:var(--cb4-img) !important;
+  background-color:transparent !important;
+}
+#loveq-desk-layer[data-cb="5"] .tvx-back,
+#loveq-desk-layer[data-cb="5"] .tvx-stack,
+#loveq-desk-layer[data-cb="5"] .tvx-fan-card,
+#loveq-desk-layer[data-cb="5"] .tvx-fan-in,
+#loveq-desk-layer[data-cb="5"] .tvx-fc{
+  background-image:var(--cb5-img) !important;
+  background-color:transparent !important;
+}
+#loveq-desk-layer[data-cb="6"] .tvx-back,
+#loveq-desk-layer[data-cb="6"] .tvx-stack,
+#loveq-desk-layer[data-cb="6"] .tvx-fan-card,
+#loveq-desk-layer[data-cb="6"] .tvx-fan-in,
+#loveq-desk-layer[data-cb="6"] .tvx-fc{
+  background-image:var(--cb6-img) !important;
+  background-color:transparent !important;
+}
+        #loveq-desk-layer .lqcbs.on{ display:flex; }
+        #loveq-desk-layer .lqcbs-in{
+            width:100%; max-width:460px; box-sizing:border-box;
+            background:rgba(250,252,255,.96); border-radius:22px 22px 0 0;
+            padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));
+            box-shadow:0 -10px 30px rgba(30,40,60,.18);
+        }
+        #loveq-desk-layer .lqcbs-hd{
+            font:600 14px/1.4 var(--font-family); color:#33414f; margin:0 2px 2px;
+            display:flex; align-items:baseline; gap:8px;
+        }
+        #loveq-desk-layer .lqcbs-hd span{ font:400 11px/1.4 var(--font-family); color:#8b98a6; }
+        #loveq-desk-layer .lqcbs-row{
+            display:flex; gap:10px; overflow-x:auto; padding:12px 2px 8px;
+            -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+        }
+        #loveq-desk-layer .lqcbs-w{
+            flex:0 0 auto; width:66px; height:104px; border-radius:6px;
+            border:1px solid rgba(120,150,185,.45); cursor:pointer; padding:0;
+            position:relative; scroll-snap-align:center;
+            box-shadow:0 4px 12px rgba(30,40,60,.18);
+            background-size:cover; background-position:center;
+        }
+        #loveq-desk-layer .lqcbs-w[data-cb="1"]{ background-image:var(--cb1-img); }
+        #loveq-desk-layer .lqcbs-w[data-cb="2"]{ background-image:var(--cb2-img); }
+        #loveq-desk-layer .lqcbs-w[data-cb="3"]{ background-image:var(--cb3-img); }
+        #loveq-desk-layer .lqcbs-w[data-cb="4"]{ background-image:var(--cb4-img); }
+        #loveq-desk-layer .lqcbs-w[data-cb="5"]{ background-image:var(--cb5-img); }
+        #loveq-desk-layer .lqcbs-w[data-cb="6"]{ background-image:var(--cb6-img); }
+        #loveq-desk-layer .lqcbs-w.is-on{ outline:2px solid var(--accent-color); outline-offset:2px; }
+        #loveq-desk-layer .lqcbs-n{
+            position:absolute; left:4px; top:4px; width:16px; height:16px; border-radius:50%;
+            background:rgba(255,255,255,.24); color:#e7eefa;
+            font:600 10px/16px var(--font-family); text-align:center;
+        }
+        #loveq-desk-layer .lqcbs-t{
+            position:absolute; left:0; right:0; bottom:5px; text-align:center;
+            font:500 10px/1.2 var(--font-family); color:rgba(226,236,250,.86); letter-spacing:.06em;
+        }
+        #loveq-desk-layer .lqcbs-x{
+            width:100%; margin-top:6px; border:none; border-radius:14px; padding:12px 0;
+            background:rgba(120,150,185,.14); color:#3f4d5d;
+            font:600 13px/1 var(--font-family); cursor:pointer;
+        }
 </style>
 </head>
 <body>
@@ -4762,6 +4926,10 @@
         lqUnhostModal();
         if (key === 'tarot') {
             APV_TITLE.textContent = '塔罗';
+            try { lqCbApply(localStorage.getItem('lqCardBack') || '1'); } catch (e) {}
+            APV_ACT.textContent = '卡背';
+            APV_ACT.classList.add('on');
+            APV_ACT.onclick = function () { lqCbSheet(); };
             renderTarotApp();
         } else if (key === 'cards') {
             APV_TITLE.textContent = '字卡库';
@@ -5445,7 +5613,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v57 · 12-28 20:05';
+    var LQ_BUILD = 'v65 · 12-28 23:40';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -6106,6 +6274,45 @@
             } catch (err) {}
         });
     }
+
+    function lqCbApply(n) {
+        var d = document.getElementById('loveq-desk-layer');
+        if (!d) return;
+        n = String(n || '1');
+        d.setAttribute('data-cb', n);
+        try { localStorage.setItem('lqCardBack', n); } catch (e) {}
+        var ws = document.querySelectorAll('.lqcbs-w');
+        for (var i = 0; i < ws.length; i++) ws[i].classList.toggle('is-on', ws[i].getAttribute('data-cb') === n);
+    }
+    window.lqCbApply = lqCbApply;
+
+    function lqCbSheet(forceClose) {
+        var sheet = document.getElementById('lqCbSheet');
+        if (!sheet) {
+            sheet = document.createElement('div');
+            sheet.className = 'lqcbs';
+            sheet.id = 'lqCbSheet';
+            sheet.innerHTML = '<div class="lqcbs-in">' +
+                '<div class="lqcbs-hd">挑一个卡背<span>点一下立刻换，随时能再换</span></div>' +
+                '<div class="lqcbs-row"><button type="button" class="lqcbs-w" data-cb="1"><span class="lqcbs-n">1</span><span class="lqcbs-t">夜星</span></button><button type="button" class="lqcbs-w" data-cb="2"><span class="lqcbs-n">2</span><span class="lqcbs-t">月相</span></button><button type="button" class="lqcbs-w" data-cb="3"><span class="lqcbs-n">3</span><span class="lqcbs-t">静海</span></button><button type="button" class="lqcbs-w" data-cb="4"><span class="lqcbs-n">4</span><span class="lqcbs-t">淡金拱</span></button><button type="button" class="lqcbs-w" data-cb="5"><span class="lqcbs-n">5</span><span class="lqcbs-t">细雾</span></button><button type="button" class="lqcbs-w" data-cb="6"><span class="lqcbs-n">6</span><span class="lqcbs-t">环月</span></button></div>' +
+                '<button type="button" class="lqcbs-x">收起</button>' +
+                '</div>';
+            (document.getElementById('loveq-desk-layer') || document.body).appendChild(sheet);
+            sheet.addEventListener('click', function (ev) {
+                var t = ev.target;
+                if (t === sheet || (t.closest && t.closest('.lqcbs-x'))) { sheet.classList.remove('on'); return; }
+                var w = t.closest ? t.closest('.lqcbs-w') : null;
+                if (w) lqCbApply(w.getAttribute('data-cb'));
+            });
+        }
+        var d = document.getElementById('loveq-desk-layer');
+        var cur = d ? (d.getAttribute('data-cb') || '1') : '1';
+        var ws = sheet.querySelectorAll('.lqcbs-w');
+        for (var i = 0; i < ws.length; i++) ws[i].classList.toggle('is-on', ws[i].getAttribute('data-cb') === cur);
+        if (forceClose) sheet.classList.remove('on');
+        else sheet.classList.toggle('on');
+    }
+    window.lqCbSheet = lqCbSheet;
 
     function lqMoodOverlay(on) {
         var ov = document.getElementById('mood-selector-overlay');
@@ -11545,7 +11752,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v57';
+    var MY = 'v65';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11590,6 +11797,10 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
+
 
 
 
