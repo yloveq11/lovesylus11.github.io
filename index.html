@@ -1690,7 +1690,7 @@
         #loveq-desk-layer .lq-c-moments{ background:linear-gradient(160deg,#5ec97a,#3aa96b); }
         .mow{ background:#fff; min-height:100%; padding-bottom:26px; }
         .mow-cover{
-            position:relative; height:clamp(190px,44vh,330px);
+            position:relative; height:clamp(160px,33vh,268px);
             background:linear-gradient(155deg,#7f8fa8,#a89db4 46%,#8e9bb0 78%,#6f7c93);
             background-size:cover; background-position:50% 50%; background-repeat:no-repeat;
             overflow:visible;
@@ -1710,26 +1710,25 @@
             -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
         }
         .mow-btn svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2; }
-        .mow-id{
-            position:absolute; right:14px; bottom:0; z-index:3;
-            display:flex; align-items:flex-end; gap:9px;
-        }
+        .mow-id{ position:absolute; right:14px; bottom:0; z-index:3; }
         .mow-name{
-            font:600 17px/1.2 -apple-system,"PingFang SC",var(--font-family);
+            position:absolute; right:74px; bottom:7px;
+            font:600 17px/1.15 -apple-system,"PingFang SC",var(--font-family);
             color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 12px rgba(0,0,0,.4);
-            margin-bottom:36px; letter-spacing:.01em;
+            letter-spacing:.01em; white-space:nowrap;
+            max-width:52vw; overflow:hidden; text-overflow:ellipsis;
         }
         .mow-ava{
-            width:62px; height:62px; border-radius:11px; flex:0 0 auto;
+            position:absolute; right:0; bottom:-28px;
+            width:56px; height:56px; border-radius:9px; box-sizing:border-box;
             background:#dfe3ec center/cover no-repeat;
-            border:3px solid #fff; box-shadow:0 4px 14px rgba(40,44,56,.18);
-            margin-bottom:-24px;
+            border:2.5px solid #fff; box-shadow:0 4px 14px rgba(40,44,56,.18);
             display:flex; align-items:center; justify-content:center;
-            font:600 20px/1 -apple-system,var(--font-family); color:#8d93a6;
+            font:600 18px/1 -apple-system,var(--font-family); color:#8d93a6;
         }
         .mow-ava.sm{
-            width:42px; height:42px; border-radius:7px; border:none; box-shadow:none;
-            margin:0; font-size:14px;
+            position:static; width:42px; height:42px; border-radius:7px; flex:0 0 auto;
+            border:none; box-shadow:none; margin:0; font-size:14px;
         }
         .mow-feed{ padding-top:34px; }
         .mow-item{
@@ -1887,6 +1886,8 @@
         .mow-sh-slide input[type=range]::-moz-range-thumb{
             width:18px; height:18px; border-radius:50%; background:#fff; border:1px solid #e0e0e5;
         }
+        .mow-sh-pick{ cursor:pointer; }
+        .mow-sh-pick .vv{ font-weight:600; font-size:16px; color:#c4c4ca; }
         .mow-sh-btn{
             width:100%; margin-top:12px; border:none; cursor:pointer; border-radius:10px;
             padding:12px 0; font:600 14px/1 -apple-system,var(--font-family);
@@ -5418,9 +5419,15 @@
     });
     window.addEventListener('focus', function () { setTimeout(function () { window.lqFirePlan(); }, 160); });
 
+    /* 兜底：任何时候都留一条倾向桌面层的历史，免得多滑一下就退出站点 */
+    function lqArmBase() {
+        try { if (!history.state) history.pushState({ lq: 1 }, ''); } catch (e) {}
+    }
+
     function lqClosePage() {
         var v = document.getElementById('lqAppView');
         if (!v) return;
+        try { if (window.__lqAppPushed) { window.__lqAppPushed = 0; history.back(); } } catch (e) {}
         try { if (window.lqCbSheet) window.lqCbSheet(true); } catch (e) {}
         v.classList.remove('on');
         v.classList.remove('mo-mode');
@@ -5432,6 +5439,41 @@
         APV_KEY = '';
     }
     window.lqClosePage = lqClosePage;
+
+    /* 手机侧滑返回：朋友圈这种页先收掉发表页/抽屉，再回桌面，绝不退出网站 */
+    window.addEventListener('popstate', function () {
+        try {
+            var v = document.getElementById('lqAppView');
+            if (!v || !v.classList.contains('on')) { window.__lqAppPushed = 0; lqArmBase(); return; }
+            /* 设置 App 里面的子页：让它自己退一层，别整页关掉 */
+            try {
+                if (APV_KEY === 'settings' && document.querySelector('#lqAvBody .lqst-page-hd')) {
+                    window.__lqAppPushed = 1;
+                    try { history.pushState({ lqApp: 1 }, ''); } catch (e) {}
+                    return;
+                }
+            } catch (e) {}
+            var pub = document.getElementById('mowPub');
+            if (pub && pub.parentNode) {
+                pub.parentNode.removeChild(pub);
+                window.__lqAppPushed = 1;
+                try { history.pushState({ lqApp: 1 }, ''); } catch (e) {}
+                return;
+            }
+            var sh = document.getElementById('mowSheet');
+            if (sh && sh.classList.contains('on')) {
+                sh.classList.remove('on');
+                var mk = document.getElementById('mowMask');
+                if (mk) mk.classList.remove('on');
+                window.__lqAppPushed = 1;
+                try { history.pushState({ lqApp: 1 }, ''); } catch (e) {}
+                return;
+            }
+            window.__lqAppPushed = 0;
+            lqClosePage();
+            setTimeout(lqArmBase, 30);
+        } catch (e) {}
+    });
 
 
     function lqOpenPage(key) {
@@ -5538,6 +5580,9 @@
         }
         v.setAttribute('aria-hidden', 'false');
         v.classList.add('on');
+        try {
+            if (!window.__lqAppPushed) { history.pushState({ lqApp: 1 }, ''); window.__lqAppPushed = 1; }
+        } catch (e) {}
     }
     /* ================= 问卷 ================= */
     var SVKEY = 'q2_survey_v1';
@@ -6217,19 +6262,84 @@
         return arr.join('\n');
     }
 
-    function moAdd(who, text, imgs) {
-        moList.unshift({
+    function moAdd(who, text, imgs, sticks) {
+        var p = {
             id: 'mo' + Date.now() + Math.floor(Math.random() * 900),
             who: who, text: String(text || ''),
             imgs: Array.isArray(imgs) ? imgs.slice(0, 9) : [],
+            sticks: Array.isArray(sticks) ? sticks.slice(0, 2) : [],
             ts: Date.now(), likes: [], cmts: []
-        });
+        };
+        moList.unshift(p);
         moSave();
+        return p;
+    }
+
+    /* 我的表情包（存在 IndexedDB 里的那份），只在渲染时取，不写进朋友圈存档 */
+    function moStickers() {
+        var out = [];
+        function grab(arr) {
+            if (!Array.isArray(arr)) return;
+            for (var i = 0; i < arr.length; i++) {
+                var v = arr[i];
+                if (typeof v === 'string' && v && out.indexOf(v) < 0) out.push(v);
+                else if (v && v.src && typeof v.src === 'string' && out.indexOf(v.src) < 0) out.push(v.src);
+            }
+        }
+        try { if (typeof myStickerLibrary !== 'undefined') grab(myStickerLibrary); } catch (e) {}
+        if (!out.length) { try { if (typeof stickerLibrary !== 'undefined') grab(stickerLibrary); } catch (e) {} }
+        return out;
+    }
+
+    function moDelayMs() {
+        var a = Math.max(1, moNum('cmtMin', 1));
+        var b = Math.max(a, moNum('cmtMax', 30));
+        return (a + Math.random() * (b - a)) * 60000;
+    }
+
+    /* 掷一次：这条带不带表情包图 */
+    function moPickSticks() {
+        if (Math.random() * 100 > moNum('probImg', 55)) return [];
+        var pool = moStickers();
+        if (!pool.length) return [];
+        var i = Math.floor(Math.random() * pool.length);
+        var res = [i];
+        if (pool.length > 2 && Math.random() < 0.18) {
+            var j = Math.floor(Math.random() * pool.length);
+            if (j !== i) res.push(j);
+        }
+        return res;
+    }
+
+    /* 到点的评论：TA 评论我的朋友圈 / 回我的评论 */
+    function moPendingComments() {
+        var now = Date.now(), changed = false;
+        for (var i = 0; i < moList.length; i++) {
+            var p = moList[i];
+            if (!p.cmts) p.cmts = [];
+            if (p.pendCmt && now >= p.pendCmt) {
+                p.cmts.push({ n: moName('ta'), t: moPickLines(1) || '嗯。' });
+                p.pendCmt = 0;
+                changed = true;
+            }
+            if (p.pendReply && now >= p.pendReply) {
+                p.cmts.push({ n: moName('ta'), t: moPickLines(1) || '嗯。' });
+                p.pendReply = 0;
+                changed = true;
+            }
+        }
+        if (changed) moSave();
+        return changed;
     }
 
     /* 到点掷一次：概率过了就从我的字卡库抽几句发出来 */
     function moTick() {
         try {
+            var _pend = moPendingComments();
+            var _busy0 = document.getElementById('mowPub');
+            var _sh0 = document.getElementById('mowSheet');
+            var _shOn0 = !!(_sh0 && _sh0.classList.contains('on'));
+            if (_pend && typeof APV_KEY !== 'undefined' && APV_KEY === 'moments' && !_busy0 && !_shOn0) renderMomentsApp();
             if (!moOn()) return;
             var gap = Math.max(5, moNum('gap', 90));
             var prob = Math.max(0, Math.min(100, moNum('prob', 65)));
@@ -6245,7 +6355,7 @@
             if (Math.random() * 100 > prob) return;
             var txt = moPickLines(lines);
             if (!txt) return;
-            moAdd('ta', txt);
+            moAdd('ta', txt, [], moPickSticks());
             var _busy = document.getElementById('mowPub');
             var _sh = document.getElementById('mowSheet');
             var _shOn = !!(_sh && _sh.classList.contains('on'));
@@ -6270,6 +6380,7 @@
         }
 
         var cv = moCover();
+        var stickPool = moStickers();
         var meN = moName('me'), taN = moName('ta');
         var meA = moAvaSrc('me'), taA = moAvaSrc('ta');
 
@@ -6299,7 +6410,14 @@
             var p = moList[i], isTa = p.who === 'ta';
             var nm = isTa ? taN : meN;
             var av = isTa ? taA : meA;
-            var imgs = Array.isArray(p.imgs) ? p.imgs : [];
+            var imgs = Array.isArray(p.imgs) ? p.imgs.slice() : [];
+            if (Array.isArray(p.sticks) && p.sticks.length) {
+                var sp = stickPool || [];
+                for (var si = 0; si < p.sticks.length; si++) {
+                    var src2 = sp[p.sticks[si]];
+                    if (src2) imgs.push(src2);
+                }
+            }
             h += '<article class="mow-item" data-moid="' + p.id + '">'
                 + '<div class="mow-ava sm"' + (av ? ' style="background-image:url(' + av + ')"' : '') + '>'
                 + (av ? '' : lqEsc(String(nm).charAt(0))) + '</div>'
@@ -6345,10 +6463,27 @@
 
         /* 自己的设置抽屉 */
         var mcf = moCfgAll();
-        var pv = isFinite(Number(mcf.prob)) ? Math.max(0, Math.min(100, Number(mcf.prob))) : 65;
-        var gv = isFinite(Number(mcf.gap)) ? Math.max(5, Math.min(720, Number(mcf.gap))) : 90;
-        var lv = isFinite(Number(mcf.lines)) ? Math.max(1, Math.min(6, Number(mcf.lines))) : 2;
+        function moCg(k, d, lo, hi) {
+            var n = Number(mcf[k]);
+            if (!isFinite(n)) n = d;
+            return Math.max(lo, Math.min(hi, Math.round(n)));
+        }
+        var pv = moCg('prob', 65, 0, 100);
+        var gv = moCg('gap', 90, 5, 720);
+        var lv = moCg('lines', 2, 1, 6);
+        var cmP = moCg('probCmt', 65, 0, 100);
+        var rpP = moCg('probReply', 70, 0, 100);
+        var cmA = moCg('cmtMin', 1, 1, 120);
+        var cmB = moCg('cmtMax', 30, 1, 240);
+        if (cmB < cmA) cmB = cmA;
+        var imP = moCg('probImg', 55, 0, 100);
         var av2 = (mcf.auto === false) ? false : true;
+        function moSl(id, lb, ds, val, lo, hi, st, unit) {
+            return '<div class="mow-sh-slide"><div class="top"><span class="nm">' + lb + '</span>'
+                + '<span class="vv" id="' + id + 'V">' + val + (unit || '') + '</span></div>'
+                + '<div class="ds">' + ds + '</div>'
+                + '<input type="range" id="' + id + '" min="' + lo + '" max="' + hi + '" step="' + st + '" value="' + val + '"></div>';
+        }
         h += '<div class="mow-sheet-mask" id="mowMask"></div>'
             + '<div class="mow-sheet" id="mowSheet">'
             + '<div class="mow-grip"></div>'
@@ -6356,22 +6491,23 @@
             + '<div class="mow-sh-row"><span class="lb">对方自己发朋友圈<span class="ds">关掉之后 TA 就只发你发给他的</span></span>'
             + '<label class="mow-sw"><input type="checkbox" id="mowAuto"' + (av2 ? ' checked' : '') + '>'
             + '<span class="mow-sw-b"></span></label></div>'
-            + '<div class="mow-sh-slide"><div class="top"><span class="nm">发朋友圈概率</span><span class="vv" id="mowProbV">' + pv + '%</span></div>'
-            + '<div class="ds">每次到点了，TA 有多大概率真的发</div>'
-            + '<input type="range" id="mowProb" min="0" max="100" step="5" value="' + pv + '"></div>'
-            + '<div class="mow-sh-slide"><div class="top"><span class="nm">最短间隔</span><span class="vv" id="mowGapV">' + gv + ' 分钟</span></div>'
-            + '<div class="ds">离上一条至少隔多久，TA 才可能再发</div>'
-            + '<input type="range" id="mowGap" min="5" max="720" step="5" value="' + gv + '"></div>'
-            + '<div class="mow-sh-slide"><div class="top"><span class="nm">每次发几句</span><span class="vv" id="mowLinesV">' + lv + ' 句</span></div>'
-            + '<div class="ds">从你的字卡库随机抽几句，拼成一条发出来</div>'
-            + '<input type="range" id="mowLines" min="1" max="6" step="1" value="' + lv + '"></div>'
+            + moSl('mowProb', '发朋友圈概率', '每次到点了，TA 有多大概率真的发', pv, 0, 100, 5, '%')
+            + moSl('mowGap', '最短间隔', '离上一条至少隔多久，TA 才可能再发', gv, 5, 720, 5, ' 分钟')
+            + moSl('mowLines', '每次发几句', '从你的字卡库随机抽几句，拼成一条发出来', lv, 1, 6, 1, ' 句')
+            + '<div class="mow-sh-grp">评 论</div>'
+            + moSl('mowProbCmt', '对方评论我的朋友圈', '我发一条之后，TA 有多大概率来评论', cmP, 0, 100, 5, '%')
+            + moSl('mowProbReply', '对方回我的评论', '我评了 TA 的朋友圈之后，TA 有多大概率回我', rpP, 0, 100, 5, '%')
+            + moSl('mowCmtMin', '评论等多久（最短）', '从我发出去到 TA 评论，最快多少分钟', cmA, 1, 120, 1, ' 分钟')
+            + moSl('mowCmtMax', '评论等多久（最长）', '最慢多少分钟，每次在这个区间里随机', cmB, 1, 240, 1, ' 分钟')
+            + '<div class="mow-sh-grp">图 片</div>'
+            + moSl('mowProbImg', '对方发朋友圈带图', '从你的表情包里抽，最多两张，不会刷屏', imP, 0, 100, 5, '%')
             + '<div class="mow-sh-grp">封 面</div>'
-            + '<button class="mow-sh-btn green" type="button" id="mowCoverPick">换一张封面图</button>'
-            + '<input type="file" id="mowCoverFile" accept="image/*" style="display:none">'
             + '<div class="mow-sh-slide"><div class="top"><span class="nm">封面上下</span><span class="vv" id="mowCYV">' + cv.y + '%</span></div>'
             + '<input type="range" id="mowCY" min="0" max="100" step="2" value="' + cv.y + '"></div>'
             + '<div class="mow-sh-slide"><div class="top"><span class="nm">封面缩放</span><span class="vv" id="mowCZV">' + cv.z + '%</span></div>'
             + '<input type="range" id="mowCZ" min="100" max="280" step="5" value="' + cv.z + '"></div>'
+            + '<div class="mow-sh-row mow-sh-pick" id="mowCoverPick" role="button"><span class="lb">从相册选一张封面<span class="ds">只存在这台手机上，不会传上去</span></span><span class="vv">›</span></div>'
+            + '<input type="file" id="mowCoverFile" accept="image/*" style="display:none">'
             + '<button class="mow-sh-btn" type="button" id="mowClose">收起</button>'
             + '</div>';
 
@@ -6477,21 +6613,27 @@
         var ava = document.querySelector('.mow-ava');
         if (ava) ava.addEventListener('dblclick', openSheet);
 
-        var pr = document.getElementById('mowProb');
-        if (pr) pr.addEventListener('input', function () {
-            moCfgSet('prob', Number(this.value));
-            var v = document.getElementById('mowProbV'); if (v) v.textContent = this.value + '%';
-        });
-        var gp = document.getElementById('mowGap');
-        if (gp) gp.addEventListener('input', function () {
-            moCfgSet('gap', Number(this.value));
-            var v = document.getElementById('mowGapV'); if (v) v.textContent = this.value + ' 分钟';
-        });
-        var ln = document.getElementById('mowLines');
-        if (ln) ln.addEventListener('input', function () {
-            moCfgSet('lines', Number(this.value));
-            var v = document.getElementById('mowLinesV'); if (v) v.textContent = this.value + ' 句';
-        });
+        var MO_SLIDES = [
+            ['mowProb', 'prob', '%'],
+            ['mowGap', 'gap', ' 分钟'],
+            ['mowLines', 'lines', ' 句'],
+            ['mowProbCmt', 'probCmt', '%'],
+            ['mowProbReply', 'probReply', '%'],
+            ['mowCmtMin', 'cmtMin', ' 分钟'],
+            ['mowCmtMax', 'cmtMax', ' 分钟'],
+            ['mowProbImg', 'probImg', '%']
+        ];
+        for (var mi = 0; mi < MO_SLIDES.length; mi++) {
+            (function (id, key, unit) {
+                var el = document.getElementById(id);
+                var lb = document.getElementById(id + 'V');
+                if (!el) return;
+                el.addEventListener('input', function () {
+                    moCfgSet(key, Number(el.value));
+                    if (lb) lb.textContent = el.value + unit;
+                });
+            })(MO_SLIDES[mi][0], MO_SLIDES[mi][1], MO_SLIDES[mi][2]);
+        }
         var au = document.getElementById('mowAuto');
         if (au) au.addEventListener('change', function () { moCfgSet('auto', !!this.checked); });
 
@@ -6535,9 +6677,15 @@
         var t = String(inp.value || '').trim();
         if (!t) return;
         for (var i = 0; i < moList.length; i++) {
-            if (moList[i].id !== id) continue;
-            if (!moList[i].cmts) moList[i].cmts = [];
-            moList[i].cmts.push({ n: moName('me'), t: t });
+            var tp = moList[i];
+            if (tp.id !== id) continue;
+            if (!tp.cmts) tp.cmts = [];
+            tp.cmts.push({ n: moName('me'), t: t });
+            try {
+                if (tp.who === 'ta' && Math.random() * 100 <= moNum('probReply', 70)) {
+                    tp.pendReply = Date.now() + moDelayMs();
+                }
+            } catch (e) {}
         }
         moSave();
         moCmtId = '';
@@ -6631,7 +6779,13 @@
             var ta = document.getElementById('mowPubTa');
             var txt = ta ? String(ta.value || '').trim() : '';
             if (!txt && !moPubImgs.length) { try { loveqToast('写一句或者选张图再发'); } catch (e) {} return; }
-            moAdd('me', txt, moPubImgs);
+            var np = moAdd('me', txt, moPubImgs);
+            try {
+                if (Math.random() * 100 <= moNum('probCmt', 65)) {
+                    np.pendCmt = Date.now() + moDelayMs();
+                    moSave();
+                }
+            } catch (e) {}
             if (d.parentNode) d.parentNode.removeChild(d);
             moPubImgs = [];
             renderMomentsApp();
@@ -6716,7 +6870,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v79 · 12-28 15:10';
+    var LQ_BUILD = 'v80 · 12-28 15:23';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -13270,7 +13424,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v79';
+    var MY = 'v80';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
