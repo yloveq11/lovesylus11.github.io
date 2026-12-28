@@ -1112,6 +1112,14 @@
           display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.8;
         }
         #loveq-desk-layer[data-wall="night"] .lq-dots-add{background:rgba(255,255,255,.16);color:#ccdcf9;}
+        /* v67：删页按钮（当前页空着就点它删掉） */
+        #loveq-desk-layer .lq-dots-del{
+          width:18px;height:18px;border-radius:50%;border:none;padding:0;
+          background:rgba(46,50,57,.09);color:#575e6b;font-size:13px;line-height:1;
+          display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.8;
+        }
+        #loveq-desk-layer .lq-dots-del:active{background:rgba(200,90,90,.22);color:#a25050;}
+        #loveq-desk-layer[data-wall="night"] .lq-dots-del{background:rgba(255,255,255,.16);color:#ccdcf9;}
         #loveq-desk-layer .lq-sig{margin-left:auto;}
         /* 装成 App / 全屏时：用系统自己的状态栏，去掉自绘的时间和信号 */
         #loveq-desk-layer.lq-shell .lq-statusbar{ display:none !important; }
@@ -1382,6 +1390,28 @@
         }
         /* 底部按钮跟着内容走，不再悬空 */
         #lqAvBody #custom-replies-modal .modal-buttons{ display:none !important; }
+
+        /* ===== v67：字卡库自己滚 + 分组标题吸顶 + 滑动更顺 ===== */
+        #lqAvBody #custom-replies-modal .content-list-area{
+            max-height:calc(100vh - 236px) !important;
+            max-height:calc(100dvh - 236px) !important;
+            overflow-y:auto !important; overflow-x:hidden !important;
+            -webkit-overflow-scrolling:touch !important;
+            overscroll-behavior:contain !important;
+            touch-action:pan-y !important;
+            padding:0 0 16px !important;
+        }
+        #lqAvBody #custom-replies-modal .rl-group-header{
+            position:sticky !important; top:0 !important; z-index:8 !important;
+            background:rgba(247,249,252,.985) !important;
+            box-shadow:0 1px 0 rgba(120,135,160,.16), 0 6px 12px rgba(120,135,160,.06) !important;
+            -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+        }
+        #lqAvBody #custom-replies-modal .rl-group-block{
+            contain:layout style !important;
+            margin-bottom:10px !important;
+        }
+        #lqAvBody #custom-replies-modal .rl-card{ will-change:auto !important; }
         #lqAvBody.lq-av-hosted{ padding-bottom:78px !important; }
         /* 新加的组件闪一下，眼能找到 */
         #loveq-desk-layer .lq-wg-wrap.lq-new{
@@ -4380,6 +4410,7 @@
 
         <div class="lq-dotsbar">
             <div class="lq-dots" id="lqDots"></div>
+            <button class="lq-dots-del" id="lqDotsDel" type="button" aria-label="删掉当前这一页">−</button>
             <button class="lq-dots-add" id="lqDotsAdd" type="button" aria-label="新增一页">＋</button>
         </div>
 
@@ -5650,7 +5681,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v66 · 12-29 00:10';
+    var LQ_BUILD = 'v67 · 12-29 01:05';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -7074,6 +7105,7 @@
     var pagesEl = document.getElementById('lqPages');
     var dotsEl = document.getElementById('lqDots');
     var dotsAdd = document.getElementById('lqDotsAdd');
+    var dotsDel = document.getElementById('lqDotsDel');
     var slotEl = document.getElementById('lqSlot');
 
     function esc(s) {
@@ -7877,6 +7909,7 @@
         el.__lqDragBound = true;
         var timer = null, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pid = null;
         var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null;
+        var sw0 = 0, swipe = false;
 
         function start() {
             dragging = true;
@@ -7920,6 +7953,13 @@
             lastX = e.clientX; lastY = e.clientY;
             var dx = e.clientX - sx, dy = e.clientY - sy;
             if (!dragging) {
+                /* v67：从图标 / 小组件上横向起手 = 翻页，不要等长按 */
+                if (!swipe && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    swipe = true;
+                    if (timer) { clearTimeout(timer); timer = null; }
+                    pagesEl.style.scrollSnapType = 'none';
+                }
+                if (swipe) { pagesEl.scrollLeft = sw0 - dx; return; }
                 if (Math.abs(dx) > TOL || Math.abs(dy) > TOL) {
                     if (timer) { clearTimeout(timer); timer = null; }
                 }
@@ -7949,6 +7989,16 @@
             document.removeEventListener('pointercancel', onUp);
             if (timer) { clearTimeout(timer); timer = null; }
             if (tickT) { clearInterval(tickT); tickT = null; }
+            if (swipe) {
+                swipe = false; pid = null;
+                pagesEl.style.scrollSnapType = '';
+                var pw0 = pagesEl.clientWidth || 1;
+                var pidx = Math.round(pagesEl.scrollLeft / pw0);
+                pidx = Math.max(0, Math.min(desk.pages - 1, pidx));
+                scrollToPage(pidx, true);
+                syncDots();
+                return;
+            }
             if (!dragging) { pid = null; return; }
             dragging = false; draggingEl = null; pid = null;
             el.classList.remove('lq-drag');
@@ -7998,6 +8048,7 @@
             lastX = sx; lastY = sy;
             ox = el.offsetLeft;
             oy = el.offsetTop;
+            sw0 = pagesEl.scrollLeft; swipe = false;
             if (timer) clearTimeout(timer);
             timer = setTimeout(start, LONG_PRESS);
             document.addEventListener('pointermove', onMove, { passive: false });
@@ -8160,8 +8211,46 @@
 
 
 
-    /* 长按分页圆点：删掉这一页（只删空页，不会丢东西） */
+    /* 删掉某一页：只删空页，不会丢东西（长按圆点 或 点底下的 −） */
+    function lqDeletePage(p) {
+        if (!(p >= 0)) return false;
+        if (desk.pages <= 1) { loveqToast('至少留一页'); return false; }
+        var used = false;
+        for (var i = 0; i < (widgets || []).length; i++) {
+            if (widgets[i] && widgets[i].p === p) used = true;
+        }
+        var lay = readJSON(LKEY_OLD, null) || {};
+        var arrs = ['app', 'dock', 'wg'];
+        for (var a = 0; a < arrs.length; a++) {
+            var list = lay[arrs[a]] || [];
+            for (var j = 0; j < list.length; j++) {
+                if (list[j] && list[j].p === p) used = true;
+            }
+        }
+        if (used) { loveqToast('这一页还有图标或组件，先挪走再删'); return false; }
+        desk.pages -= 1;
+        for (var w = 0; w < (widgets || []).length; w++) {
+            if (widgets[w] && widgets[w].p > p) widgets[w].p -= 1;
+        }
+        for (var a2 = 0; a2 < arrs.length; a2++) {
+            var lst = lay[arrs[a2]] || [];
+            for (var j2 = 0; j2 < lst.length; j2++) {
+                if (lst[j2] && lst[j2].p > p) lst[j2].p -= 1;
+            }
+        }
+        writeJSON(LKEY_OLD, lay);
+        writeJSON(PKEY, desk);
+        renderAll();
+        scrollToPage(Math.max(0, Math.min(desk.pages - 1, p)), false);
+        loveqToast('删掉了这一页');
+        return true;
+    }
+    window.lqDeletePage = lqDeletePage;
+
     (function () {
+        if (dotsDel) {
+            dotsDel.addEventListener('click', function () { lqDeletePage(curPage()); });
+        }
         if (!dotsEl) return;
         var dTimer = null;
         function cancelD() { if (dTimer) { clearTimeout(dTimer); dTimer = null; } }
@@ -8173,25 +8262,7 @@
             if (p < 0) return;
             dTimer = setTimeout(function () {
                 dTimer = null;
-                if (desk.pages <= 1) { loveqToast('至少留一页'); return; }
-                var used = false;
-                for (var i = 0; i < (widgets || []).length; i++) {
-                    if (widgets[i] && widgets[i].p === p) used = true;
-                }
-                var lay = readJSON(LKEY_OLD, null) || {};
-                var arrs = ['app', 'dock', 'wg'];
-                for (var a = 0; a < arrs.length; a++) {
-                    var list = lay[arrs[a]] || [];
-                    for (var j = 0; j < list.length; j++) {
-                        if (list[j] && list[j].p === p) used = true;
-                    }
-                }
-                if (used) { loveqToast('这一页还有图标或组件，先挪走再删'); return; }
-                desk.pages -= 1;
-                writeJSON(PKEY, desk);
-                renderAll();
-                if (p >= desk.pages) scrollToPage(Math.max(0, desk.pages - 1), false);
-                loveqToast('删掉了这一页');
+                lqDeletePage(p);
             }, 700);
         }, { passive: true });
         ['pointerup', 'pointercancel', 'pointerleave', 'click'].forEach(function (ev) {
@@ -11794,7 +11865,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v66';
+    var MY = 'v67';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {

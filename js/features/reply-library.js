@@ -564,26 +564,32 @@ function _renderCardViewWithGroups(list, items) {
             return;
         }
 
-        const inGroup = new Set();
+        /* v67：每条句子只归一个分组——重复句子按顺序「认领」，不再串到别的组里 */
+        const claimedPos = new Set();
+        const groupedTexts = new Set();
         groups.forEach(g => {
-            const groupItems = (g.items || [])
-                .map(t => ({ text: t, idx: sourceItems.indexOf(t) }))
-                .filter(x => x.idx >= 0 && items.includes(x.text));
-            groupItems.forEach(x => inGroup.add(x.idx));
+            const groupItems = [];
+            (g.items || []).forEach(t => {
+                groupedTexts.add(t);
+                for (let k = 0; k < itemsWithIdx.length; k++) {
+                    const cand = itemsWithIdx[k];
+                    if (cand.text !== t || claimedPos.has(k)) continue;
+                    claimedPos.add(k);
+                    groupItems.push(cand);
+                    break;
+                }
+            });
             _renderGroupBlock(list, g, groupItems, disabledSet);
         });
 
-        const ungrouped = itemsWithIdx.filter(x => !inGroup.has(x.idx));
+        const ungrouped = itemsWithIdx.filter((x, pos) => !claimedPos.has(pos) && !groupedTexts.has(x.text));
         if (ungrouped.length > 0) {
             _renderGroupBlock(list, { id: '__ungrouped', name: '未分组', color: '#868E96', disabled: false }, ungrouped, disabledSet, true);
         }
     } else if (_activeGroupFilter === 'ungrouped') {
-        const inGroup = new Set();
-        if (groups) groups.forEach(g => (g.items || []).forEach(t => {
-            const i = sourceItems.indexOf(t);
-            if (i >= 0) inGroup.add(i);
-        }));
-        const ungrouped = itemsWithIdx.filter(x => !inGroup.has(x.idx));
+        const groupedTexts2 = new Set();
+        if (groups) groups.forEach(g => (g.items || []).forEach(t => groupedTexts2.add(t)));
+        const ungrouped = itemsWithIdx.filter(x => !groupedTexts2.has(x.text));
         if (ungrouped.length === 0) {
             list.innerHTML = renderEmptyState('所有内容均已分组');
         } else {
