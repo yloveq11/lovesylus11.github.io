@@ -4081,10 +4081,15 @@
             overflow-x:auto !important; overflow-y:hidden !important;
             -webkit-overflow-scrolling:touch !important;
             scroll-snap-type:x mandatory !important;
-            padding:2px 16px 10px !important;
-            margin-left:-16px !important; margin-right:-16px !important;
+            touch-action:pan-x !important;
+            overscroll-behavior-x:contain !important;
+            padding:2px 14px 12px !important;
+            margin-left:0 !important; margin-right:0 !important;
             box-sizing:border-box !important;
+            scrollbar-width:none !important;
         }
+        #loveq-desk-layer .tvx-reveal-row::-webkit-scrollbar,
+        #loveq-desk-layer .tvx-three::-webkit-scrollbar{ display:none !important; height:0 !important; }
         #loveq-desk-layer .tvx-reveal-row > *,
         #loveq-desk-layer .tvx-three > *{
             flex:0 0 auto !important; scroll-snap-align:center !important;
@@ -4160,6 +4165,36 @@
   background-image:var(--cb6-img) !important;
   background-color:transparent !important;
 }
+        /* ===== v66：卡背面板修好（真正固定底部 + 能点 + 能收起 + 实时预览） ===== */
+        #loveq-desk-layer .lqcbs{
+            position:fixed; inset:0; z-index:3000000;
+            display:none; align-items:flex-end; justify-content:center;
+            background:rgba(10,16,28,.42);
+            pointer-events:auto; touch-action:manipulation;
+            -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+        }
+        #loveq-desk-layer .lqcbs.on{ display:flex; }
+        /* 面板里实时预览当前卡背：换一下就变，不用退出去看 */
+        #loveq-desk-layer .lqcbs-pv{
+            position:relative; height:132px; margin:8px 0 4px;
+            display:flex; align-items:center; justify-content:center;
+        }
+        #loveq-desk-layer .lqcbs-pv i{
+            position:absolute; width:64px; height:104px; border-radius:7px;
+            border:1px solid rgba(150,168,194,.34);
+            background-size:100% 100%; background-position:center;
+            box-shadow:0 6px 16px rgba(20,30,50,.26);
+            transition:background-image .16s ease;
+        }
+        #loveq-desk-layer .lqcbs-pv i:nth-child(1){ transform:rotate(-9deg) translateX(-34px); }
+        #loveq-desk-layer .lqcbs-pv i:nth-child(2){ transform:rotate(0deg); }
+        #loveq-desk-layer .lqcbs-pv i:nth-child(3){ transform:rotate(9deg) translateX(34px); }
+        #loveq-desk-layer .lqcbs[data-cb="1"] .lqcbs-pv i{ background-image:var(--cb1-img); }
+        #loveq-desk-layer .lqcbs[data-cb="2"] .lqcbs-pv i{ background-image:var(--cb2-img); }
+        #loveq-desk-layer .lqcbs[data-cb="3"] .lqcbs-pv i{ background-image:var(--cb3-img); }
+        #loveq-desk-layer .lqcbs[data-cb="4"] .lqcbs-pv i{ background-image:var(--cb4-img); }
+        #loveq-desk-layer .lqcbs[data-cb="5"] .lqcbs-pv i{ background-image:var(--cb5-img); }
+        #loveq-desk-layer .lqcbs[data-cb="6"] .lqcbs-pv i{ background-image:var(--cb6-img); }
         #loveq-desk-layer .lqcbs.on{ display:flex; }
         #loveq-desk-layer .lqcbs-in{
             width:100%; max-width:460px; box-sizing:border-box;
@@ -4169,12 +4204,13 @@
         }
         #loveq-desk-layer .lqcbs-hd{
             font:600 14px/1.4 var(--font-family); color:#33414f; margin:0 2px 2px;
-            display:flex; align-items:baseline; gap:8px;
+            display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
         }
         #loveq-desk-layer .lqcbs-hd span{ font:400 11px/1.4 var(--font-family); color:#8b98a6; }
         #loveq-desk-layer .lqcbs-row{
             display:flex; gap:10px; overflow-x:auto; padding:12px 2px 8px;
             -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+            touch-action:pan-x; overscroll-behavior-x:contain;
         }
         #loveq-desk-layer .lqcbs-w{
             flex:0 0 auto; width:66px; height:104px; border-radius:6px;
@@ -4899,6 +4935,7 @@
     function lqClosePage() {
         var v = document.getElementById('lqAppView');
         if (!v) return;
+        try { if (window.lqCbSheet) window.lqCbSheet(true); } catch (e) {}
         v.classList.remove('on');
         v.setAttribute('aria-hidden', 'true');
         try { lqMoodOverlay(false); } catch (e) {}
@@ -5613,7 +5650,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v65 · 12-28 23:40';
+    var LQ_BUILD = 'v66 · 12-29 00:10';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -6281,6 +6318,8 @@
         n = String(n || '1');
         d.setAttribute('data-cb', n);
         try { localStorage.setItem('lqCardBack', n); } catch (e) {}
+        var sh = document.getElementById('lqCbSheet');
+        if (sh) sh.setAttribute('data-cb', n);
         var ws = document.querySelectorAll('.lqcbs-w');
         for (var i = 0; i < ws.length; i++) ws[i].classList.toggle('is-on', ws[i].getAttribute('data-cb') === n);
     }
@@ -6293,24 +6332,27 @@
             sheet.className = 'lqcbs';
             sheet.id = 'lqCbSheet';
             sheet.innerHTML = '<div class="lqcbs-in">' +
-                '<div class="lqcbs-hd">挑一个卡背<span>点一下立刻换，随时能再换</span></div>' +
+                '<div class="lqcbs-hd">挑一个卡背<span>点一下立刻换，上面马上看效果</span></div>' +
+                '<div class="lqcbs-pv"><i></i><i></i><i></i></div>' +
                 '<div class="lqcbs-row"><button type="button" class="lqcbs-w" data-cb="1"><span class="lqcbs-n">1</span><span class="lqcbs-t">夜星</span></button><button type="button" class="lqcbs-w" data-cb="2"><span class="lqcbs-n">2</span><span class="lqcbs-t">月相</span></button><button type="button" class="lqcbs-w" data-cb="3"><span class="lqcbs-n">3</span><span class="lqcbs-t">静海</span></button><button type="button" class="lqcbs-w" data-cb="4"><span class="lqcbs-n">4</span><span class="lqcbs-t">淡金拱</span></button><button type="button" class="lqcbs-w" data-cb="5"><span class="lqcbs-n">5</span><span class="lqcbs-t">细雾</span></button><button type="button" class="lqcbs-w" data-cb="6"><span class="lqcbs-n">6</span><span class="lqcbs-t">环月</span></button></div>' +
                 '<button type="button" class="lqcbs-x">收起</button>' +
                 '</div>';
             (document.getElementById('loveq-desk-layer') || document.body).appendChild(sheet);
             sheet.addEventListener('click', function (ev) {
                 var t = ev.target;
-                if (t === sheet || (t.closest && t.closest('.lqcbs-x'))) { sheet.classList.remove('on'); return; }
+                if (t.closest && t.closest('.lqcbs-x')) { sheet.classList.remove('on'); return; }
+                if (t === sheet || (t.closest && t.closest('.lqcbs-in') === null)) { sheet.classList.remove('on'); return; }
                 var w = t.closest ? t.closest('.lqcbs-w') : null;
                 if (w) lqCbApply(w.getAttribute('data-cb'));
             });
         }
         var d = document.getElementById('loveq-desk-layer');
         var cur = d ? (d.getAttribute('data-cb') || '1') : '1';
+        sheet.setAttribute('data-cb', cur);
         var ws = sheet.querySelectorAll('.lqcbs-w');
         for (var i = 0; i < ws.length; i++) ws[i].classList.toggle('is-on', ws[i].getAttribute('data-cb') === cur);
         if (forceClose) sheet.classList.remove('on');
-        else sheet.classList.toggle('on');
+        else sheet.classList.add('on');
     }
     window.lqCbSheet = lqCbSheet;
 
@@ -11752,7 +11794,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v65';
+    var MY = 'v66';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
