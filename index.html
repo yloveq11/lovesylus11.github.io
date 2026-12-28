@@ -1264,8 +1264,7 @@
 
         #lqAvBody .lqst-group{ margin-bottom:13px; border-radius:18px; overflow:hidden;
             width:100%; box-sizing:border-box; flex:0 0 auto; align-self:stretch;
-            background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.75);
-            -webkit-backdrop-filter:blur(22px) saturate(165%); backdrop-filter:blur(22px) saturate(165%);
+            background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.75);
             box-shadow:0 8px 22px rgba(60,48,32,.08); }
         #lqAvBody .lqst-hd{ padding:12px 15px 7px; font:700 11px/1 var(--font-family); color:#93887a; letter-spacing:.16em; }
         #lqAvBody .lqst-row{ display:flex; align-items:center; gap:11px; padding:11px 15px;
@@ -1398,6 +1397,16 @@
             margin:10px 0 2px; text-align:center;
             font:500 11px/1.6 var(--font-family); color:#b0a494; letter-spacing:.4px;
         }
+
+        #lqAvBody .lqst-in{
+            width:100%; box-sizing:border-box; margin-top:6px;
+            padding:10px 13px; border-radius:11px;
+            border:1px solid rgba(160,140,110,.22);
+            background:rgba(255,255,255,.82);
+            font:500 13.5px/1.3 var(--font-family); color:#3d372f;
+            outline:none; -webkit-appearance:none;
+        }
+        #lqAvBody .lqst-in:focus{ border-color:rgba(201,168,106,.65); background:#fff; }
 
         @media (prefers-reduced-motion:reduce){
             #loveq-desk-layer *{transition:none!important;animation:none!important;}
@@ -4525,60 +4534,6 @@
     window.lqClosePage = lqClosePage;
 
 
-    /* 上下滑动保险：原生滚动不灵时自己接管，保证设置/长页都能翻 */
-    (function () {
-        var view = document.getElementById('lqAppView');
-        var body = document.getElementById('lqAvBody');
-        if (!view || !body) return;
-        var active = false, sy = 0, st = 0, dir = 0, lastY = 0, lastT = 0, vel = 0, raf = 0;
-        function innerScroller(el) {
-            while (el && el !== body && el !== view) {
-                var cs = getComputedStyle(el);
-                if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 4 && el.clientHeight > 30) return el;
-                el = el.parentElement;
-            }
-            return null;
-        }
-        function stopMomentum() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-        view.addEventListener('touchstart', function (e) {
-            stopMomentum();
-            active = false; dir = 0; vel = 0;
-            if (e.touches.length !== 1) return;
-            var t = e.target, tag = (t.tagName || '').toLowerCase();
-            if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
-            if (body.scrollHeight <= body.clientHeight + 2) return;
-            if (innerScroller(t)) return;
-            active = true;
-            sy = lastY = e.touches[0].clientY;
-            st = body.scrollTop;
-            lastT = Date.now();
-        }, { passive: true });
-        view.addEventListener('touchmove', function (e) {
-            if (!active || e.touches.length !== 1) return;
-            var y = e.touches[0].clientY, dy = y - sy;
-            if (!dir) { if (Math.abs(dy) < 6) return; dir = 1; }
-            e.preventDefault();
-            var now = Date.now(), dt = now - lastT;
-            if (dt > 0) vel = (lastY - y) / dt;
-            lastY = y; lastT = now;
-            body.scrollTop = st - dy;
-        }, { passive: false });
-        function end() {
-            if (!active) return;
-            active = false;
-            if (!dir || Math.abs(vel) < 0.15) return;
-            var v = vel * 16;
-            (function step() {
-                v *= 0.94;
-                if (Math.abs(v) < 0.5) { raf = 0; return; }
-                body.scrollTop = body.scrollTop + v;
-                raf = requestAnimationFrame(step);
-            })();
-        }
-        view.addEventListener('touchend', end, { passive: true });
-        view.addEventListener('touchcancel', end, { passive: true });
-    })();
-
     function lqOpenPage(key) {
         var v = document.getElementById('lqAppView');
         if (!v) return;
@@ -5253,7 +5208,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v46 · 12-28 10:25';
+    var LQ_BUILD = 'v48 · 12-28 11:42';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -5282,7 +5237,7 @@
         survey: ['问卷 · 拼字卡', '问卷等你多久、字卡怎么拼'],
         chatp: ['聊天设置', '显示与节奏相关的开关'],
         sound: ['消息音效', '发消息和收消息的提示音'],
-        show: ['显示 · 昵称', '气泡里显示什么、叫你什么'],
+        show: ['显示 · 昵称', '聊天里 TA 叫什么、我叫什么'],
         look: ['外观设置', '主题、字体背景、气泡、头像'],
         adv: ['高级功能', '各功能的总开关'],
         data: ['数据管理', '存储、备份、恢复'],
@@ -5345,10 +5300,7 @@
 
         /* ===== 模块页 ===== */
         var tt = LQST_TITLES[LQST_PAGE] || ['设置', ''];
-        h += '<div class="lqst-page-hd">' +
-                '<span class="lqst-page-tt">' + tt[0] + '</span>' +
-                '<button class="lqst-back" id="lqstBack" type="button">‹ 返回</button>' +
-             '</div>';
+        h += '<div class="lqst-page-hd"><span class="lqst-page-tt">' + tt[0] + '</span></div>';
 
         if (LQST_PAGE === 'chat') {
             h += '<div class="lqst-group">' +
@@ -5374,12 +5326,43 @@
                 lqstSlideS('lqstMergeMin', 'cardMergeMin', '最少几句', '', 2, 6, 1, 'int') +
                 lqstSlideS('lqstMergeMax', 'cardMergeMax', '最多几句', '', 2, 8, 1, 'int') +
                 '</div>';
+        } else if (LQST_PAGE === 'show') {
+            var _pn = '';
+            var _mn = '';
+            try {
+                if (typeof settings !== 'undefined' && settings) {
+                    _pn = settings.partnerName || '';
+                    _mn = settings.myName || '';
+                }
+            } catch (e9) {}
+            h += '<div class="lqst-group"><div class="lqst-hd">名 字</div>' +
+                lqstInput('lqstPN', '梦角的名字', '聊天里 TA 叫什么', _pn, 'partnerName', '梦角') +
+                lqstInput('lqstMN', '我的名字', '气泡上显示我的名字', _mn, 'myName', '我') +
+                '</div>' +
+                '<div class="lqst-tip">在这里直接改，改完自动保存，不用再点别的。</div>';
         } else if (LQST_PAGE === 'maint') {
             h += '<div class="lqst-group"><div class="lqst-hd">维 护</div>' +
                 lqstRow(LQST_ICONS.more, '清除缓存并更新', '上传了新文件但界面没变，点这里', '', 'purge') +
                 '</div>' +
                 '<div class="lqst-ver">当前版本 ' + LQ_BUILD + '</div>' +
                 '<div class="lqst-tip">点上面那一行会清掉旧缓存并重新拉取，之后版本号变了就说明更新成功。</div>';
+        } else if (LQST_PAGE === 'adv') {
+            var advItems = [
+                ['custom-replies-function', '自定义回复', '字卡、氛围感、公告'],
+                ['stats-function', '消息统计', '聊了多少、什么时候聊的'],
+                ['decision-function', '抉择', '两个选项帮你选一个'],
+                ['fortune-lenormand-function', '运势 · 占卜', '每日运势和占卜'],
+                ['anniversary-function', '重要日', '记在一起的第几天'],
+                ['mood-function', '心晴手账', '每天的心情记录'],
+                ['envelope-function', '信封投递', '写信、回信'],
+                ['music-player-toggle', '悬浮音乐播放器', '打开 / 关闭']
+            ];
+            var ah = '';
+            for (var ai = 0; ai < advItems.length; ai++) {
+                ah += lqstRow(LQST_ICONS.more, advItems[ai][1], advItems[ai][2], '', 'adv:' + advItems[ai][0]);
+            }
+            h += '<div class="lqst-group"><div class="lqst-hd">实 用 工 具</div>' + ah + '</div>' +
+                 '<div class="lqst-tip">点一行就会打开那个功能。</div>';
         } else {
             h += lqstSec(LQST_PAGE);
         }
@@ -5389,6 +5372,15 @@
         if (LQST_PAGE !== 'chat' && LQST_PAGE !== 'env' && LQST_PAGE !== 'survey' && LQST_PAGE !== 'maint') {
             lqstMountPanels(LQST_PAGE);
         }
+    }
+
+    /* 页面内可直接改文字的行 */
+    function lqstInput(id, name, desc, val, key, ph) {
+        return '<div class="lqst-slide">' +
+            '<div class="lqst-sl-top"><span class="lqst-sl-nm">' + name + '</span></div>' +
+            '<div class="lqst-sl-ds">' + desc + '</div>' +
+            '<input class="lqst-in" id="' + id + '" type="text" autocomplete="off" placeholder="' + ph + '" value="' + String(val || '').replace(/"/g, '&quot;') + '" data-nkey="' + key + '">' +
+            '</div>';
     }
 
     /* 原面板分区容器（面板自带标题，这里只留位置） */
@@ -5437,6 +5429,12 @@
             if (card) card.click();          /* 借原逻辑把开关/数值同步进面板 */
         } catch (e) {}
         try { if (typeof hideModal === 'function') hideModal(m); } catch (e2) {}
+        /* hideModal 会排一个 300ms 后 display:none 的定时器，不清掉面板就会自己消失 */
+        try {
+            if (m._hideTimeout) { clearTimeout(m._hideTimeout); m._hideTimeout = null; }
+            var mc = m.querySelector('.modal-content');
+            if (mc) { mc.style.opacity = '1'; mc.style.transform = 'none'; }
+        } catch (e4) {}
 
         slot.appendChild(m);
         m.classList.remove('lq-in-app');
@@ -5597,6 +5595,36 @@
             if (done) lqSay('已保存');
         });
 
+        /* 名字：直接输入，改完自动保存 */
+        try {
+            var nEls = host.querySelectorAll('[data-nkey]');
+            for (var ni = 0; ni < nEls.length; ni++) {
+                (function (el) {
+                    var key = el.getAttribute('data-nkey');
+                    el.addEventListener('input', function () {
+                        if (typeof settings === 'undefined' || !settings) return;
+                        settings[key] = el.value;
+                        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+                    });
+                    el.addEventListener('change', function () {
+                        try {
+                            var v = el.value.trim();
+                            if (!v) return;
+                            var sels = key === 'partnerName'
+                                ? ['.username[data-role=partner]', '.partner-name', '.contact-name']
+                                : ['.username[data-role=self]', '.my-name'];
+                            for (var si = 0; si < sels.length; si++) {
+                                var ns = document.querySelectorAll(sels[si]);
+                                for (var sj = 0; sj < ns.length; sj++) ns[sj].textContent = v;
+                            }
+                            if (typeof updateUI === 'function') updateUI();
+                            try { loveqToast('名字改成「' + v + '」了'); } catch (e3) {}
+                        } catch (e2) {}
+                    });
+                })(nEls[ni]);
+            }
+        } catch (e) {}
+
         if (host.__lqstBound) return;
         host.__lqstBound = true;
         host.addEventListener('click', function (e) {
@@ -5608,6 +5636,16 @@
             if (!row) return;
             var act = row.getAttribute('data-lqst');
             if (act === 'purge') { lqPurge(); return; }
+            if (act.indexOf('adv:') === 0) {
+                var tid = act.slice(4);
+                lqClosePage();
+                setTimeout(function () {
+                    var t = document.getElementById(tid);
+                    if (t) { try { t.click(); } catch (e5) {} }
+                    else { try { loveqToast('这个功能暂时打不开'); } catch (e6) {} }
+                }, 160);
+                return;
+            }
             lqClosePage();
             setTimeout(function () { try { window.lqTap && window.lqTap(act); } catch (e2) {} }, 90);
         });
@@ -11035,7 +11073,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v46';
+    var MY = 'v48';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -11080,5 +11118,17 @@
     setInterval(check, 120000);
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
 </body>
 </html>
