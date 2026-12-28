@@ -5431,6 +5431,11 @@
         #amSplashLayer.am-done{display:none !important;}
         #amSplashLayer.am-done *{animation:none !important;transition:none !important;}
         #amSplashLayer.am-out{pointer-events:none !important;}
+
+        /* 锁屏没壁纸时：给它一层浅蓝底，别露出白屏 */
+        #amLock2:not(.has-wall){
+          background:linear-gradient(170deg, rgba(228,240,253,.88) 0%, rgba(206,224,246,.82) 58%, rgba(233,243,253,.88) 100%) !important;
+        }
 </style>
 </head>
 <body>
@@ -7592,7 +7597,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v95 · 12-28 18:26';
+    var LQ_BUILD = 'v96 · 12-28 18:33';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -14411,7 +14416,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v95';
+    var MY = 'v96';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -14546,7 +14551,13 @@
         L.style.pointerEvents = 'none';
         setTimeout(function () { L.style.display = 'none'; L.style.visibility = 'hidden'; L.classList.add('am-done'); }, 520);
     }
-    L.addEventListener('click', function () { setTimeout(hideSplash, 260); }, { passive: true });
+    function lockIsOn(){
+        try { return !!(JSON.parse(localStorage.getItem('q2_lock_v1') || '{}').on); } catch (e) { return false; }
+    }
+    L.addEventListener('click', function () {
+        if (lockIsOn()) return;
+        setTimeout(hideSplash, 260);
+    }, { passive: true });
     var tries = 0;
     (function wait() {
         var S = (typeof settings !== 'undefined') ? settings : null;
@@ -14563,7 +14574,18 @@
         if (!isFinite(d)) d = 2200;
         d = Math.max(1300, Math.min(4000, d));
         L.style.setProperty('--am-dur', (d / 1000) + 's');
-        setTimeout(hideSplash, d);
+        if (lockIsOn()) {
+            L.style.pointerEvents = 'none';
+            (function waitLock(){
+                if (gone) return;
+                var lk = document.getElementById('amLock2');
+                if (lk && lk.classList.contains('on')) { setTimeout(hideSplash, 160); return; }
+                setTimeout(waitLock, 120);
+            })();
+            setTimeout(hideSplash, Math.max(d, 3600));
+        } else {
+            setTimeout(hideSplash, d);
+        }
     })();
     window.lqSplashApply = function () {
         var S = (typeof settings !== 'undefined') ? settings : null;
