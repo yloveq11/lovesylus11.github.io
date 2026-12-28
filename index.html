@@ -1586,6 +1586,314 @@
         #lqEdBody .lq-sw[data-on="1"]{
             outline:2px solid #6d7b93; outline-offset:2px;
         }
+        /* ===== 朋友圈（v77）：液态毛玻璃 ===== */
+        #loveq-desk-layer .lq-c-moments{
+            background:linear-gradient(160deg,#ffd0c4,#efb5d4 55%,#c3c2f2);
+        }
+        .mo-wrap{
+            min-height:100%; box-sizing:border-box;
+            display:flex; flex-direction:column;
+            padding:12px 13px 22px;
+            background:
+                radial-gradient(120% 60% at 8% 0%, rgba(255,214,199,.55), transparent 62%),
+                radial-gradient(110% 55% at 100% 12%, rgba(206,199,245,.5), transparent 60%),
+                linear-gradient(180deg,#fffaf7 0%,#f7f4fc 46%,#eff4f9 100%);
+        }
+        .mo-cover{
+            position:relative; overflow:hidden; border-radius:26px;
+            padding:14px 16px 16px; min-height:126px;
+            background:linear-gradient(135deg,#ffd9cb,#f4c2e2 50%,#c8c6f6);
+            box-shadow:0 16px 36px rgba(122,110,152,.20), inset 0 1px 0 rgba(255,255,255,.7);
+            display:flex; flex-direction:column; justify-content:flex-end;
+        }
+        .mo-cover::before{
+            content:''; position:absolute; inset:-40% -20%; pointer-events:none;
+            background:
+                radial-gradient(42% 46% at 22% 26%, rgba(255,255,255,.92), transparent 70%),
+                radial-gradient(38% 42% at 78% 74%, rgba(255,222,238,.86), transparent 72%);
+            filter:blur(10px);
+        }
+        .mo-me{ position:relative; display:flex; align-items:center; gap:10px; }
+        .mo-me-tx{ display:flex; flex-direction:column; gap:2px; }
+        .mo-me-tx b{ font:700 15px/1.2 var(--font-family); color:#4a4557; letter-spacing:.02em; }
+        .mo-me-tx span{ font:500 11px/1.3 var(--font-family); color:rgba(74,69,87,.62); }
+        .mo-ava{
+            width:40px; height:40px; border-radius:14px; flex:0 0 auto;
+            background:rgba(255,255,255,.5) center/cover no-repeat;
+            border:1px solid rgba(255,255,255,.85);
+            box-shadow:0 6px 16px rgba(90,80,120,.20);
+            display:flex; align-items:center; justify-content:center;
+            font:600 14px/1 var(--font-family); color:#fff;
+            text-shadow:0 1px 2px rgba(0,0,0,.18);
+        }
+        .mo-ava.sm{ width:34px; height:34px; border-radius:12px; font-size:12px; }
+        .mo-feed{ display:flex; flex-direction:column; gap:12px; margin-top:14px; flex:1 1 auto; }
+        .mo-card{
+            display:flex; gap:11px; padding:14px;
+            border-radius:22px;
+            background:rgba(255,255,255,.60);
+            border:1px solid rgba(255,255,255,.78);
+            box-shadow:0 12px 28px rgba(112,106,146,.12), inset 0 1px 0 rgba(255,255,255,.9);
+            -webkit-backdrop-filter:blur(22px) saturate(165%);
+            backdrop-filter:blur(22px) saturate(165%);
+        }
+        .mo-body{ flex:1 1 auto; min-width:0; }
+        .mo-nm{ display:flex; align-items:center; gap:6px; font:600 13px/1.3 var(--font-family); color:#3f4152; }
+        .mo-badge{
+            font:600 9.5px/1 var(--font-family); letter-spacing:.04em;
+            padding:4px 6px; border-radius:7px; color:#8b7fb0;
+            background:rgba(196,186,236,.34); border:1px solid rgba(196,186,236,.5);
+        }
+        .mo-tx{
+            margin:6px 0 0; font:400 13.5px/1.66 var(--font-family); color:#3b3e49;
+            white-space:pre-wrap; word-break:break-word;
+        }
+        .mo-meta{
+            display:flex; align-items:center; gap:12px; margin-top:9px;
+            font:500 11px/1 var(--font-family); color:#9aa0b2;
+        }
+        .mo-like{
+            margin-left:auto; border:none; background:transparent; cursor:pointer;
+            font:500 11.5px/1 var(--font-family); color:#96a0b4;
+            display:flex; align-items:center; gap:4px; padding:2px 0;
+        }
+        .mo-like[data-on="1"]{ color:#e2729a; }
+        .mo-empty{
+            margin:26px 0 6px; text-align:center;
+            font:500 12.5px/1.8 var(--font-family); color:#a5abbd;
+        }
+        #lqAvBody.mo-on{ background:#f4f6fa !important; }
+        .mo-bar{
+            position:sticky; bottom:8px; z-index:6; margin-top:auto;
+            display:flex; align-items:center; gap:8px;
+            padding:9px 10px; border-radius:20px;
+            background:rgba(255,255,255,.74);
+            border:1px solid rgba(255,255,255,.86);
+            box-shadow:0 12px 30px rgba(112,106,146,.16);
+            -webkit-backdrop-filter:blur(20px) saturate(170%);
+            backdrop-filter:blur(20px) saturate(170%);
+        }
+        .mo-in{
+            flex:1 1 auto; min-width:0; border:none; outline:none; background:transparent;
+            font:400 13.5px/1.4 var(--font-family); color:#3b3e49; padding:6px 2px;
+        }
+        .mo-in::placeholder{ color:#b3b8c8; }
+        .mo-pick, .mo-send{
+            flex:0 0 auto; border:none; cursor:pointer; border-radius:14px;
+            font:600 12px/1 var(--font-family); padding:9px 11px;
+        }
+        .mo-pick{ background:rgba(196,190,232,.34); color:#7d74a6; }
+        .mo-send{ background:linear-gradient(140deg,#f4a7a0,#d9a0d4); color:#fff; box-shadow:0 6px 14px rgba(200,140,180,.34); }
+        /* ===== 朋友圈 v78：微信式 ===== */
+        #loveq-desk-layer .lq-appview.mo-mode .lq-av-bar{ display:none !important; }
+        #loveq-desk-layer .lq-appview.mo-mode .lq-av-body{ padding:0 !important; background:#fff !important; }
+        #loveq-desk-layer .lq-c-moments{ background:linear-gradient(160deg,#5ec97a,#3aa96b); }
+        .mow{ background:#fff; min-height:100%; padding-bottom:26px; }
+        .mow-cover{
+            position:relative; height:clamp(190px,44vh,330px);
+            background:linear-gradient(155deg,#7f8fa8,#a89db4 46%,#8e9bb0 78%,#6f7c93);
+            background-size:cover; background-position:50% 50%; background-repeat:no-repeat;
+            overflow:visible;
+        }
+        .mow-cover::after{
+            content:''; position:absolute; inset:0; pointer-events:none;
+            background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,0) 30%,rgba(0,0,0,.05) 58%,rgba(0,0,0,.42));
+        }
+        .mow-nav{
+            position:absolute; top:0; left:0; right:0; z-index:4;
+            display:flex; align-items:center; justify-content:space-between;
+            padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0;
+        }
+        .mow-btn{
+            width:36px; height:36px; border-radius:50%; border:none; cursor:pointer;
+            background:rgba(0,0,0,.22); color:#fff; display:flex; align-items:center; justify-content:center;
+            -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+        }
+        .mow-btn svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2; }
+        .mow-id{
+            position:absolute; right:14px; bottom:0; z-index:3;
+            display:flex; align-items:flex-end; gap:9px;
+        }
+        .mow-name{
+            font:600 17px/1.2 -apple-system,"PingFang SC",var(--font-family);
+            color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 12px rgba(0,0,0,.4);
+            margin-bottom:36px; letter-spacing:.01em;
+        }
+        .mow-ava{
+            width:62px; height:62px; border-radius:11px; flex:0 0 auto;
+            background:#dfe3ec center/cover no-repeat;
+            border:3px solid #fff; box-shadow:0 4px 14px rgba(40,44,56,.18);
+            margin-bottom:-24px;
+            display:flex; align-items:center; justify-content:center;
+            font:600 20px/1 -apple-system,var(--font-family); color:#8d93a6;
+        }
+        .mow-ava.sm{
+            width:42px; height:42px; border-radius:7px; border:none; box-shadow:none;
+            margin:0; font-size:14px;
+        }
+        .mow-feed{ padding-top:34px; }
+        .mow-item{
+            display:flex; gap:10px; padding:14px 14px 12px;
+            border-bottom:1px solid #f0f0f2;
+        }
+        .mow-main{ flex:1 1 auto; min-width:0; }
+        .mow-nm{
+            font:600 15px/1.4 -apple-system,"PingFang SC",var(--font-family);
+            color:#576b95;
+        }
+        .mow-tx{
+            margin:4px 0 0; font:400 15px/1.58 -apple-system,"PingFang SC",var(--font-family);
+            color:#191919; white-space:pre-wrap; word-break:break-word;
+        }
+        .mow-imgs{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:8px; max-width:100%; }
+        .mow-imgs.one{ grid-template-columns:1fr; width:64%; }
+        .mow-imgs.two{ grid-template-columns:repeat(2,1fr); width:72%; }
+        .mow-imgs img{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:4px; display:block; background:#eee; }
+        .mow-imgs.one img{ aspect-ratio:auto; max-height:210px; object-fit:cover; }
+        .mow-foot{ display:flex; align-items:center; margin-top:9px; gap:8px; }
+        .mow-time{ font:400 12.5px/1 -apple-system,var(--font-family); color:#b2b2b2; }
+        .mow-more{
+            margin-left:auto; border:none; cursor:pointer;
+            background:#f7f7f9; color:#576b95; border-radius:6px;
+            font:600 13px/1 -apple-system,var(--font-family);
+            padding:5px 9px; letter-spacing:.5px;
+        }
+        .mow-act{
+            display:flex; gap:0; margin-top:8px;
+            background:#f7f7f9; border-radius:7px; overflow:hidden; width:100%;
+        }
+        .mow-act button{
+            flex:1 1 0; border:none; background:transparent; cursor:pointer;
+            padding:10px 0; font:500 13.5px/1 -apple-system,var(--font-family); color:#576b95;
+        }
+        .mow-act button + button{ border-left:1px solid #e9e9ee; }
+        .mow-inter{
+            margin-top:8px; padding:7px 9px; border-radius:6px; background:#f7f7f9;
+            font:400 13.5px/1.62 -apple-system,var(--font-family); color:#576b95;
+        }
+        .mow-inter b{ font-weight:600; color:#3c5a86; }
+        .mow-cmt-in{
+            display:flex; gap:8px; margin-top:8px;
+        }
+        .mow-cmt-in input{
+            flex:1 1 auto; min-width:0; border:none; outline:none;
+            background:#f7f7f9; border-radius:7px; padding:9px 11px;
+            font:400 13.5px/1.2 -apple-system,var(--font-family); color:#191919;
+        }
+        .mow-cmt-in button{
+            flex:0 0 auto; border:none; border-radius:7px; cursor:pointer;
+            background:#07c160; color:#fff; font:600 13px/1 -apple-system,var(--font-family);
+            padding:9px 14px;
+        }
+        /* 发表页 */
+        .mow-pub{
+            position:absolute; inset:0; z-index:40; background:#fff;
+            display:flex; flex-direction:column;
+            padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px;
+            box-sizing:border-box;
+        }
+        .mow-pub-top{ display:flex; align-items:center; justify-content:space-between; flex:0 0 auto; }
+        .mow-pub-cancel{
+            border:none; background:transparent; cursor:pointer;
+            font:400 16px/1 -apple-system,var(--font-family); color:#191919; padding:6px 2px;
+        }
+        .mow-pub-ok{
+            border:none; cursor:pointer; border-radius:6px; padding:8px 16px;
+            background:#07c160; color:#fff; font:600 14px/1 -apple-system,var(--font-family);
+            box-shadow:0 4px 12px rgba(7,193,96,.28);
+        }
+        .mow-pub-ok[disabled]{ background:#9ee0b6; box-shadow:none; }
+        .mow-pub-ta{
+            flex:0 0 auto; width:100%; box-sizing:border-box; margin-top:12px;
+            min-height:96px; border:none; outline:none; resize:none;
+            font:400 16.5px/1.6 -apple-system,var(--font-family); color:#191919;
+            background:transparent;
+        }
+        .mow-pub-ta::placeholder{ color:#c4c4c8; }
+        .mow-pub-grid{
+            flex:1 1 auto; margin-top:8px; display:grid;
+            grid-template-columns:repeat(3,1fr); gap:6px; align-content:start;
+            overflow-y:auto;
+        }
+        .mow-cell{
+            position:relative; width:100%; aspect-ratio:1/1; border-radius:4px;
+            background:#f2f2f5 center/cover no-repeat; border:1px solid #ededf0;
+        }
+        .mow-cell.add{
+            display:flex; align-items:center; justify-content:center; cursor:pointer;
+            color:#c8c8cc; font:300 34px/1 -apple-system,var(--font-family);
+        }
+        .mow-cell .x{
+            position:absolute; right:2px; top:2px; width:20px; height:20px; border-radius:50%;
+            background:rgba(0,0,0,.55); color:#fff; border:none; cursor:pointer;
+            font:600 12px/20px -apple-system,var(--font-family); padding:0;
+        }
+        /* 朋友圈自己的设置抽屉 */
+        .mow-sheet{
+            position:fixed; left:0; right:0; bottom:0; z-index:60;
+            max-height:82vh; overflow-y:auto;
+            background:#fff; border-radius:20px 20px 0 0;
+            box-shadow:0 -8px 30px rgba(30,34,46,.18);
+            transform:translateY(110%); transition:transform .28s cubic-bezier(.22,1,.36,1);
+            padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));
+        }
+        .mow-sheet.on{ transform:translateY(0); }
+        .mow-sheet-mask{
+            position:fixed; inset:0; z-index:59; background:rgba(20,22,28,.35);
+            opacity:0; pointer-events:none; transition:opacity .2s;
+        }
+        .mow-sheet-mask.on{ opacity:1; pointer-events:auto; }
+        .mow-grip{ width:38px; height:4px; border-radius:2px; background:#e3e3e8; margin:2px auto 12px; }
+        .mow-sh-t{ font:600 16px/1.3 -apple-system,var(--font-family); color:#191919; margin:0 0 12px; }
+        .mow-sh-row{
+            display:flex; align-items:center; gap:10px; padding:12px 0;
+            border-bottom:1px solid #f2f2f5;
+            font:400 14.5px/1.4 -apple-system,var(--font-family); color:#191919;
+        }
+        .mow-sh-row .lb{ flex:1 1 auto; min-width:0; }
+        .mow-sh-row .ds{ display:block; font-size:11.5px; color:#9a9a9f; margin-top:3px; }
+        .mow-sh-row .vv{ font:600 13px/1 -apple-system,var(--font-family); color:#576b95; }
+        .mow-sh-slide{ padding:12px 0; border-bottom:1px solid #f2f2f5; }
+        .mow-sh-slide .top{ display:flex; align-items:center; justify-content:space-between; }
+        .mow-sh-slide .nm{ font:400 14.5px/1.4 -apple-system,var(--font-family); color:#191919; }
+        .mow-sh-slide .vv{ font:600 13px/1 -apple-system,var(--font-family); color:#576b95; }
+        .mow-sh-slide .ds{ font-size:11.5px; color:#9a9a9f; margin-top:2px; }
+        .mow-sw{ position:relative; display:inline-block; width:46px; height:26px; flex:0 0 auto; }
+        .mow-sw input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; z-index:2; }
+        .mow-sw-b{
+            position:absolute; inset:0; border-radius:13px; background:#dcdce1;
+            transition:background .2s;
+        }
+        .mow-sw-b::after{
+            content:''; position:absolute; left:3px; top:3px; width:20px; height:20px;
+            border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.18);
+            transition:transform .2s;
+        }
+        .mow-sw input:checked + .mow-sw-b{ background:#07c160; }
+        .mow-sw input:checked + .mow-sw-b::after{ transform:translateX(20px); }
+        .mow-sh-slide input[type=range]{
+            -webkit-appearance:none; appearance:none; width:100%; height:26px;
+            margin:6px 0 0; background:transparent; outline:none;
+        }
+        .mow-sh-slide input[type=range]::-webkit-slider-runnable-track{
+            height:4px; border-radius:2px; background:#e6e6ea;
+        }
+        .mow-sh-slide input[type=range]::-webkit-slider-thumb{
+            -webkit-appearance:none; appearance:none; width:20px; height:20px; margin-top:-8px;
+            border-radius:50%; background:#fff; border:1px solid #e0e0e5;
+            box-shadow:0 2px 6px rgba(30,34,46,.20);
+        }
+        .mow-sh-slide input[type=range]::-moz-range-track{ height:4px; border-radius:2px; background:#e6e6ea; }
+        .mow-sh-slide input[type=range]::-moz-range-thumb{
+            width:18px; height:18px; border-radius:50%; background:#fff; border:1px solid #e0e0e5;
+        }
+        .mow-sh-btn{
+            width:100%; margin-top:12px; border:none; cursor:pointer; border-radius:10px;
+            padding:12px 0; font:600 14px/1 -apple-system,var(--font-family);
+            background:#f5f5f7; color:#3a3d47;
+        }
+        .mow-sh-btn.green{ background:#07c160; color:#fff; }
+        .mow-sh-grp{ font:600 12px/1 -apple-system,var(--font-family); color:#9a9a9f; margin:16px 0 2px; letter-spacing:.06em; }
         @media (prefers-reduced-motion:reduce){
             #loveq-desk-layer *{transition:none!important;animation:none!important;}
         }
@@ -1620,6 +1928,7 @@
         sessions: function () { clickId('session-manager-btn'); },
         theme: function () { clickId('theme-toggle'); },
         setting: function () { lqOpenPage('settings'); },
+        moments: function () { lqOpenPage('moments'); },
         letter: function () { lqOpenPage('letter'); }
     };
 
@@ -1764,7 +2073,7 @@
         }
         if (key === 'tarot' || key === 'call' || key === 'date' ||
             key === 'cards' || key === 'mood' || key === 'group' || key === 'survey' ||
-            key === 'letter' || key === 'settings') {
+            key === 'letter' || key === 'settings' || key === 'moments') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
         }
         loveqOpenApp(key);
@@ -4457,6 +4766,11 @@
                     <span class="lq-label">心情</span>
                 </button>
 
+                <button class="lq-app" data-lq="moments" type="button" onclick="window.lqTap&&window.lqTap('moments')">
+                    <span class="lq-tile lq-c-moments"><svg viewBox="0 0 24 24"><circle cx="11.4" cy="12" r="7.1"/><circle cx="11.4" cy="12" r="2.6"/><circle cx="19.1" cy="5.9" r="2.1"/></svg></span>
+                    <span class="lq-label">朋友圈</span>
+                </button>
+
                 <button class="lq-app" data-lq="notice" type="button" onclick="window.lqTap&&window.lqTap('notice')">
                     <span class="lq-tile lq-c-notice"><svg viewBox="0 0 24 24"><rect x="4.2" y="4.4" width="15.6" height="15.2" rx="2.6"/><path d="M7.8 9h8.4M7.8 12.4h8.4M7.8 15.8h5.2"/></svg></span>
                     <span class="lq-label">今日公告</span>
@@ -4792,7 +5106,7 @@
         ['chat', '传讯'], ['cards', '字卡库'], ['letter', '信封'], ['survey', '问卷'], ['date', '纪念日'],
         ['call', '来电'], ['group', '群聊'], ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'],
         ['sessions', '会话'], ['theme', '主题'], ['settings', '设置'], ['skin', '装扮'],
-        ['widget', '小组件'], ['listen', '一起听']
+        ['widget', '小组件'], ['listen', '一起听'], ['moments', '朋友圈']
     ];
 
     function saveIcons() {
@@ -5108,11 +5422,12 @@
         if (!v) return;
         try { if (window.lqCbSheet) window.lqCbSheet(true); } catch (e) {}
         v.classList.remove('on');
+        v.classList.remove('mo-mode');
         v.setAttribute('aria-hidden', 'true');
         try { lqMoodOverlay(false); } catch (e) {}
         lqUnhostModal();
         var b = document.getElementById('lqAvBody');
-        if (b) { b.classList.remove('lq-av-hosted'); b.innerHTML = ''; }
+        if (b) { b.classList.remove('lq-av-hosted'); b.classList.remove('mo-on'); b.innerHTML = ''; }
         APV_KEY = '';
     }
     window.lqClosePage = lqClosePage;
@@ -5210,6 +5525,12 @@
                 lqLetterRender();
             };
             renderLetterApp();
+        } else if (key === 'moments') {
+            APV_TITLE.textContent = '朋友圈';
+            APV_ACT.classList.remove('on');
+            APV_ACT.onclick = null;
+            v.classList.add('mo-mode');
+            renderMomentsApp();
         } else if (key === 'settings') {
             APV_TITLE.textContent = '设置';
             renderSettingsApp();
@@ -5750,6 +6071,579 @@
         }
     }
     window.lqLetterOpen = function () { if (typeof lqOpenPage === 'function') lqOpenPage('letter'); };
+
+    /* ================= 朋友圈（v78 微信式） ================= */
+    var MO_KEY = 'q2_moments_v1';
+    var MO_CFG_KEY = 'q2_mo_cfg_v1';
+    var MO_COVER_KEY = 'q2_mo_cover_v1';
+    var moList = [];
+    try { moList = JSON.parse(localStorage.getItem(MO_KEY) || '[]') || []; } catch (e) { moList = []; }
+    if (!Array.isArray(moList)) moList = [];
+
+    var moMoreId = '', moCmtId = '', moDraft = '';
+    var moPubImgs = [];
+
+    function moSave() {
+        try { localStorage.setItem(MO_KEY, JSON.stringify(moList.slice(0, 150))); } catch (e) {}
+    }
+    function moCfgAll() {
+        try {
+            var o = JSON.parse(localStorage.getItem(MO_CFG_KEY) || '{}');
+            return (o && typeof o === 'object') ? o : {};
+        } catch (e) { return {}; }
+    }
+    function moCfgSet(k, v) {
+        var o = moCfgAll();
+        o[k] = v;
+        try { localStorage.setItem(MO_CFG_KEY, JSON.stringify(o)); } catch (e) {}
+    }
+    function moNum(k, d) {
+        var n = Number(moCfgAll()[k]);
+        return isFinite(n) ? n : d;
+    }
+    function moOn() {
+        var o = moCfgAll();
+        return o.auto === false ? false : true;
+    }
+    function moCover() {
+        var o = {};
+        try { o = JSON.parse(localStorage.getItem(MO_COVER_KEY) || '{}') || {}; } catch (e) { o = {}; }
+        return {
+            img: o.img || '',
+            x: isFinite(Number(o.x)) ? Number(o.x) : 50,
+            y: isFinite(Number(o.y)) ? Number(o.y) : 50,
+            z: isFinite(Number(o.z)) ? Number(o.z) : 150
+        };
+    }
+    function moCoverSave(patch) {
+        var c = moCover();
+        for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) c[k] = patch[k];
+        try { localStorage.setItem(MO_COVER_KEY, JSON.stringify(c)); } catch (e) {}
+    }
+
+    /* 名字、头像都实时读聊天页上的那一份 */
+    function moName(who) {
+        var id = who === 'ta' ? 'partner-name' : 'my-name';
+        var el = document.getElementById(id);
+        var t = el ? String(el.textContent || '').trim() : '';
+        if (t) return t;
+        return who === 'ta' ? '梦角' : '我';
+    }
+    function moAvaSrc(who) {
+        var id = who === 'ta' ? 'partner-avatar' : 'my-avatar';
+        var cid = who === 'ta' ? 'partner-avatar-container' : 'my-avatar-container';
+        var el = document.getElementById(id);
+        if (!el) return '';
+        var bg = '';
+        try { bg = el.style.backgroundImage || ''; } catch (e) {}
+        if (!bg) { try { bg = getComputedStyle(el).backgroundImage || ''; } catch (e) {} }
+        var m = /url\((['"]?)(.*?)\1\)/.exec(bg);
+        if (m && m[2] && m[2] !== 'none') return m[2];
+        var im = el.querySelector('img');
+        if (im && im.getAttribute('src')) return im.getAttribute('src');
+        var box = document.getElementById(cid);
+        im = box ? box.querySelector('img') : null;
+        if (im && im.getAttribute('src')) return im.getAttribute('src');
+        return '';
+    }
+
+    function moFmt(ts) {
+        var d = new Date(ts), diff = Date.now() - ts;
+        var p = function (n) { return ('0' + n).slice(-2); };
+        if (diff < 60000) return '刚刚';
+        if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+        var today = new Date();
+        if (d.toDateString() === today.toDateString()) return p(d.getHours()) + ':' + p(d.getMinutes());
+        return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    /* 字卡池：优先全局分组，其次直接抓字卡库列表里的句子 */
+    function moPool() {
+        var raw = [], seen = {}, res = [];
+        function push(t) {
+            t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+            if (!t || t.length > 150) return;
+            if (/^[×✕x]$/.test(t)) return;
+            raw.push(t);
+        }
+        try {
+            var gs = window.customReplyGroups || [];
+            for (var i = 0; i < gs.length; i++) {
+                var it = gs[i] && gs[i].items;
+                if (!it || !it.length) continue;
+                for (var j = 0; j < it.length; j++) {
+                    var v = it[j];
+                    if (typeof v === 'string') push(v);
+                    else if (v) push(v.text || v.content || v.value || v.t);
+                }
+            }
+        } catch (e) {}
+        try {
+            var cr = window.customReplies || [];
+            for (var k = 0; k < cr.length; k++) {
+                var w = cr[k];
+                if (typeof w === 'string') push(w);
+                else if (w) push(w.text || w.content || w.value || w.t);
+            }
+        } catch (e) {}
+        if (!raw.length) {
+            try {
+                var cards = document.querySelectorAll('#custom-replies-list .rl-card, #custom-replies-list .reply-card');
+                for (var c = 0; c < cards.length; c++) {
+                    var t = String(cards[c].textContent || '').replace(/\s+/g, ' ').trim();
+                    if (t && t.length <= 150) push(t);
+                }
+            } catch (e) {}
+        }
+        for (var z = 0; z < raw.length; z++) {
+            if (!seen[raw[z]]) { seen[raw[z]] = 1; res.push(raw[z]); }
+        }
+        return res;
+    }
+
+    var MO_FALLBACK = ['今天的风有点甜。', '阳光很好，想把这一刻存起来。', '路过一家小店，忽然就想起你。', '没什么大事，就是想让你看见。', '夜里很安静，心里很满。'];
+
+    function moPickLines(n) {
+        var pool = moPool();
+        if (!pool.length) pool = MO_FALLBACK.slice();
+        var arr = pool.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        n = Math.max(1, Math.min(6, Math.round(Number(n) || 1)));
+        if (arr.length > n) arr = arr.slice(0, n);
+        return arr.join('\n');
+    }
+
+    function moAdd(who, text, imgs) {
+        moList.unshift({
+            id: 'mo' + Date.now() + Math.floor(Math.random() * 900),
+            who: who, text: String(text || ''),
+            imgs: Array.isArray(imgs) ? imgs.slice(0, 9) : [],
+            ts: Date.now(), likes: [], cmts: []
+        });
+        moSave();
+    }
+
+    /* 到点掷一次：概率过了就从我的字卡库抽几句发出来 */
+    function moTick() {
+        try {
+            if (!moOn()) return;
+            var gap = Math.max(5, moNum('gap', 90));
+            var prob = Math.max(0, Math.min(100, moNum('prob', 65)));
+            var lines = moNum('lines', 2);
+            var last = 0;
+            for (var i = 0; i < moList.length; i++) if (moList[i].who === 'ta') { last = moList[i].ts; break; }
+            var lastTry = Number(localStorage.getItem('q2_mo_try') || 0) || 0;
+            var base = Math.max(last, lastTry);
+            var now = Date.now();
+            if (!base) base = now - gap * 60000 * 0.9;
+            if (now - base < gap * 60000) return;
+            try { localStorage.setItem('q2_mo_try', String(now)); } catch (e) {}
+            if (Math.random() * 100 > prob) return;
+            var txt = moPickLines(lines);
+            if (!txt) return;
+            moAdd('ta', txt);
+            var _busy = document.getElementById('mowPub');
+            var _sh = document.getElementById('mowSheet');
+            var _shOn = !!(_sh && _sh.classList.contains('on'));
+            if (typeof APV_KEY !== 'undefined' && APV_KEY === 'moments' && !_busy && !_shOn) renderMomentsApp();
+            try { loveqToast(moName('ta') + ' 发了一条朋友圈'); } catch (e) {}
+        } catch (e) {}
+    }
+
+    /* ---------- 渲染 ---------- */
+    function renderMomentsApp() {
+        var host = document.getElementById('lqAvBody');
+        if (!host) return;
+        host.classList.add('mo-on');
+        var _oldSheet = document.getElementById('mowSheet');
+        var _sheetOpen = !!(_oldSheet && _oldSheet.classList.contains('on'));
+        var _sc = host.scrollTop || 0;
+
+        if (!moList.length) {
+            moAdd('ta', moPickLines(moNum('lines', 2)));
+            moList[0].ts = Date.now() - 1000 * 60 * 47;
+            moSave();
+        }
+
+        var cv = moCover();
+        var meN = moName('me'), taN = moName('ta');
+        var meA = moAvaSrc('me'), taA = moAvaSrc('ta');
+
+        var coverStyle = 'background-image:' + (cv.img ? 'url(' + cv.img + ')' : 'linear-gradient(155deg,#8b9ab0,#a89db4 42%,#8792a6 72%,#707c92)')
+            + ';background-position:' + cv.x + '% ' + cv.y + '%;background-size:' + (cv.img ? (cv.z + '% auto') : 'cover') + ';';
+
+        var h = '<div class="mow">';
+        h += '<div class="mow-cover" id="mowCover" style="' + coverStyle + '">'
+            + '<div class="mow-nav">'
+            + '<button class="mow-btn" type="button" id="mowBack" aria-label="返回">'
+            + '<svg viewBox="0 0 24 24"><path d="M14.6 5.2 8 12l6.6 6.8"/></svg></button>'
+            + '<button class="mow-btn mow-btn-sm" type="button" id="mowSet" aria-label="朋友圈设置" style="margin-right:auto;margin-left:6px;width:30px;height:30px;opacity:.9;">'
+            + '<svg viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="12" cy="12" r="3.1"/>'
+            + '<path d="M12 4.4v2.1M12 17.5v2.1M4.4 12h2.1M17.5 12h2.1M6.6 6.6l1.5 1.5M15.9 15.9l1.5 1.5M17.4 6.6l-1.5 1.5M8.1 15.9l-1.5 1.5"/></svg></button>'
+            + '<button class="mow-btn" type="button" id="mowCam" aria-label="发表">'
+            + '<svg viewBox="0 0 24 24"><rect x="3.2" y="7.4" width="17.6" height="12.2" rx="3.2"/>'
+            + '<path d="M8.6 7.4 10 5.2h4l1.4 2.2"/><circle cx="12" cy="13.4" r="3.2"/></svg></button>'
+            + '</div>'
+            + '<div class="mow-id">'
+            + '<span class="mow-name">' + lqEsc(meN) + '</span>'
+            + '<div class="mow-ava"' + (meA ? ' style="background-image:url(' + meA + ')"' : '') + '>'
+            + (meA ? '' : lqEsc(meN.charAt(0))) + '</div>'
+            + '</div></div>';
+
+        h += '<div class="mow-feed">';
+        for (var i = 0; i < moList.length; i++) {
+            var p = moList[i], isTa = p.who === 'ta';
+            var nm = isTa ? taN : meN;
+            var av = isTa ? taA : meA;
+            var imgs = Array.isArray(p.imgs) ? p.imgs : [];
+            h += '<article class="mow-item" data-moid="' + p.id + '">'
+                + '<div class="mow-ava sm"' + (av ? ' style="background-image:url(' + av + ')"' : '') + '>'
+                + (av ? '' : lqEsc(String(nm).charAt(0))) + '</div>'
+                + '<div class="mow-main">'
+                + '<div class="mow-nm">' + lqEsc(nm) + '</div>';
+            if (p.text) h += '<div class="mow-tx">' + lqEsc(p.text) + '</div>';
+            if (imgs.length) {
+                var cls = imgs.length === 1 ? ' one' : (imgs.length === 2 ? ' two' : '');
+                h += '<div class="mow-imgs' + cls + '">';
+                for (var g = 0; g < imgs.length; g++) h += '<img src="' + imgs[g] + '" alt="">';
+                h += '</div>';
+            }
+            h += '<div class="mow-foot"><span class="mow-time">' + moFmt(p.ts) + '</span>'
+                + '<button class="mow-more" type="button" data-momore="' + p.id + '">••</button></div>';
+
+            if (moMoreId === p.id) {
+                h += '<div class="mow-act">'
+                    + '<button type="button" data-molike="' + p.id + '">' + ((p.likes || []).indexOf('我') >= 0 ? '取消' : '赞') + '</button>'
+                    + '<button type="button" data-mocmt="' + p.id + '">评论</button>'
+                    + (isTa ? '' : '<button type="button" data-model="' + p.id + '">删除</button>')
+                    + '</div>';
+            }
+            if ((p.likes || []).length || (p.cmts || []).length) {
+                h += '<div class="mow-inter">';
+                if ((p.likes || []).length) {
+                    h += '<div>♥ ' + lqEsc(p.likes.join('、')) + '</div>';
+                }
+                for (var c = 0; c < (p.cmts || []).length; c++) {
+                    h += '<div><b>' + lqEsc(p.cmts[c].n) + '</b>：' + lqEsc(p.cmts[c].t) + '</div>';
+                }
+                h += '</div>';
+            }
+            if (moCmtId === p.id) {
+                h += '<div class="mow-cmt-in">'
+                    + '<input id="mowCmtIn" type="text" placeholder="评论…" value="">'
+                    + '<button type="button" data-mosend="' + p.id + '">发送</button>'
+                    + '</div>';
+            }
+            h += '</div></article>';
+        }
+        if (!moList.length) h += '<div style="padding:40px 0;text-align:center;color:#b2b2b2;font-size:13px">还没有朋友圈</div>';
+        h += '</div>';
+
+        /* 自己的设置抽屉 */
+        var mcf = moCfgAll();
+        var pv = isFinite(Number(mcf.prob)) ? Math.max(0, Math.min(100, Number(mcf.prob))) : 65;
+        var gv = isFinite(Number(mcf.gap)) ? Math.max(5, Math.min(720, Number(mcf.gap))) : 90;
+        var lv = isFinite(Number(mcf.lines)) ? Math.max(1, Math.min(6, Number(mcf.lines))) : 2;
+        var av2 = (mcf.auto === false) ? false : true;
+        h += '<div class="mow-sheet-mask" id="mowMask"></div>'
+            + '<div class="mow-sheet" id="mowSheet">'
+            + '<div class="mow-grip"></div>'
+            + '<p class="mow-sh-t">朋友圈设置</p>'
+            + '<div class="mow-sh-row"><span class="lb">对方自己发朋友圈<span class="ds">关掉之后 TA 就只发你发给他的</span></span>'
+            + '<label class="mow-sw"><input type="checkbox" id="mowAuto"' + (av2 ? ' checked' : '') + '>'
+            + '<span class="mow-sw-b"></span></label></div>'
+            + '<div class="mow-sh-slide"><div class="top"><span class="nm">发朋友圈概率</span><span class="vv" id="mowProbV">' + pv + '%</span></div>'
+            + '<div class="ds">每次到点了，TA 有多大概率真的发</div>'
+            + '<input type="range" id="mowProb" min="0" max="100" step="5" value="' + pv + '"></div>'
+            + '<div class="mow-sh-slide"><div class="top"><span class="nm">最短间隔</span><span class="vv" id="mowGapV">' + gv + ' 分钟</span></div>'
+            + '<div class="ds">离上一条至少隔多久，TA 才可能再发</div>'
+            + '<input type="range" id="mowGap" min="5" max="720" step="5" value="' + gv + '"></div>'
+            + '<div class="mow-sh-slide"><div class="top"><span class="nm">每次发几句</span><span class="vv" id="mowLinesV">' + lv + ' 句</span></div>'
+            + '<div class="ds">从你的字卡库随机抽几句，拼成一条发出来</div>'
+            + '<input type="range" id="mowLines" min="1" max="6" step="1" value="' + lv + '"></div>'
+            + '<div class="mow-sh-grp">封 面</div>'
+            + '<button class="mow-sh-btn green" type="button" id="mowCoverPick">换一张封面图</button>'
+            + '<input type="file" id="mowCoverFile" accept="image/*" style="display:none">'
+            + '<div class="mow-sh-slide"><div class="top"><span class="nm">封面上下</span><span class="vv" id="mowCYV">' + cv.y + '%</span></div>'
+            + '<input type="range" id="mowCY" min="0" max="100" step="2" value="' + cv.y + '"></div>'
+            + '<div class="mow-sh-slide"><div class="top"><span class="nm">封面缩放</span><span class="vv" id="mowCZV">' + cv.z + '%</span></div>'
+            + '<input type="range" id="mowCZ" min="100" max="280" step="5" value="' + cv.z + '"></div>'
+            + '<button class="mow-sh-btn" type="button" id="mowClose">收起</button>'
+            + '</div>';
+
+        h += '</div>';
+        host.innerHTML = h;
+
+        moBindMoments(host);
+        if (_sheetOpen) {
+            var _sh2 = document.getElementById('mowSheet'), _mk2 = document.getElementById('mowMask');
+            if (_sh2) _sh2.classList.add('on');
+            if (_mk2) _mk2.classList.add('on');
+            host.scrollTop = _sc;
+        }
+    }
+
+    function moBindMoments(host) {
+        var back = document.getElementById('mowBack');
+        if (back) back.addEventListener('click', function () { lqClosePage(); });
+        var cam = document.getElementById('mowCam');
+        if (cam) cam.addEventListener('click', function () { moOpenPub(); });
+        var setb = document.getElementById('mowSet');
+        if (setb) setb.addEventListener('click', function () {
+            var sh = document.getElementById('mowSheet'), mk = document.getElementById('mowMask');
+            if (sh) sh.classList.add('on');
+            if (mk) mk.classList.add('on');
+        });
+
+        host.onclick = function (e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            var more = t.closest('[data-momore]');
+            if (more) {
+                var id = more.getAttribute('data-momore');
+                moMoreId = (moMoreId === id) ? '' : id;
+                moCmtId = '';
+                renderMomentsApp();
+                return;
+            }
+            var lk = t.closest('[data-molike]');
+            if (lk) {
+                var lid = lk.getAttribute('data-molike');
+                for (var i = 0; i < moList.length; i++) {
+                    if (moList[i].id !== lid) continue;
+                    var arr = moList[i].likes || (moList[i].likes = []);
+                    var at = arr.indexOf('我');
+                    if (at >= 0) arr.splice(at, 1); else arr.push('我');
+                }
+                moSave();
+                renderMomentsApp();
+                return;
+            }
+            var cm = t.closest('[data-mocmt]');
+            if (cm) {
+                moCmtId = cm.getAttribute('data-mocmt');
+                moMoreId = '';
+                renderMomentsApp();
+                var inp = document.getElementById('mowCmtIn');
+                if (inp) inp.focus();
+                return;
+            }
+            var dl = t.closest('[data-model]');
+            if (dl) {
+                var did = dl.getAttribute('data-model');
+                var out = [];
+                for (var j = 0; j < moList.length; j++) if (moList[j].id !== did) out.push(moList[j]);
+                moList = out;
+                moSave();
+                moMoreId = '';
+                renderMomentsApp();
+                return;
+            }
+            var sd = t.closest('[data-mosend]');
+            if (sd) { moSendCmt(sd.getAttribute('data-mosend')); return; }
+        };
+
+        var cin = document.getElementById('mowCmtIn');
+        if (cin) cin.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') moSendCmt(moCmtId);
+        });
+
+        /* 抽屉 */
+        var sheet = document.getElementById('mowSheet');
+        var mask = document.getElementById('mowMask');
+        function openSheet() { if (sheet) sheet.classList.add('on'); if (mask) mask.classList.add('on'); }
+        function closeSheet() { if (sheet) sheet.classList.remove('on'); if (mask) mask.classList.remove('on'); }
+        if (mask) mask.addEventListener('click', closeSheet);
+        var cl = document.getElementById('mowClose');
+        if (cl) cl.addEventListener('click', closeSheet);
+        var gearHit = document.getElementById('mowCam');
+        /* 长按封面打开设置，同时封面右下角的小齿轮点也行 */
+        var cover = document.getElementById('mowCover');
+        if (cover) {
+            var ptimer = null;
+            cover.addEventListener('pointerdown', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.mow-btn')) return;
+                clearTimeout(ptimer);
+                ptimer = setTimeout(function () { openSheet(); }, 520);
+            });
+            cover.addEventListener('pointerup', function () { clearTimeout(ptimer); });
+            cover.addEventListener('pointercancel', function () { clearTimeout(ptimer); });
+            cover.addEventListener('pointermove', function () { clearTimeout(ptimer); });
+        }
+        var ava = document.querySelector('.mow-ava');
+        if (ava) ava.addEventListener('dblclick', openSheet);
+
+        var pr = document.getElementById('mowProb');
+        if (pr) pr.addEventListener('input', function () {
+            moCfgSet('prob', Number(this.value));
+            var v = document.getElementById('mowProbV'); if (v) v.textContent = this.value + '%';
+        });
+        var gp = document.getElementById('mowGap');
+        if (gp) gp.addEventListener('input', function () {
+            moCfgSet('gap', Number(this.value));
+            var v = document.getElementById('mowGapV'); if (v) v.textContent = this.value + ' 分钟';
+        });
+        var ln = document.getElementById('mowLines');
+        if (ln) ln.addEventListener('input', function () {
+            moCfgSet('lines', Number(this.value));
+            var v = document.getElementById('mowLinesV'); if (v) v.textContent = this.value + ' 句';
+        });
+        var au = document.getElementById('mowAuto');
+        if (au) au.addEventListener('change', function () { moCfgSet('auto', !!this.checked); });
+
+        var cy = document.getElementById('mowCY');
+        if (cy) cy.addEventListener('input', function () {
+            moCoverSave({ y: Number(this.value) });
+            var v = document.getElementById('mowCYV'); if (v) v.textContent = this.value + '%';
+            var c = moCover();
+            if (cover) cover.style.backgroundPosition = c.x + '% ' + this.value + '%';
+        });
+        var cz = document.getElementById('mowCZ');
+        if (cz) cz.addEventListener('input', function () {
+            moCoverSave({ z: Number(this.value) });
+            var v = document.getElementById('mowCZV'); if (v) v.textContent = this.value + '%';
+            if (cover) cover.style.backgroundSize = this.value + '% auto';
+        });
+        var cp = document.getElementById('mowCoverPick');
+        var cf = document.getElementById('mowCoverFile');
+        if (cp && cf) {
+            cp.addEventListener('click', function () { cf.value = ''; cf.click(); });
+            cf.addEventListener('change', function () {
+                var f = cf.files && cf.files[0];
+                if (!f) return;
+                moImgFile(f, 1280, 0.86, function (data) {
+                    moCoverSave({ img: data });
+                    closeSheet();
+                    renderMomentsApp();
+                    try { loveqToast('封面换好了'); } catch (e) {}
+                });
+            });
+        }
+
+        var feed = host.querySelector('.mow-feed');
+        if (feed) feed.scrollTop = 0;
+        host.scrollTop = 0;
+    }
+
+    function moSendCmt(id) {
+        var inp = document.getElementById('mowCmtIn');
+        if (!inp) return;
+        var t = String(inp.value || '').trim();
+        if (!t) return;
+        for (var i = 0; i < moList.length; i++) {
+            if (moList[i].id !== id) continue;
+            if (!moList[i].cmts) moList[i].cmts = [];
+            moList[i].cmts.push({ n: moName('me'), t: t });
+        }
+        moSave();
+        moCmtId = '';
+        renderMomentsApp();
+    }
+
+    /* 图片压缩 */
+    function moImgFile(file, max, q, cb) {
+        var fr = new FileReader();
+        fr.onload = function () {
+            var im = new Image();
+            im.onload = function () {
+                var w = im.width, hh = im.height;
+                if (w > max || hh > max) {
+                    var r = Math.min(max / w, max / hh);
+                    w = Math.round(w * r); hh = Math.round(hh * r);
+                }
+                var cv2 = document.createElement('canvas');
+                cv2.width = w; cv2.height = hh;
+                cv2.getContext('2d').drawImage(im, 0, 0, w, hh);
+                try { cb(cv2.toDataURL('image/jpeg', q)); } catch (e) { cb(''); }
+            };
+            im.onerror = function () { cb(''); };
+            im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+    }
+
+    /* ---------- 发表页 ---------- */
+    function moOpenPub() {
+        var av = document.getElementById('lqAppView');
+        if (!av) return;
+        var old = document.getElementById('mowPub');
+        if (old) old.parentNode.removeChild(old);
+        moPubImgs = [];
+        var d = document.createElement('div');
+        d.className = 'mow-pub';
+        d.id = 'mowPub';
+        d.innerHTML = '<div class="mow-pub-top">'
+            + '<button class="mow-pub-cancel" type="button" id="mowPubCancel">取消</button>'
+            + '<button class="mow-pub-ok" type="button" id="mowPubOk">发表</button>'
+            + '</div>'
+            + '<textarea class="mow-pub-ta" id="mowPubTa" placeholder="这一刻的想法…"></textarea>'
+            + '<div class="mow-pub-grid" id="mowPubGrid"></div>'
+            + '<input type="file" id="mowPubFile" accept="image/*" multiple style="display:none">';
+        av.appendChild(d);
+
+        function paint() {
+            var g = document.getElementById('mowPubGrid');
+            if (!g) return;
+            var h = '';
+            for (var i = 0; i < moPubImgs.length; i++) {
+                h += '<div class="mow-cell" style="background-image:url(' + moPubImgs[i] + ')">'
+                    + '<button class="x" type="button" data-del="' + i + '">×</button></div>';
+            }
+            if (moPubImgs.length < 9) h += '<div class="mow-cell add" id="mowAdd">＋</div>';
+            g.innerHTML = h;
+            var add = document.getElementById('mowAdd');
+            if (add) add.addEventListener('click', function () {
+                var f = document.getElementById('mowPubFile');
+                if (f) { f.value = ''; f.click(); }
+            });
+            g.onclick = function (e) {
+                var b = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
+                if (!b) return;
+                moPubImgs.splice(Number(b.getAttribute('data-del')), 1);
+                paint();
+            };
+        }
+        paint();
+
+        var f2 = document.getElementById('mowPubFile');
+        if (f2) f2.addEventListener('change', function () {
+            var fs = f2.files || [];
+            var left = 9 - moPubImgs.length;
+            for (var i = 0; i < fs.length && i < left; i++) {
+                (function (file) {
+                    moImgFile(file, 900, 0.82, function (data) {
+                        if (data) { moPubImgs.push(data); paint(); }
+                    });
+                })(fs[i]);
+            }
+        });
+
+        var cancel = document.getElementById('mowPubCancel');
+        if (cancel) cancel.addEventListener('click', function () {
+            if (d.parentNode) d.parentNode.removeChild(d);
+        });
+        var ok = document.getElementById('mowPubOk');
+        if (ok) ok.addEventListener('click', function () {
+            var ta = document.getElementById('mowPubTa');
+            var txt = ta ? String(ta.value || '').trim() : '';
+            if (!txt && !moPubImgs.length) { try { loveqToast('写一句或者选张图再发'); } catch (e) {} return; }
+            moAdd('me', txt, moPubImgs);
+            if (d.parentNode) d.parentNode.removeChild(d);
+            moPubImgs = [];
+            renderMomentsApp();
+            try { loveqToast('发出去了'); } catch (e) {}
+        });
+        var ta2 = document.getElementById('mowPubTa');
+        if (ta2) setTimeout(function () { try { ta2.focus(); } catch (e) {} }, 80);
+    }
+
+    window.lqMoOpen = function () { if (typeof lqOpenPage === 'function') lqOpenPage('moments'); };
+    window.lqMoRefresh = renderMomentsApp;
+    window.lqMoTick = moTick;
+    try { setTimeout(moTick, 2600); } catch (e) {}
     window.LQV = LQV;
     window.lqLetterRender = lqLetterRender;
     window.renderSettingsApp = function () { return renderSettingsApp(); };
@@ -5821,7 +6715,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v76 · 12-28 14:23';
+    var LQ_BUILD = 'v78 · 12-28 15:02';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -5853,7 +6747,8 @@
         look: ['外观设置', '主题、字体背景、气泡、头像'],
         adv: ['高级功能', '各功能的总开关'],
         data: ['数据管理', '存储、备份、恢复'],
-        maint: ['维护', '清缓存之类的杂事']
+        maint: ['维护', '清缓存之类的杂事'],
+        mom: ['朋友圈', '对方自己发的时候，隔多久发、一次发几句']
     };
 
     function lqstMod(ic, name, desc, key) {
@@ -5948,6 +6843,25 @@
                 lqstSlide('lqstMinH', '回信最快', '最快几小时收到回信', minH, 1, 72, 1, ' 小时') +
                 lqstSlide('lqstMaxH', '回信最慢', '最慢几小时收到回信', maxH, 1, 120, 1, ' 小时') +
                 '</div>';
+        } else if (LQST_PAGE === 'mom') {
+            var _moc = moCfgAll();
+            var _mp = isFinite(Number(_moc.prob)) ? Math.max(0, Math.min(100, Number(_moc.prob))) : 65;
+            var _mg = isFinite(Number(_moc.gap)) ? Math.max(5, Math.min(720, Number(_moc.gap))) : 90;
+            var _ml = isFinite(Number(_moc.lines)) ? Math.max(1, Math.min(6, Number(_moc.lines))) : 2;
+            var _ma = (_moc.auto === false) ? false : true;
+            h += '<div class="lqst-group">'
+                + '<div class="lqst-row" style="cursor:default;">'
+                + '<span class="lqst-tx"><span class="lqst-nm">对方自己发朋友圈</span>'
+                + '<span class="lqst-ds">关掉之后 TA 就只发你发给他的</span></span>'
+                + '<label class="notif-toggle-switch" style="position:relative;display:inline-block;width:44px;height:24px;flex:0 0 auto;">'
+                + '<input type="checkbox" id="moCfgOn"' + (_ma ? ' checked' : '')
+                + ' onchange="window.lqMoCfgBool(\'auto\', this.checked)" style="opacity:0;width:0;height:0;">'
+                + '<span class="notif-toggle-slider"></span></label></div>'
+                + moSlHtml('prob', '发朋友圈概率', '每次到点了，TA 有多大概率真的发', 0, 100, 5, '%', _mp)
+                + moSlHtml('gap', '最短间隔', '离上一条至少隔多久，TA 才可能再发', 5, 720, 5, ' 分钟', _mg)
+                + moSlHtml('lines', '每次发几句', '从字卡库里抽几句拼成一条朋友圈', 1, 6, 1, ' 句', _ml)
+                + '</div>'
+                + '<div class="lqst-tip">内容是纯前端从「字卡库」里随机抽的，不连任何 AI。抽不到句子时会用几句默认文案顶上。</div>';
         } else if (LQST_PAGE === 'survey') {
             h += '<div class="lqst-group">' +
                 lqstSlideS('lqstSvMin', 'surveyDelayMin', '问卷 · 最短等待', '发出去后，对方在这段时间里选答案', 1000, 60000, 1000, 'sec') +
@@ -12355,7 +13269,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v76';
+    var MY = 'v78';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
