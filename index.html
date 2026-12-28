@@ -361,7 +361,11 @@
         }
 
         /* ===== 小尺寸卡片：正方形 166 高 ===== */
-        #loveq-desk-layer .lq-wg-wrap.lq-half{ width:50%; }
+        /* v74：半宽卡片左右各留 6px，两张之间留 12px，不再顶到屏幕边、也不再互相挤 */
+        #loveq-desk-layer .lq-wg-wrap.lq-half{
+          width:calc(50% - 12px) !important;
+          margin-left:6px !important;
+        }
         #loveq-desk-layer .lq-half .lq-wg{
           height:auto;aspect-ratio:1 / 1;box-sizing:border-box;
         }
@@ -455,8 +459,8 @@
 
         /* 全宽卡片：左右各内缩 7px，永远居中，比占满整行小一点 */
         #loveq-desk-layer .lq-wg-wrap.lq-full{
-            left:7px !important;
-            right:7px !important;
+            left:10px !important;
+            right:10px !important;
             width:auto !important;
         }
         /* ===== 把原站弹窗装进 App 页 ===== */
@@ -1157,7 +1161,7 @@
         }
 
         /* 全屏按钮 */
-        #loveq-desk-layer .lq-full{
+        #loveq-desk-layer button.lq-full{
           border:none;background:none;padding:0 2px;margin-left:10px;
           color:inherit;opacity:.7;font-size:14px;line-height:1;cursor:pointer;
         }
@@ -3541,8 +3545,22 @@
         #loveq-desk-layer .pol3-dots i{ transition:background .2s, width .2s; }
         #loveq-desk-layer .pol3-dots i.on{ background:#6b6d7a !important; width:18px !important; }
 
-        /* ④ 透明度：每张卡都能在编辑里调 */
+        /* ④ 透明度：普通卡调整体透明；有照片的雾面卡只调「底雾」，照片本身保持清晰 */
         #loveq-desk-layer .lq-wg{ opacity:var(--wg-op,1); }
+        #loveq-desk-layer .lq-wg.lq-frostcard{ opacity:1; }
+        #loveq-desk-layer .lq-frostcard{
+            position:relative; isolation:isolate;
+            background:transparent !important;
+        }
+        #loveq-desk-layer .lq-frostcard::before{
+            content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+            background:rgba(255,255,255,.72);
+            -webkit-backdrop-filter:blur(18px) saturate(1.18);
+            backdrop-filter:blur(18px) saturate(1.18);
+            opacity:var(--wg-op,1);
+            pointer-events:none;
+        }
+        #loveq-desk-layer .lq-frostcard::after{ opacity:calc(.14 + .30 * var(--wg-op,1)); }
         #loveq-desk-layer .lq-ed-field input[type=range]{
             flex:1 1 auto; min-width:96px; height:18px; accent-color:#7c8697;
         }
@@ -5745,7 +5763,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v72 · 12-29 03:45';
+    var LQ_BUILD = 'v74 · 12-29 04:35';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -8548,7 +8566,7 @@
                 + String(val).replace(/"/g, '&quot;') + '"></label>';
         }
         var _opv = Math.round(lqOp(w) * 100);
-        html += '<label class="lq-ed-field lq-ed-op"><span>透明度 <b id="lqOpVal">' + _opv + '%</b></span>'
+        html += '<label class="lq-ed-field lq-ed-op"><span>底雾浓度 <b id="lqOpVal">' + _opv + '%</b></span>'
             + '<input type="range" min="20" max="100" step="5" data-fk="op" value="' + _opv + '"'
             + ' oninput="var t=document.getElementById(\'lqOpVal\');if(t)t.textContent=this.value+\'%\';">'
             + '</label>';
@@ -8597,9 +8615,9 @@
             pv.addEventListener('pointerleave', off);
         })();
 
-        /* 任何一项一改，上面的预览立刻跟着变 */
-        body.oninput = function () { if (window.lqEdRefresh) window.lqEdRefresh(); };
-        body.onchange = function () { if (window.lqEdRefresh) window.lqEdRefresh(); };
+        /* 任何一项一改，上面的预览立刻跟着变（用 rAF 合帧，拖动滑杆时不会猛闪） */
+        body.oninput = function () { lqEdSchedule(); };
+        body.onchange = function () { lqEdSchedule(); };
         if (window.lqEdRefresh) window.lqEdRefresh();
     }
 
@@ -8628,16 +8646,22 @@
         return t;
     }
 
-    window.lqEdRefresh = function () {
-        var box = document.getElementById('lqEdPrev');
-        if (!box) return;
-        var t = lqEdTmp();
-        if (!t) return;
-        var half = (SIZE[t.type] === 'half');
-        box.innerHTML = '<div class="lq-wg-wrap ' + (half ? 'lq-half' : 'lq-full') + '">'
-            + wgInner(t) + '</div>';
-        /* 按真实手机宽度画，再整体缩到框里，保证所见即所得 */
-        var wrap = box.firstElementChild;
+    /* 把文字字段的变化就地替换掉，不重建 DOM（重建会让预览整块闪一下） */
+    function lqPatchText(root, ov, nv) {
+        if (ov === undefined || ov === null) return;
+        ov = String(ov); nv = (nv === undefined || nv === null) ? '' : String(nv);
+        if (!ov || ov === nv) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var n;
+        while ((n = walker.nextNode())) {
+            if (n.nodeValue && n.nodeValue.indexOf(ov) >= 0) {
+                n.nodeValue = n.nodeValue.split(ov).join(nv);
+            }
+        }
+    }
+
+    /* 预览的尺寸/缩放：值没变就不动，避免来回抖 */
+    function lqEdLayout(box, wrap) {
         if (!wrap) return;
         wrap.style.setProperty('width', '340px', 'important');
         var natW = wrap.offsetWidth || 340;
@@ -8648,10 +8672,72 @@
         if (zoom > 1) zoom = 1;
         var maxH = 150;
         if (natH * zoom > maxH) zoom = maxH / natH;
-        wrap.style.zoom = zoom;
+        zoom = Math.round(zoom * 1000) / 1000;
+        if (wrap.__lqz !== zoom) { wrap.style.zoom = zoom; wrap.__lqz = zoom; }
         var shownW = natW * zoom;
-        wrap.style.marginLeft = Math.max(0, Math.round((bw - shownW) / 2)) + 'px';
+        var ml = Math.max(0, Math.round((bw - shownW) / 2)) + 'px';
+        if (wrap.__lqml !== ml) { wrap.style.marginLeft = ml; wrap.__lqml = ml; }
         box.style.height = Math.max(90, Math.ceil(natH * zoom) + 6) + 'px';
+    }
+
+    var lqEdRaf = 0;
+    function lqEdSchedule() {
+        if (lqEdRaf) return;
+        lqEdRaf = (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+            lqEdRaf = 0;
+            if (window.lqEdRefresh) window.lqEdRefresh();
+        });
+    }
+    window.lqEdSchedule = lqEdSchedule;
+
+    window.lqEdRefresh = function () {
+        var box = document.getElementById('lqEdPrev');
+        if (!box) return;
+        var t = lqEdTmp();
+        if (!t) return;
+        var half = (SIZE[t.type] === 'half');
+        var sig = t.type + '|' + (t.img || '') + '|' + (t.img2 || '') + '|' + (t.img3 || '');
+        var wrap = box.firstElementChild;
+        var root = wrap ? wrap.querySelector('.lq-wg') : null;
+
+        /* 结构没变（只改了位置/大小/颜色/透明度/文字）→ 就地改，不重建，避免整块闪 */
+        if (root && box.__lqsig === sig) {
+            if (wrap.classList.contains('lq-half') !== half) {
+                wrap.classList.toggle('lq-half', half);
+                wrap.classList.toggle('lq-full', !half);
+            }
+            var fx = (t.fpx != null && t.fpx !== '') ? Number(t.fpx) : 50;
+            var fy = (t.fpy != null && t.fpy !== '') ? Number(t.fpy) : 50;
+            if (!isFinite(fx)) fx = 50;
+            if (!isFinite(fy)) fy = 50;
+            var fz = (t.fz != null && t.fz !== '') ? Number(t.fz) : 0;
+            root.style.setProperty('--wgp', fx + '% ' + fy + '%');
+            if (isFinite(fz) && fz > 100) root.style.setProperty('--wgz', 'auto ' + fz + '%');
+            else root.style.removeProperty('--wgz');
+            root.style.setProperty('--wg-c', t.c || '');
+            root.setAttribute('data-c', t.c || '');
+            root.style.setProperty('--wg-op', String(lqOp(t)));
+            var lqLast = box.__lqt;
+            if (lqLast) {
+                var keys = ['title', 'title2', 'tag', 'text', 'note', 'note2', 'loc', 'name', 'sub', 'label'];
+                for (var ki = 0; ki < keys.length; ki++) {
+                    var kk = keys[ki];
+                    if (t[kk] !== lqLast[kk]) lqPatchText(root, lqLast[kk], t[kk]);
+                }
+            }
+            box.__lqt = t;
+            lqEdLayout(box, wrap);
+            return;
+        }
+
+        /* 换了图 / 换了类型 → 只能重建一次 */
+        box.innerHTML = '<div class="lq-wg-wrap ' + (half ? 'lq-half' : 'lq-full') + '">'
+            + wgInner(t) + '</div>';
+        wrap = box.firstElementChild;
+        if (!wrap) return;
+        box.__lqsig = sig;
+        box.__lqt = t;
+        lqEdLayout(box, wrap);
     };
 
     function openEditor(id) {
@@ -12093,7 +12179,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v72';
+    var MY = 'v74';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
