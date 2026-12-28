@@ -2,7 +2,7 @@
 
         function clearAllAppData() {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
     overlay.innerHTML = `
         <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:modalContentSlideIn 0.3s ease forwards;">
             <div style="text-align:center;margin-bottom:20px;">
@@ -2034,6 +2034,8 @@ function showModal(modalElement, focusElement = null) {
             modalElement.style.opacity = '';
             modalElement.style.transition = '';
             modalElement.style.display = 'flex';
+            /* 弹窗打开时收起右下角「回到桌面」悬浮球，别挡住按钮 */
+            if (typeof lqSyncModalOpenClass === 'function') lqSyncModalOpenClass();
             requestAnimationFrame(() => {
                 const content = modalElement.querySelector('.modal-content');
                 if (content) {
@@ -2045,6 +2047,19 @@ function showModal(modalElement, focusElement = null) {
                 }
             });
         }
+
+        function lqSyncModalOpenClass() {
+            let any = false;
+            const mods = document.querySelectorAll('.modal');
+            for (let i = 0; i < mods.length; i++) {
+                /* 聊天页本身就是用 #chat-modal 铺出来的，它不是浮在上面的弹窗；
+                   否则关掉字卡库后「回到桌面」按钮会被误判为仍有弹窗而一直藏着 */
+                if (mods[i].id === 'chat-modal') continue;
+                if (getComputedStyle(mods[i]).display !== 'none') { any = true; break; }
+            }
+            document.body.classList.toggle('lq-modal-open', any);
+        }
+        window.lqSyncModalOpenClass = lqSyncModalOpenClass;
 
         function hideModal(modalElement) {
             const content = modalElement.querySelector('.modal-content');
@@ -2061,12 +2076,13 @@ function showModal(modalElement, focusElement = null) {
                 modalElement.style.opacity = '';
                 modalElement.style.transition = '';
                 modalElement._hideTimeout = null;
+                lqSyncModalOpenClass();
             }, 300);
         }
 
         function viewImage(src) {
             const modal = document.createElement('div');
-            modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;touch-action:pinch-zoom;';
+            modal.style.cssText = 'position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;touch-action:pinch-zoom;';
             modal.innerHTML = `
                 <div style="position:relative;max-width:95vw;max-height:92vh;display:flex;align-items:center;justify-content:center;">
                     <img src="${src}" style="max-width:95vw;max-height:88vh;object-fit:contain;display:block;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.6);" draggable="false">
@@ -2081,7 +2097,7 @@ function showModal(modalElement, focusElement = null) {
 
         function exportChatHistory() {
             const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
             overlay.innerHTML = `
                 <div style="background:var(--secondary-bg);border-radius:20px;padding:24px;width:88%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:modalContentSlideIn 0.3s ease forwards;">
                     <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:8px;">
@@ -2322,7 +2338,7 @@ function showModal(modalElement, focusElement = null) {
                     }
 
                     const overlay = document.createElement('div');
-                    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;';
 
                     const makeRow = (id, icon, label, sublabel, available, checked) => {
                         if (!available) return '';
