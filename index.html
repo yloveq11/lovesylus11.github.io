@@ -5279,6 +5279,129 @@
         #amSplashLayer .am-enter::after{background:linear-gradient(90deg,rgba(96,118,154,0),rgba(96,118,154,.45),rgba(96,118,154,0)) !important;}
         #amSplashLayer .am-bar{bottom:7.6% !important;background:rgba(96,116,150,.14) !important;z-index:4;}
         #amSplashLayer .am-bar i{background:linear-gradient(90deg,rgba(193,133,106,.9),#8fa6c8) !important;}
+
+        /* ===== Amour 锁屏 ===== */
+        #amLockLayer{
+          position:fixed;inset:0;z-index:1190000;display:none;
+          align-items:center;justify-content:center;
+          font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+          background:
+            radial-gradient(52% 30% at 50% 0%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 74%),
+            radial-gradient(62% 40% at 8% 10%, rgba(186,206,234,.4) 0%, rgba(186,206,234,0) 76%),
+            radial-gradient(70% 44% at 86% 96%, rgba(201,143,116,.12) 0%, rgba(201,143,116,0) 76%),
+            linear-gradient(178deg,#f8fbff 0%,#ecf3fb 40%,#dde8f6 70%,#cfdcf0 100%);
+          opacity:0;transition:opacity .5s ease;
+        }
+        #amLockLayer.on{display:flex;opacity:1;}
+        #amLockLayer .aml-card{
+          width:min(86vw,340px);padding:30px 22px 24px;border-radius:30px;text-align:center;
+          background:rgba(255,255,255,.55);
+          box-shadow:0 30px 60px -30px rgba(58,78,112,.5),0 0 0 1px rgba(255,255,255,.7) inset;
+          backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+        }
+        #amLockLayer .aml-brand{
+          font-family:"Noto Serif SC","Songti SC",serif;font-size:19px;letter-spacing:.34em;text-indent:.34em;
+          color:#2b3550;
+        }
+        #amLockLayer .aml-sub{margin-top:7px;font-size:9px;letter-spacing:.34em;text-indent:.34em;color:rgba(70,92,128,.55);}
+        #amLockLayer .aml-dots{display:flex;gap:14px;justify-content:center;margin:26px 0 6px;}
+        #amLockLayer .aml-dots i{
+          width:9px;height:9px;border-radius:50%;border:1px solid rgba(70,92,128,.45);
+          transition:background .18s ease,transform .18s ease;
+        }
+        #amLockLayer .aml-dots i.f{background:#3c4a6b;border-color:#3c4a6b;transform:scale(1.12);}
+        #amLockLayer .aml-msg{
+          height:16px;margin-top:10px;font-size:10px;letter-spacing:.1em;color:#b4695a;
+          opacity:0;transition:opacity .25s ease;
+        }
+        #amLockLayer .aml-msg.on{opacity:1;}
+        #amLockLayer .aml-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:8px;}
+        #amLockLayer .aml-key{
+          height:52px;border:none;border-radius:16px;cursor:pointer;
+          background:rgba(255,255,255,.62);color:#2f3c5c;
+          font-size:20px;font-weight:300;letter-spacing:.02em;
+          box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 6px 14px -10px rgba(58,78,112,.6);
+          transition:transform .12s ease,background .12s ease;
+          font-family:inherit;
+        }
+        #amLockLayer .aml-key:active{transform:scale(.95);background:rgba(236,243,251,.9);}
+        #amLockLayer .aml-key.aml-fn{font-size:11px;letter-spacing:.14em;color:rgba(60,80,116,.75);}
+        #amLockLayer .aml-key.aml-empty{background:transparent;box-shadow:none;pointer-events:none;}
+        #amLockLayer .aml-tip{margin-top:16px;font-size:9px;letter-spacing:.2em;color:rgba(70,92,128,.45);}
+        #amLockLayer.shake .aml-dots{animation:amlShake .42s cubic-bezier(.36,.07,.19,.97);}
+        @keyframes amlShake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(4px)}
+          30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+
+        /* ===== Amour 锁屏 v2（iOS 风：满屏底 + 圆形键盘） ===== */
+        #amLockLayer{display:none !important;}
+        #amLock2{
+          position:fixed;inset:0;z-index:1190001;display:none;
+          align-items:center;justify-content:center;
+          font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+          background:rgba(232,240,250,.34);
+          backdrop-filter:blur(28px) saturate(135%);
+          -webkit-backdrop-filter:blur(28px) saturate(135%);
+          opacity:0;transition:opacity .5s ease;
+        }
+        #amLock2::before{
+          content:"";position:absolute;inset:0;pointer-events:none;
+          background:
+            radial-gradient(58% 34% at 50% 0%, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 72%),
+            radial-gradient(64% 44% at 4% 10%, rgba(162,192,226,.55) 0%, rgba(162,192,226,0) 74%),
+            radial-gradient(62% 42% at 96% 90%, rgba(198,214,232,.6) 0%, rgba(198,214,232,0) 76%);
+        }
+        #amLock2.on{display:flex;opacity:1;}
+        #amLock2 .lk-in{
+          position:relative;width:100%;max-width:430px;height:100%;
+          padding:14vh 24px 4vh;box-sizing:border-box;
+          display:flex;flex-direction:column;align-items:center;
+        }
+        #amLock2 .lk-title{font-size:15px;letter-spacing:.2em;color:#2f3e5c;}
+        #amLock2 .lk-dots{display:flex;gap:21px;justify-content:center;margin-top:20px;}
+        #amLock2 .lk-dots i{
+          width:17px;height:17px;border-radius:50%;border:1.7px solid rgba(42,58,90,.62);
+          transition:background .16s ease,border-color .16s ease;
+        }
+        #amLock2 .lk-dots i.f{background:#2f3e5c;border-color:#2f3e5c;}
+        #amLock2 .lk-msg{
+          height:15px;margin-top:16px;font-size:10px;letter-spacing:.12em;color:#b4695a;
+          opacity:0;transition:opacity .25s ease;
+        }
+        #amLock2 .lk-msg.on{opacity:1;}
+        #amLock2 .lk-pad{
+          display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;
+          width:100%;max-width:330px;margin:auto 0 0;}
+        #amLock2 .lk-key{
+          aspect-ratio:1/1;width:100%;max-width:78px;margin:0 auto;
+          border-radius:50%;border:1px solid rgba(255,255,255,.62);cursor:pointer;
+          background:rgba(255,255,255,.4);
+          box-shadow:0 12px 24px -15px rgba(46,66,102,.65),0 1px 0 rgba(255,255,255,.85) inset;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+          font-family:inherit;color:#2b3a58;-webkit-tap-highlight-color:transparent;
+          transition:transform .1s ease,background .12s ease;
+        }
+        #amLock2 .lk-key b{font-size:27px;font-weight:300;line-height:1;}
+        #amLock2 .lk-key span{font-size:7.5px;letter-spacing:.14em;color:rgba(58,80,116,.6);height:8px;}
+        #amLock2 .lk-key:active{transform:scale(.93);background:rgba(255,255,255,.72);}
+        #amLock2 .lk-key.lk-empty{background:transparent;border:none;box-shadow:none;pointer-events:none;}
+        #amLock2 .lk-key.lk-fn b{font-size:12px;font-weight:400;letter-spacing:.1em;}
+        #amLock2 .lk-foot{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:0 8px;}
+        #amLock2 .lk-link{
+          border:none;background:transparent;font-family:inherit;cursor:pointer;
+          font-size:12px;letter-spacing:.1em;color:rgba(44,62,96,.72);padding:8px 4px;
+        }
+        #amLock2 .lk-brand{
+          margin-top:10px;font-family:"Noto Serif SC","Songti SC",serif;
+          font-size:11px;letter-spacing:.42em;text-indent:.42em;color:rgba(44,62,96,.42);
+        }
+        #amLock2.shake .lk-dots{animation:lkShake .42s cubic-bezier(.36,.07,.19,.97);}
+        @keyframes lkShake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(4px)}
+          30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+        @media (max-height:720px){
+          #amLock2 .lk-in{padding:9vh 22px 3vh;}
+          #amLock2 .lk-pad{gap:9px 16px;}
+          #amLock2 .lk-key{max-width:66px;}
+        }
 </style>
 </head>
 <body>
@@ -7440,7 +7563,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v91 · 12-28 17:36';
+    var LQ_BUILD = 'v93 · 12-28 17:52';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -7451,6 +7574,7 @@
             ['survey', '问卷 · 拼字卡', '问卷等待时间、拼字卡句数']
         ]],
         ['界 面 · 声 音', [
+            ['lock', '锁屏密码', '进入前要输四位密码'],
             ['boot', '启动 · 开屏', '开屏动画开关、停留多久'],
             ['chatp', '聊天设置', '已读回执、回复样式、时间格式'],
             ['sound', '消息音效', '收发消息的提示音'],
@@ -7467,6 +7591,7 @@
         chat: ['常用 · 传讯', '聊天里最常用的几个数值'],
         env: ['信封投递', '寄信之后对方怎么回'],
         survey: ['问卷 · 拼字卡', '问卷等你多久、字卡怎么拼'],
+        lock: ['锁屏密码', '进入 Amour 前，要不要先解锁'],
         boot: ['启动 · 开屏', '进来时那一段月出，要不要看、看多久'],
         chatp: ['聊天设置', '显示与节奏相关的开关'],
         sound: ['消息音效', '发消息和收消息的提示音'],
@@ -7589,6 +7714,28 @@
                 + moSlHtml('lines', '每次发几句', '从字卡库里抽几句拼成一条朋友圈', 1, 6, 1, ' 句', _ml)
                 + '</div>'
                 + '<div class="lqst-tip">内容是纯前端从「字卡库」里随机抽的，不连任何 AI。抽不到句子时会用几句默认文案顶上。</div>';
+        } else if (LQST_PAGE === 'lock') {
+            var _ls = (window.lqLockState ? window.lqLockState() : { on: false, pin: '' });
+            h += '<div class="lqst-group"><div class="lqst-hd">锁 屏</div>'
+                + '<div class="lqst-row" style="cursor:default;">'
+                + '<span class="lqst-tx"><span class="lqst-nm">进入需要密码</span>'
+                + '<span class="lqst-ds">打开后，进来会先停在一张锁屏上</span></span>'
+                + '<label class="notif-toggle-switch" style="position:relative;display:inline-block;width:44px;height:24px;flex:0 0 auto;">'
+                + '<input type="checkbox" id="lqLockOn"' + (_ls.on ? ' checked' : '')
+                + ' onchange="window.lqLockSetOn(this.checked)" style="opacity:0;width:0;height:0;">'
+                + '<span class="notif-toggle-slider"></span></label></div>'
+                + '</div>'
+                + '<div class="lqst-group"><div class="lqst-hd">四 位 密 码</div>'
+                + '<div class="lqst-slide">'
+                + '<div class="lqst-sl-top"><span class="lqst-sl-nm">我的密码</span>'
+                + '<span class="lqst-sl-v" id="lqLockPinV">' + (_ls.pin ? '已设置 ' + _ls.pin.replace(/\d/g, '•') : '还没设置') + '</span></div>'
+                + '<div class="lqst-sl-ds">四位数字，可以随时在这里改</div>'
+                + '<input class="lqst-in" id="lqLockPin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="输入四位数字" value="' + (_ls.pin || '') + '">'
+                + '</div>'
+                + '<div class="lqst-row" style="cursor:default;justify-content:center;" onclick="window.lqLockSavePin()">'
+                + '<span class="lqst-tx" style="text-align:center;"><span class="lqst-nm">保存密码</span></span>'
+                + '</div></div>'
+                + '<div class="lqst-tip">密码只存在这台设备的本地存储里，不会上传。忘了密码可以先关掉这个开关进来，再重新设一个。</div>';
         } else if (LQST_PAGE === 'boot') {
             var _spOn = !(typeof settings !== 'undefined' && settings && settings.splashOn === false);
             var _spD = Number((typeof settings !== 'undefined' && settings && settings.splashDur) || 2000);
@@ -14222,7 +14369,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v91';
+    var MY = 'v93';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -14375,6 +14522,215 @@
         if (!S) return;
         if (S.splashOn === false) { L.style.display = 'none'; gone = true; }
     };
+})();
+</script>
+
+<!-- ===== Amour 锁屏 ===== -->
+<div id="amLockLayer">
+  <div class="aml-card">
+    <div class="aml-brand">Amour</div>
+    <div class="aml-sub">A QUIET PLACE FOR US</div>
+    <div class="aml-dots" id="amlDots"><i></i><i></i><i></i><i></i></div>
+    <div class="aml-msg" id="amlMsg">密码不对，再试一次</div>
+    <div class="aml-pad" id="amlPad">
+      <button class="aml-key" data-k="1">1</button>
+      <button class="aml-key" data-k="2">2</button>
+      <button class="aml-key" data-k="3">3</button>
+      <button class="aml-key" data-k="4">4</button>
+      <button class="aml-key" data-k="5">5</button>
+      <button class="aml-key" data-k="6">6</button>
+      <button class="aml-key" data-k="7">7</button>
+      <button class="aml-key" data-k="8">8</button>
+      <button class="aml-key" data-k="9">9</button>
+      <button class="aml-key aml-empty"></button>
+      <button class="aml-key" data-k="0">0</button>
+      <button class="aml-key aml-fn" data-k="del">删除</button>
+    </div>
+    <div class="aml-tip">输入四位密码后自动进入</div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY = 'q2_lock_v1';
+  function st(){
+    var o = { on:false, pin:'' };
+    try { var r = JSON.parse(localStorage.getItem(KEY) || '{}'); if (r && typeof r === 'object') { o.on = !!r.on; o.pin = String(r.pin||''); } } catch(e){}
+    return o;
+  }
+  function save(o){
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){}
+    window.lqLockState = st;
+  }
+  window.lqLockState = st;
+  window.lqLockSetOn = function(v){
+    var o = st(); o.on = !!v;
+    if (v && !/^\d{4}$/.test(o.pin)) { o.on = false; save(o);
+      try { alert('先设一个四位数字密码，再打开这个开关'); } catch(e){}
+      if (window.renderSettingsApp) renderSettingsApp();
+      return;
+    }
+    save(o);
+    if (window.loveqToast) { try { loveqToast(o.on ? '下次进来要输密码了' : '已关闭锁屏密码'); } catch(e){} }
+    if (window.renderSettingsApp) renderSettingsApp();
+  };
+  window.lqLockSavePin = function(){
+    var el = document.getElementById('lqLockPin');
+    var v = (el && el.value || '').replace(/\D/g,'').slice(0,4);
+    if (!/^\d{4}$/.test(v)) { try { alert('要四位数字哦'); } catch(e){} return; }
+    var o = st(); o.pin = v; if (o.pin) o.on = o.on; save(o);
+    if (window.loveqToast) { try { loveqToast('密码已保存'); } catch(e){} }
+    if (window.renderSettingsApp) renderSettingsApp();
+  };
+
+  var layer, dots, msg, buf = '', unlocked = false;
+  function paint(){
+    if (!dots) return;
+    var kids = dots.children;
+    for (var i=0;i<kids.length;i++){ kids[i].className = i < buf.length ? 'f' : ''; }
+  }
+  function flash(){
+    if (!msg) return;
+    msg.classList.add('on'); layer.classList.add('shake');
+    setTimeout(function(){ msg.classList.remove('on'); layer.classList.remove('shake'); }, 1200);
+  }
+  function done(){
+    unlocked = true;
+    layer.classList.remove('on');
+    setTimeout(function(){ layer.style.display='none'; }, 520);
+  }
+  function push(ch){
+    if (unlocked) return;
+    if (ch === 'del') { buf = buf.slice(0,-1); paint(); return; }
+    if (buf.length >= 4) return;
+    buf += ch; paint();
+    if (buf.length === 4) {
+      var o = st();
+      setTimeout(function(){
+        if (buf === o.pin) { done(); }
+        else { buf = ''; paint(); flash(); }
+      }, 140);
+    }
+  }
+  function boot(){
+    layer = document.getElementById('amLockLayer');
+    if (!layer) return;
+    dots = document.getElementById('amlDots');
+    msg = document.getElementById('amlMsg');
+    var o = st();
+    if (!o.on || !/^\d{4}$/.test(o.pin)) { layer.style.display='none'; return; }
+    layer.style.display = 'flex';
+    requestAnimationFrame(function(){ layer.classList.add('on'); });
+    layer.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('.aml-key') : null;
+      if (!b || !b.getAttribute('data-k')) return;
+      push(b.getAttribute('data-k'));
+    });
+    document.addEventListener('keydown', function(ev){
+      if (!layer.classList.contains('on')) return;
+      if (/^\d$/.test(ev.key)) push(ev.key);
+      else if (ev.key === 'Backspace') push('del');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- ===== Amour 锁屏 v2 ===== -->
+<div id="amLock2">
+  <div class="lk-in">
+    <div class="lk-title">输入密码</div>
+    <div class="lk-dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+    <div class="lk-msg" id="lkMsg">密码不对，再试一次</div>
+    <div class="lk-pad">
+      <button class="lk-key" data-k="1"><b>1</b><span>&nbsp;</span></button>
+      <button class="lk-key" data-k="2"><b>2</b><span>A B C</span></button>
+      <button class="lk-key" data-k="3"><b>3</b><span>D E F</span></button>
+      <button class="lk-key" data-k="4"><b>4</b><span>G H I</span></button>
+      <button class="lk-key" data-k="5"><b>5</b><span>J K L</span></button>
+      <button class="lk-key" data-k="6"><b>6</b><span>M N O</span></button>
+      <button class="lk-key" data-k="7"><b>7</b><span>P Q R S</span></button>
+      <button class="lk-key" data-k="8"><b>8</b><span>T U V</span></button>
+      <button class="lk-key" data-k="9"><b>9</b><span>W X Y Z</span></button>
+      <button class="lk-key lk-empty"></button>
+      <button class="lk-key" data-k="0"><b>0</b><span>&nbsp;</span></button>
+      <button class="lk-key lk-fn" data-k="del"><b style="font-size:22px;">&#9003;</b><span>&nbsp;</span></button>
+    </div>
+    <div class="lk-foot">
+      <button class="lk-link" id="lkForget">忘记密码？</button>
+      <button class="lk-link" id="lkCancel">取消</button>
+    </div>
+    <div class="lk-brand">Amour</div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY = 'q2_lock_v1';
+  function st(){
+    var o = { on:false, pin:'' };
+    try { var r = JSON.parse(localStorage.getItem(KEY) || '{}'); if (r && typeof r === 'object') { o.on = !!r.on; o.pin = String(r.pin||''); } } catch(e){}
+    return o;
+  }
+  var layer, dots, msg, buf = '', unlocked = false, ready = false;
+  function paint(){
+    if (!dots) return;
+    for (var i=0;i<dots.children.length;i++) dots.children[i].className = i < buf.length ? 'f' : '';
+  }
+  function flash(){
+    if (!msg) return;
+    msg.classList.add('on'); layer.classList.add('shake');
+    setTimeout(function(){ msg.classList.remove('on'); layer.classList.remove('shake'); }, 1200);
+  }
+  function close(){
+    unlocked = true;
+    layer.classList.remove('on');
+    setTimeout(function(){ layer.style.display='none'; }, 480);
+  }
+  function push(ch){
+    if (unlocked || !ready) return;
+    if (ch === 'del'){ buf = buf.slice(0,-1); paint(); return; }
+    if (buf.length >= 4) return;
+    buf += ch; paint();
+    if (buf.length === 4){
+      var o = st();
+      setTimeout(function(){
+        if (buf === o.pin) close();
+        else { buf = ''; paint(); flash(); }
+      }, 140);
+    }
+  }
+  function boot(){
+    layer = document.getElementById('amLock2');
+    if (!layer) return;
+    dots = document.getElementById('lkDots');
+    msg = document.getElementById('lkMsg');
+    var o = st();
+    if (!o.on || !/^\d{4}$/.test(o.pin)) { layer.style.display = 'none'; return; }
+    layer.style.display = 'flex';
+    requestAnimationFrame(function(){ layer.classList.add('on'); });
+    setTimeout(function(){ ready = true; }, 300);
+    layer.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('.lk-key') : null;
+      if (b && b.getAttribute('data-k')) push(b.getAttribute('data-k'));
+    });
+    var cf = document.getElementById('lkCancel');
+    if (cf) cf.addEventListener('click', function(ev){ ev.stopPropagation(); close(); });
+    var fg = document.getElementById('lkForget');
+    if (fg) fg.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      if (!msg) return;
+      msg.textContent = '去「设置 → 锁屏密码」关掉开关，就能重设一个';
+      msg.classList.add('on');
+      setTimeout(function(){ msg.classList.remove('on'); msg.textContent = '密码不对，再试一次'; }, 2600);
+    });
+    document.addEventListener('keydown', function(ev){
+      if (!layer.classList.contains('on') || unlocked) return;
+      if (/^\d$/.test(ev.key)) push(ev.key);
+      else if (ev.key === 'Backspace') push('del');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </body>
