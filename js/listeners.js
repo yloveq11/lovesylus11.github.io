@@ -361,6 +361,8 @@ fileInput.addEventListener('change', function(e) {
                         if (currentAvatarData) {
                             updateAvatar(isPartner ? DOMElements.partner.avatar: DOMElements.me.avatar, currentAvatarData);
                             throttledSaveData();
+                            try { if (typeof renderMessages === 'function') renderMessages(true); } catch (e) {}
+                            try { if (typeof renderAll === 'function') renderAll(true); } catch (e) {}
                             showNotification('头像已更新', 'success');
                             hideModal(modal.modal);
                         }

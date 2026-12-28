@@ -7619,7 +7619,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v101 · 12-28 19:27';
+    var LQ_BUILD = 'v102 · 12-28 19:41';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9267,23 +9267,34 @@
         document.getElementById('lqAvClose').addEventListener('click', close);
 
         function apply(src) {
-            var el = document.getElementById(who === 'ta' ? 'partner-avatar' : 'my-avatar');
+            var isTa = (who === 'ta');
+            var el = document.getElementById(isTa ? 'partner-avatar' : 'my-avatar');
             if (el) el.innerHTML = src ? '<img src="' + src + '" alt="avatar">' : '<i class="fas fa-user"></i>';
+
+            /* 存到聊天自己用的那把钥匙（SESSION_ID），刷新后不会再变回旧头像 */
             try {
                 var pfx = window.APP_PREFIX || 'LQ2_V4_';
-                var hsh = (location.hash || '').replace('#', '');
-                var key = '_' + (who === 'ta' ? 'partnerAvatar' : 'myAvatar');
+                var sid = (typeof SESSION_ID !== 'undefined' && SESSION_ID) ? SESSION_ID : '';
+                var lfKeys = [];
+                if (sid) lfKeys.push(pfx + sid + (isTa ? '_partnerAvatar' : '_myAvatar'));
+                var hsh = (location.hash || '').replace('#', '').split('/')[0];
+                if (hsh && hsh !== sid) lfKeys.push(pfx + hsh + (isTa ? '_partnerAvatar' : '_myAvatar'));
                 if (window.localforage) {
-                    localforage.getItem(pfx + 'lastSessionId').then(function (sid) {
-                        var id = hsh || sid;
-                        if (!id) return;
-                        if (src) localforage.setItem(pfx + id + key, src);
-                        else localforage.removeItem(pfx + id + key);
-                    }).catch(function () {});
+                    lfKeys.forEach(function (k) {
+                        if (src) localforage.setItem(k, src);
+                        else localforage.removeItem(k);
+                    });
                 }
             } catch (e) {}
+
+            /* 让聊天存档跟着更新（它自己会从头像 DOM 里取值再写库） */
+            try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+
+            /* 重新画消息列表，对话框里的头像才真的换 */
+            try { if (typeof renderMessages === 'function') renderMessages(true); } catch (e) {}
+            try { if (typeof renderAll === 'function') renderAll(true); } catch (e) {}
+
             paintPrev();
-            if (typeof renderAll === 'function') { try { renderAll(true); } catch (e) {} }
         }
         window.lqSetChatAvatar = apply;
 
@@ -14438,7 +14449,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v101';
+    var MY = 'v102';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
