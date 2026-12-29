@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v112 · 12-29 15:20';
+    var LQ_BUILD = 'v113 · 12-29 18:30';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9342,7 +9342,14 @@
             var map = LQ_AV_SLOTS[w.type] || [];
             var who = map[slot - 1];
             var own = slot === 1 ? w.img : (slot === 2 ? w.img2 : w.img3);
-            var src = (who ? lqChatAvSrc(who) : '') || own;
+            var src = '';
+            if (who) {
+                src = lqChatAvSrc(who);
+                if (src) { (window.__lqAvC = window.__lqAvC || {})[who] = src; }
+                else { src = (window.__lqAvC || {})[who] || ''; }
+                if (!src) window.__lqAvMiss = 1;
+            }
+            if (!src) src = own;
             return src ? ' data-av="1" style="background-image:url(' + src + ')"' : '';
         }
 
@@ -9873,38 +9880,17 @@
             var wrapEl = g.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
             if (!wrapEl) continue;
             var H = pn.clientHeight;
-            if (H < 200) continue;
+            if (H < 240) continue;
             var wh = wrapEl.offsetHeight || 180;
-            var ww = wrapEl.offsetWidth || 300;
             var y = parseFloat(wrapEl.style.top) || 0;
             var x = parseFloat(wrapEl.style.left) || 0;
-            if (y >= -2 && y + wh <= H - 4) continue;   /* 已经在屏幕里 */
-            var rects = [], kids = g.children;
-            for (var k = 0; k < kids.length; k++) {
-                var el = kids[k];
-                if (el === wrapEl) continue;
-                rects.push([el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
-            }
-            var best = -1;
-            var maxB = 0;
-            for (var rb = 0; rb < rects.length; rb++) {
-                var bb = rects[rb][1] + rects[rb][3];
-                if (bb > maxB) maxB = bb;
-            }
-            /* 先试「放在所有内容下面」，放得下就放这儿，最不挡东西 */
-            var cand = Math.round(maxB / 8) * 8 + 8;
-            if (cand + wh <= H - 4) best = cand;
-            for (var yy = 0; best < 0 && yy <= H - wh - 4; yy += 8) {
-                var ok = true;
-                for (var r = 0; r < rects.length; r++) {
-                    var q = rects[r];
-                    if (x < q[0] + q[2] - 6 && x + ww > q[0] + 6 && yy < q[1] + q[3] - 6 && yy + wh > q[1] + 6) { ok = false; break; }
-                }
-                if (ok) { best = yy; break; }
-            }
-            if (best < 0) best = Math.max(0, H - wh - 6);
-            w.x = Math.round(x); w.y = Math.round(best);
-            wrapEl.style.top = Math.round(best) + 'px';
+            /* v113：只有整块真的跑出屏幕才动，而且只上下夹一下回屏内，
+               不换位置、不换页、不重排你摆好的布局 */
+            if (y >= -4 && y <= H - 10) continue;
+            var ny = Math.min(Math.max(14, y), Math.max(14, H - wh - 8));
+            if (Math.abs(ny - y) < 2) continue;
+            w.x = Math.round(x); w.y = Math.round(ny);
+            wrapEl.style.top = Math.round(ny) + 'px';
             wrapEl.style.left = Math.round(x) + 'px';
             changed = true;
         }
@@ -9919,6 +9905,9 @@
 
     window.lqRenderDesk = renderAll;
     function renderAll(keepScroll) {
+        /* v113：手指正在拖东西时不要整桌重绘（重绘会把拖着的那个重建掉，
+           于是出现“松手后跑到别处、组件突然消失”） */
+        if (window.__lqDragging) { window.__lqReRender = 1; return; }
         buildPages();
         var cw = cellW();
         /* 页面还没量出宽度（隐藏/刚启动）时，先用窗口宽度兜底排一遍。
@@ -10003,6 +9992,14 @@
             g2.appendChild(wrap);
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
+            /* v113：横坐标按“占页宽百分之几”存，换宽度/装成 App 都不会挪位 */
+            try {
+                var gw0 = g2.clientWidth || 0;
+                if (gw0 > 60) {
+                    if (typeof w.fx === 'number') xx = Math.round(w.fx * gw0);
+                    else w.fx = Math.round((xx / gw0) * 1000) / 1000;
+                }
+            } catch (e) {}
             /* 只显示、不纠正，但顶部留一点透气：离屏幕顶至少 14px */
             yy = Math.round(yy / 96) * 96;
             if (yy < 0) yy = 0;
@@ -10012,13 +10009,21 @@
             bindDrag(wrap, 'wg', w.id);
         }
         var gs = pagesEl.querySelectorAll('.lq-grid');
-        /* 渲染后整理一次：被组件盖住的图标顺次让位（幂等，不会反复移动） */
-        var _ws = document.querySelectorAll('.lq-wg-wrap');
-        for (var _wi = 0; _wi < _ws.length; _wi++) {
-            try { pushIcons(_ws[_wi]); } catch (e) {}
-        }
+        /* v113：打开时不再自动把被组件盖住的图标往下推
+           —— 这就是“退出重进后布局全变了”的根因，摆好的位置只认你摆的 */
         for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
         try { lqHealWidgets(); } catch (e) {}
+        /* v113：组件里的头像如果这会儿还没从本地读出来，补渲染几次（最多 4 次） */
+        if (window.__lqAvMiss) {
+            window.__lqAvMiss = 0;
+            var _at = window.__lqAvTry || 0;
+            if (_at < 4) {
+                window.__lqAvTry = _at + 1;
+                setTimeout(function () {
+                    try { renderAll(true); } catch (e) {}
+                }, 420 + _at * 560);
+            }
+        }
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
         try { lqHealIcons(); } catch (e) {}
@@ -10303,7 +10308,12 @@
     function savePos(kind, id, p, x, y) {
         if (kind === 'wg') {
             for (var i = 0; i < widgets.length; i++) {
-                if (widgets[i].id === id) { widgets[i].p = p; widgets[i].x = x; widgets[i].y = y; }
+                if (widgets[i].id === id) {
+                    widgets[i].p = p; widgets[i].x = x; widgets[i].y = y;
+                    var gs0 = pageGrid(p);
+                    var gw1 = gs0 ? (gs0.clientWidth || 0) : 0;
+                    if (gw1 > 60) widgets[i].fx = Math.round((x / gw1) * 1000) / 1000;
+                }
             }
             writeJSON(WKEY, widgets);
         } else {
@@ -10317,13 +10327,21 @@
         if (el.__lqDragBound) return;
         el.__lqDragBound = true;
         var timer = null, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pid = null;
-        var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null;
+        var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null, edgeLock = false;
         var intX = 0, maxXC = 0;   /* intX：手指想让组件去的位置（没被边界夹过） */
         var sw0 = 0, swipe = false;
 
         function start() {
             dragging = true;
+            window.__lqDragging = 1;
             draggingEl = el;
+            /* v113：抓起来的这一刻重新读一次真实坐标。
+               以前用的是按下那一刻的 offsetTop，页还没排好时它是 0，
+               一动 dy 就从 0 算起，组件会“嗖”地弹到顶上/别处 */
+            var _lx = parseFloat(el.style.left), _ly = parseFloat(el.style.top);
+            ox = isFinite(_lx) ? _lx : (el.offsetLeft || 0);
+            oy = isFinite(_ly) ? _ly : (el.offsetTop || 0);
+            sx = lastX; sy = lastY;
             el.classList.add('lq-drag');
             layer.classList.add('lq-edit');
             if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
@@ -10336,24 +10354,20 @@
         }
         function tick() {
             if (!dragging) { clearInterval(tickT); tickT = null; return; }
-            /* v72：热区按“这一页格子”在屏幕上的真实矩形算（宽 20%，最少 34px 起），
-               窗口被缩放、装成全屏也不影响 */
+            /* v113：边缘热区收窄到 12%（最少 26px），手指停在边上 480ms 才翻页；
+               翻完一次后必须先把手指挪回中间，才允许下一次翻页
+               —— 之前就是这里一边往左拖一边右边判定又触发，才会 2↔3 页来回跳 */
             var gEl = el.parentNode;
             var fr = (gEl && gEl.getBoundingClientRect) ? gEl.getBoundingClientRect() : layer.getBoundingClientRect();
-            var zone = Math.max(34, fr.width * 0.20);
+            var zone = Math.max(26, fr.width * 0.12);
             var leftEdge = fr.left + zone, rightEdge = fr.right - zone, dir = 0;
-            if (lastX > rightEdge) dir = 1;
-            else if (lastX < leftEdge) dir = -1;
-            /* 组件本身被往左/往右拖出了这一页的边界（整屏宽的卡片也适用）→ 也算翻页 */
-            if (dir === 0) {
-                if (intX > maxXC + 40) dir = 1;
-                else if (intX < -40) dir = -1;
-            }
-            if (dir !== 0) {
-                if (dir === edgeDir) edgeT += 160;
-                else { edgeDir = dir; edgeT = 0; }
-                if (edgeT >= 300) { edgeT = 0; turn(dir); }
-            } else { edgeDir = 0; edgeT = 0; }
+            if (lastX <= leftEdge) dir = -1;
+            else if (lastX >= rightEdge) dir = 1;
+            if (!dir) { edgeLock = false; edgeT = 0; edgeDir = 0; return; }
+            if (edgeLock) return;
+            if (dir !== edgeDir) { edgeDir = dir; edgeT = 0; }
+            edgeT += 160;
+            if (edgeT >= 480) { edgeT = 0; edgeLock = true; turn(dir); }
         }
         function turn(dir) {
             var cur = curPage(), nx = cur + dir;
@@ -10367,15 +10381,19 @@
             if (nx < 0 || nx >= desk.pages) return;
             var g = pageGrid(nx);
             if (!g) return;
-            var cw = cellW();
             g.appendChild(el);
-            var nl = dir > 0 ? 0 : cw * 3;
+            /* v113：落点按新页真实宽度算（以前整屏宽的卡片被塞到 cw*3，
+               下一帧就判定“拖出右边界”，于是又翻回去 → 2、3 页来回跳） */
+            var gw = g.clientWidth || cellW() * 4;
+            var maxL = Math.max(0, gw - (el.offsetWidth || 0));
+            var nl = dir > 0 ? 0 : maxL;
+            var ny = parseFloat(el.style.top) || 0;
             el.style.left = nl + 'px';
-            el.style.top = oy + 'px';
-            ox = nl;
+            el.style.top = ny + 'px';
+            ox = nl; maxXC = maxL;
             sx = lastX; sy = lastY;
-            savePos(kind, id, nx, nl, oy);
-            scrollToPage(nx, true);
+            savePos(kind, id, nx, nl, ny);
+            scrollToPage(nx, false);
             try { loveqToast('第 ' + (nx + 1) + ' 页'); } catch (e) {}
             if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
         }
@@ -10399,9 +10417,14 @@
             if (e.cancelable) e.preventDefault();
             var cw0 = cellW();
             var maxX = Math.max(0, (el.parentNode.clientWidth || cw0 * 4) - (el.offsetWidth || cw0));
-            var pg = el.parentNode.parentNode;
-            var maxY = pg ? Math.max(0, pg.clientHeight - el.offsetHeight - 10) : 99999;
+            var pg = el.parentNode ? el.parentNode.parentNode : null;
+            /* v113：页面高度量不到（刚好在重建页）时不要夹成 0 —— 以前会直接把组件吸到顶部 */
+            var _gH = el.parentNode ? (el.parentNode.clientHeight || 0) : 0;
+            var _pH = pg ? (pg.clientHeight || 0) : 0;
+            var maxY = Math.max(_gH, _pH, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 0) - 10;
+            if (!isFinite(maxY) || maxY < 60) maxY = 99999;
             intX = ox + dx; maxXC = maxX;
+
             var nx2 = Math.min(Math.max(0, ox + dx), maxX);
             var ny2 = Math.min(Math.max(0, oy + dy), maxY);
             /* v112：拖动过程完全跟手，不再一边拖一边吸格（之前会左右来回跳） */
@@ -10425,100 +10448,165 @@
                 syncDots();
                 return;
             }
-            if (!dragging) { pid = null; return; }
+            if (!dragging) {
+                pid = null;
+                window.__lqDragging = 0;
+                if (window.__lqReRender) {
+                    window.__lqReRender = 0;
+                    setTimeout(function () { try { renderAll(true); } catch (e) {} }, 30);
+                }
+                return;
+            }
             dragging = false; draggingEl = null; pid = null;
+            window.__lqDragging = 0;
             el.classList.remove('lq-drag');
             var p = 0;
             var ps = pagesEl.querySelectorAll('.lq-grid');
             for (var i = 0; i < ps.length; i++) if (ps[i] === el.parentNode) p = i;
-            var x = el.offsetLeft;
-            var y = Math.max(0, el.offsetTop);
-            var cw = cellW();
-            var pg2 = el.parentNode.parentNode;
-            var maxY2 = pg2 ? Math.max(0, pg2.clientHeight - el.offsetHeight - 10) : 99999;
+            var cw = cellW() || 90, rowH = 96;
+            var gEl2 = el.parentNode || null;
+            var gw2 = gEl2 ? (gEl2.clientWidth || cw * 4) : cw * 4;
+            var pg2 = gEl2 ? gEl2.parentNode : null;
+            var _g2H = gEl2 ? (gEl2.clientHeight || 0) : 0;
+            var _p2H = pg2 ? (pg2.clientHeight || 0) : 0;
+            var maxY2 = Math.max(_g2H, _p2H, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 96) - 10;
+            if (!isFinite(maxY2) || maxY2 < 60) maxY2 = 99999;
+
             if (kind === 'wg') {
-                var gw2 = (el.parentNode.clientWidth || cw * 4);
+                /* v113：位置一律以元素自己的 style 为准（offsetTop 在刚翻页/重建时会是 0，
+                   以前就是这样把组件“吸”到顶上去了） */
+                var x = parseFloat(el.style.left);
+                if (!isFinite(x)) x = el.offsetLeft || 0;
+                var y = parseFloat(el.style.top);
+                if (!isFinite(y)) y = el.offsetTop || 14;
                 if (el.classList.contains('lq-half')) {
-                    /* 三个位置：贴左、居中、贴右 */
-                    var mid = Math.round(gw2 / 2);
-                    var quarter = Math.round(gw2 / 4);
-                    var cand = [0, quarter, mid];
-                    var best = 0, bd = 1e9;
-                    for (var ci = 0; ci < cand.length; ci++) {
-                        var dd = Math.abs(x - cand[ci]);
-                        if (dd < bd) { bd = dd; best = cand[ci]; }
+                    var q1 = Math.round(gw2 / 4), q2 = Math.round(gw2 / 2);
+                    var cands = [0, q1, q2], best = 0, bd = 1e9;
+                    for (var ci = 0; ci < cands.length; ci++) {
+                        var dd = Math.abs(x - cands[ci]);
+                        if (dd < bd) { bd = dd; best = cands[ci]; }
                     }
                     x = best;
-                } else { x = 0; }
-                y = Math.round(y / 96) * 96;
+                } else {
+                    x = 0;
+                }
+                y = Math.round(y / rowH) * rowH;
                 if (y < 14) y = 14;
-            }
-            else {
-                x = Math.max(0, Math.min(Math.round(x / cw) * cw, cw * 3));
-                var rowH = 96;
-                y = Math.max(0, Math.round(y / rowH) * rowH);
-                /* v112：目标格子已经有人 → 两个图标换位置，别把别的图标乱推 */
-                var sibs = el.parentNode ? el.parentNode.querySelectorAll('.lq-app') : [];
-                for (var si = 0; si < sibs.length; si++) {
-                    var sb = sibs[si];
-                    if (sb === el) continue;
-                    if (Math.abs(sb.offsetLeft - x) < 6 && Math.abs(sb.offsetTop - y) < 6) {
-                        sb.style.left = ox + 'px';
-                        sb.style.top = oy + 'px';
-                        savePos('app', sb.getAttribute('data-lq') || ('app' + si), p, ox, oy);
-                        break;
+                if (y > maxY2) y = Math.max(0, Math.floor(maxY2 / rowH) * rowH);
+                /* 不压图标、不压别的组件：原位能站就站，站不下就往下找一行空位 */
+                var ww = el.offsetWidth || 300, wh = el.offsetHeight || 180;
+                var boxes = [];
+                if (gEl2) {
+                    for (var k = 0; k < gEl2.children.length; k++) {
+                        var c0 = gEl2.children[k];
+                        if (c0 === el) continue;
+                        if (c0.classList && (c0.classList.contains('lq-app') || c0.classList.contains('lq-wg-wrap'))) {
+                            boxes.push([c0.offsetLeft, c0.offsetTop, c0.offsetWidth || cw, c0.offsetHeight || rowH]);
+                        }
                     }
                 }
-            }
-            if (y > maxY2) y = Math.max(0, Math.floor(maxY2 / 96) * 96);
-            el.style.left = x + 'px';
-            el.style.top = y + 'px';
-            savePos(kind, id, p, x, y);
-            /* v112：组件落地时如果压到图标，就让组件自己挪到最近空位（不把图标顶下去） */
-            if (kind === 'wg') {
-                var gr = el.parentNode;
-                if (gr) {
-                    var ww = el.offsetWidth || 0, wh = el.offsetHeight || 0;
-                    var cwv = cellW() || 90, rhv = 96;
-                    var maxXv = Math.max(0, (gr.clientWidth || cwv * 4) - ww);
-                    var maxYv = Math.max(0, (gr.parentNode ? gr.parentNode.clientHeight : 800) - wh - 10);
-                    var apps1 = gr.querySelectorAll('.lq-app');
-                    function hits(px, py) {
-                        for (var ai = 0; ai < apps1.length; ai++) {
-                            var ap = apps1[ai];
-                            var ax = ap.offsetLeft, ay = ap.offsetTop;
-                            var aw = ap.offsetWidth || cwv, ah = ap.offsetHeight || rhv;
-                            if (px < ax + aw - 4 && px + ww - 4 > ax && py < ay + ah - 4 && py + wh - 4 > ay) return true;
-                        }
-                        return false;
+                var free = function (px, py) {
+                    for (var z = 0; z < boxes.length; z++) {
+                        var q = boxes[z];
+                        if (px < q[0] + q[2] - 4 && px + ww - 4 > q[0] && py < q[1] + q[3] - 4 && py + wh - 4 > q[1]) return false;
                     }
-                    if (hits(x, y)) {
-                        var sx0 = x, sy0 = y, found = false;
-                        for (var py = Math.max(14, y); py <= Math.max(14, maxYv) && !found; py += rhv) {
-                            var xs = [];
-                            if (el.classList.contains('lq-half')) xs = [0, cwv, cwv * 2];
-                            else xs = [0];
-                            xs.sort(function (a1, b1) { return Math.abs(a1 - sx0) - Math.abs(b1 - sx0); });
-                            for (var xi = 0; xi < xs.length; xi++) {
-                                var cx1 = Math.min(Math.max(0, xs[xi]), maxXv);
-                                if (!hits(cx1, py)) { x = cx1; y = py; found = true; break; }
+                    return true;
+                };
+                var okp = free(x, y);
+                if (!okp) {
+                    var yEnd = Math.max(14, maxY2);
+                    for (var yy = y; yy <= yEnd; yy += rowH) { if (free(x, yy)) { y = yy; okp = true; break; } }
+                }
+                if (!okp) {
+                    for (var yy2 = 14; yy2 < y; yy2 += rowH) { if (free(x, yy2)) { y = yy2; okp = true; break; } }
+                }
+                /* 这一页真的挤不下（整页被图标占满）→ 搬到最近一页的空行，不压任何图标 */
+                if (!okp) {
+                    var order = [];
+                    for (var np = p + 1; np < desk.pages; np++) order.push(np);
+                    for (var np2 = p - 1; np2 >= 0; np2--) order.push(np2);
+                    for (var oi = 0; oi < order.length && !okp; oi++) {
+                        var gp = pageGrid(order[oi]);
+                        if (!gp) continue;
+                        var bx = [];
+                        for (var q3 = 0; q3 < gp.children.length; q3++) {
+                            var c3 = gp.children[q3];
+                            if (c3.classList && (c3.classList.contains('lq-app') || c3.classList.contains('lq-wg-wrap'))) {
+                                bx.push([c3.offsetLeft, c3.offsetTop, c3.offsetWidth || cw, c3.offsetHeight || rowH]);
                             }
                         }
-                        if (!found) { x = sx0; y = sy0; }
+                        for (var py3 = 14; py3 <= Math.max(14, maxY2); py3 += rowH) {
+                            var clear = true;
+                            for (var z3 = 0; z3 < bx.length; z3++) {
+                                var b3 = bx[z3];
+                                if (x < b3[0] + b3[2] - 4 && x + ww - 4 > b3[0] && py3 < b3[1] + b3[3] - 4 && py3 + wh - 4 > b3[1]) { clear = false; break; }
+                            }
+                            if (clear) {
+                                var gNew = gp;
+                                gNew.appendChild(el);
+                                el.style.left = x + 'px';
+                                el.style.top = py3 + 'px';
+                                savePos(kind, id, order[oi], x, py3);
+                                try { loveqToast('这一页挤满了，帮你放到第 ' + (order[oi] + 1) + ' 页了'); } catch (e) {}
+                                oi = order.length; okp = true; y = py3; p = order[oi - 1];
+                                try { ensureHeight(gNew); } catch (e) {}
+                                break;
+                            }
+                        }
                     }
                 }
-                el.style.left = x + 'px';
-                el.style.top = y + 'px';
+                if (!okp) {
+                    el.style.left = x + 'px';
+                    el.style.top = y + 'px';
+                    savePos(kind, id, p, x, y);
+                }
+            } else {
+                var ax = parseFloat(el.style.left);
+                if (!isFinite(ax)) ax = el.offsetLeft || 0;
+                var ay = parseFloat(el.style.top);
+                if (!isFinite(ay)) ay = el.offsetTop || 0;
+                var col = Math.max(0, Math.min(3, Math.round(ax / cw)));
+                var row = Math.max(0, Math.round(ay / rowH));
+                if (row * rowH > maxY2) row = Math.max(0, Math.floor(maxY2 / rowH));
+                /* 目标格已经有人 → 两个图标互换（按存起来的格子号判定，不会叠一起） */
+                var hitKey = '', hitL = -1, hitR = -1;
+                for (var k3 in desk.app) {
+                    if (!desk.app.hasOwnProperty(k3)) continue;
+                    if (k3 === id) continue;
+                    var rec3 = desk.app[k3];
+                    if (!rec3 || (rec3.p || 0) !== p) continue;
+                    var rc3 = (typeof rec3.l === 'number') ? Math.round(rec3.l) : Math.round((rec3.x || 0) / cw);
+                    var rr3 = Math.round((rec3.y || 0) / rowH);
+                    if (rc3 === col && rr3 === row) { hitKey = k3; hitL = rc3; hitR = rr3; break; }
+                }
+                var fromL = Math.max(0, Math.min(3, Math.round(ox / cw)));
+                var fromR = Math.max(0, Math.round(oy / rowH));
+                if (hitKey) {
+                    var hEl = gEl2 ? gEl2.querySelector('.lq-app[data-lq="' + hitKey + '"]') : null;
+                    if (hEl) {
+                        hEl.style.left = (fromL * 25) + '%';
+                        hEl.style.top = (fromR * rowH) + 'px';
+                    }
+                    savePos('app', hitKey, p, fromL * cw, fromR * rowH);
+                }
+                el.style.left = (col * 25) + '%';
+                el.style.top = (row * rowH) + 'px';
+                savePos('app', id, p, col * cw, row * rowH);
             }
             ensureHeight(el.parentNode);
-            /* v112：组件落地不再把下面的图标整列往下顶，位置由你自己摆 */
             window.__lqDragEnd = Date.now();
+            /* v113：拖的时候攒下的重绘，松手后补一次（只补一次） */
+            if (window.__lqReRender) {
+                window.__lqReRender = 0;
+                setTimeout(function () { try { renderAll(true); } catch (e) {} }, 30);
+            }
         }
 
         el.addEventListener('pointerdown', function (e) {
             if (e.target.closest && e.target.closest('[data-wgdel],[data-wgedit]')) return;
             if (e.button !== undefined && e.button !== 0) return;
             pid = e.pointerId;
+            window.__lqDragging = 1;
             sx = e.clientX; sy = e.clientY;
             lastX = sx; lastY = sy;
             ox = el.offsetLeft;
@@ -10633,7 +10721,7 @@
 
         /* 图标/小组件是 touch-action:none，从它们上面起手时原生滚不动，
            这里自己接管横向翻页；长按拖动组件时不抢 */
-        var pv = { on: false, sx: 0, sy: 0, sl: 0, moving: false, lx: 0, lt: 0, v: 0 };
+        var pv = { on: false, sx: 0, sy: 0, sl: 0, moving: false, lx: 0, lt: 0, v: 0, t0: 0 };
         pagesEl.addEventListener('pointerdown', function (e) {
             if (e.button !== undefined && e.button !== 0) return;
             pv.on = false;
@@ -10646,6 +10734,7 @@
             pv.sx = e.clientX; pv.sy = e.clientY;
             pv.sl = pagesEl.scrollLeft;
             pv.lx = e.clientX; pv.lt = Date.now();
+            pv.t0 = Date.now();
         }, { passive: true });
 
         pagesEl.addEventListener('pointermove', function (e) {
@@ -10653,12 +10742,21 @@
             if (typeof draggingEl !== 'undefined' && draggingEl) { pv.on = false; return; }
             var dx = e.clientX - pv.sx, dy = e.clientY - pv.sy;
             if (!pv.moving) {
-                if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.10) {
+                /* v113：先等长按判定。快速甩手（130ms 内横移 24px）才算翻页手势，
+                   慢慢按下再拖的，交给长按拖动 —— 否则一按就翻页，图标就“自己跑去别的页” */
+                var since = Date.now() - (pv.t0 || 0);
+                var hx = Math.abs(dx);
+                if (hx > 24 && hx > Math.abs(dy) * 1.2 && since < 150) {
                     pv.moving = true;
                     pagesEl.style.scrollSnapType = 'none';
-                } else if (Math.abs(dy) > 14) {
+                } else if (Math.abs(dy) > 14 && Math.abs(dy) > hx) {
                     pv.on = false;
                     return;
+                } else if (since < 380) {
+                    return;
+                } else if (hx > 10 && hx > Math.abs(dy) * 1.1) {
+                    pv.moving = true;
+                    pagesEl.style.scrollSnapType = 'none';
                 } else {
                     return;
                 }
@@ -14779,7 +14877,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v112 · 12-29 15:20';
+        var K = 'lqLastBuild', cur = 'v113 · 12-29 18:30';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -14795,7 +14893,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v112';
+    var MY = 'v113';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {

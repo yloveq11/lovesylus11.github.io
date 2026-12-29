@@ -1,9 +1,9 @@
-/* Amour 离线壳 v2（v104）：
+﻿/* Amour 离线壳 v2（v104）：
    - 静态资源（css/js/图标）预缓存 + 缓存优先 → 打开秒出，不闪、不卡
    - 页面本身（index.html）网络优先，拿不到就用缓存 → 断网也能开
    - 每次发版只要改 CACHE 号，旧缓存会自动清掉，不会拿旧代码
 */
-const CACHE = 'loveq-v112';
+const CACHE = 'loveq-v113';
 
 const PRECACHE = [
   './',
