@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v121 · 12-29 20:20';
+    var LQ_BUILD = 'v122 · 12-29 20:45';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -10835,6 +10835,7 @@
         el.__lqDragBound = true;
         var timer = null, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pid = null;
         var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null, edgeLock = false;
+        var edgeHinted = 0, turned = false;
         var intX = 0, maxXC = 0;   /* intX：手指想让组件去的位置（没被边界夹过） */
         var boundX = 0, boundY = 0; /* v119：拖起来时量一次边界，拖动中不再读布局 */
         var sw0 = 0, swipe = false;
@@ -10885,19 +10886,35 @@
         }
         function tick() {
             if (!dragging) { clearInterval(tickT); tickT = null; return; }
-            /* v120：边缘热区只算贴边 22px，而且必须停够 700ms 才翻页。
-               以前 12% 宽度（约 43px）+480ms，正常摆图标经常被误判成翻页，
-               图标就“自己跑到别的页去了” */
+            /* v122：图标仍然只认贴边 22px + 700ms（防止摆图标时误翻页）；
+               小组件放宽到 46px + 520ms，并在刚进入热区时提示一句，
+               手机上不用再把手指死死贴在屏幕最边上 */
             var gEl = el.parentNode;
             var fr = (gEl && gEl.getBoundingClientRect) ? gEl.getBoundingClientRect() : layer.getBoundingClientRect();
-            var leftEdge = fr.left + 22, rightEdge = fr.right - 22, dir = 0;
+            var isWg = kind === 'wg';
+            var zone = isWg ? 46 : 22;
+            var need = isWg ? 520 : 700;
+            var leftEdge = fr.left + zone, rightEdge = fr.right - zone, dir = 0;
             if (lastX <= leftEdge) dir = -1;
             else if (lastX >= rightEdge) dir = 1;
-            if (!dir) { edgeLock = false; edgeT = 0; edgeDir = 0; return; }
+            if (!dir) { edgeLock = false; edgeT = 0; edgeDir = 0; edgeHinted = 0; return; }
+            /* 只有手指确实朝这个边缘挪过，才算想翻页。
+               否则只是抓着组件靠边的位置停一下，也会被误翻 */
+            var toward = dir > 0 ? (lastX - sx >= 10) : (sx - lastX >= 10);
+            if (!toward) { edgeLock = false; edgeT = 0; edgeDir = 0; edgeHinted = 0; return; }
             if (edgeLock) return;
-            if (dir !== edgeDir) { edgeDir = dir; edgeT = 0; }
+            if (dir !== edgeDir) { edgeDir = dir; edgeT = 0; edgeHinted = 0; }
+            var curT = curPage();
+            var canTurn = dir < 0 ? curT > 0 : (curT < desk.pages - 1 || desk.pages < 8);
+            if (isWg && !edgeHinted) {
+                edgeHinted = 1;
+                if (canTurn) {
+                    try { loveqToast('停一下，翻到第 ' + (curT + dir + 1) + ' 页'); } catch (eH) {}
+                }
+            }
+            if (!canTurn) { edgeT = 0; return; }
             edgeT += 160;
-            if (edgeT >= 700) { edgeT = 0; edgeLock = true; turn(dir); }
+            if (edgeT >= need) { edgeT = 0; edgeLock = true; turn(dir); }
         }
         function turn(dir) {
             var cur = curPage(), nx = cur + dir;
@@ -10911,6 +10928,7 @@
             if (nx < 0 || nx >= desk.pages) return;
             var g = pageGrid(nx);
             if (!g) return;
+            turned = true;
             g.appendChild(el);
             /* v113：落点按新页真实宽度算（以前整屏宽的卡片被塞到 cw*3，
                下一帧就判定“拖出右边界”，于是又翻回去 → 2、3 页来回跳） */
@@ -10985,6 +11003,21 @@
             dragging = false; draggingEl = null; pid = null;
             window.__lqDragging = 0;
             el.classList.remove('lq-drag');
+            /* v122：小组件拖到屏幕边缘直接松手也翻页（手机上不用精确停住）。
+               这一趟已经翻过页就不再翻，避免松手连翻两页 */
+            if (kind === 'wg' && !turned) {
+                var gEdge = el.parentNode;
+                if (gEdge && gEdge.getBoundingClientRect) {
+                    var frE = gEdge.getBoundingClientRect();
+                    var dE = lastX <= frE.left + 26 ? -1 : (lastX >= frE.right - 26 ? 1 : 0);
+                    var movedE = dE > 0 ? (lastX - sx >= 14) : (sx - lastX >= 14);
+                    if (dE && movedE) {
+                        var curE = pageIndexOf(gEdge);
+                        var canE = dE < 0 ? curE > 0 : (curE < desk.pages - 1 || desk.pages < 8);
+                        if (canE) turn(dE);
+                    }
+                }
+            }
             var p = 0;
             var ps = pagesEl.querySelectorAll('.lq-grid');
             for (var i = 0; i < ps.length; i++) if (ps[i] === el.parentNode) p = i;
@@ -15388,7 +15421,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v121 · 12-29 20:20';
+        var K = 'lqLastBuild', cur = 'v122 · 12-29 20:45';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15404,7 +15437,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v121';
+    var MY = 'v122';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
