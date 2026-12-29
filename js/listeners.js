@@ -304,8 +304,9 @@ if (target.classList.contains('delete-btn')) {
 fileInput.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
-        if (file.size > MAX_AVATAR_SIZE) {
-            showNotification('头像图片不能超过2MB', 'error');
+        /* v111：不再限制 2MB，大图自动缩小后再裁 */
+        if (file.size > 30 * 1024 * 1024) {
+            showNotification('这张图太大了（>30MB），换一张试试', 'error');
             return;
         }
 
@@ -359,8 +360,13 @@ fileInput.addEventListener('change', function(e) {
                 saveBtn.addEventListener('click',
                     () => {
                         if (currentAvatarData) {
-                            updateAvatar(isPartner ? DOMElements.partner.avatar: DOMElements.me.avatar, currentAvatarData);
-                            throttledSaveData();
+                            /* v111：统一走换头像入口，聊天、气泡、桌面组件、头像框预览一起变 */
+                            if (window.lqSetChatAvatar) {
+                                window.lqSetChatAvatar(currentAvatarData);
+                            } else {
+                                updateAvatar(isPartner ? DOMElements.partner.avatar: DOMElements.me.avatar, currentAvatarData);
+                                throttledSaveData();
+                            }
                             try { if (typeof renderMessages === 'function') renderMessages(true); } catch (e) {}
                             try { if (typeof renderAll === 'function') renderAll(true); } catch (e) {}
                             showNotification('头像已更新', 'success');

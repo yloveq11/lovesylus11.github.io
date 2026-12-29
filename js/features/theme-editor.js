@@ -63,15 +63,17 @@ function applyAvatarShapeToDOM(type, shape) {
                 uploadBtn.addEventListener('click', () => fileInput && fileInput.click());
                 if (fileInput) fileInput.addEventListener('change', (e) => {
                     const file = e.target.files[0]; if (!file) return;
-                    if (file.size > 1024 * 1024) { showNotification('图片大小不能超过1MB', 'error'); return; }
-                    const reader = new FileReader();
-                    reader.onload = (ev) => {
+                    /* v111：不限制大小，自动压缩 */
+                    const shrink = window.lqShrinkImg || function (f, ka, cb) {
+                        const r = new FileReader(); r.onload = e2 => cb(e2.target.result); r.readAsDataURL(f);
+                    };
+                    shrink(file, /png|webp|gif|svg/i.test(file.type || ''), (out) => {
                         if (!settings[settingsKey]) settings[settingsKey] = { size: 100, offsetX: 0, offsetY: 0 };
-                        settings[settingsKey].src = ev.target.result;
+                        settings[settingsKey].src = out;
                         applyAvatarFrame(avatarContainer, settings[settingsKey]);
                         updateControls2(); throttledSaveData();
-                    };
-                    reader.readAsDataURL(file);
+                        if (window.lqRefreshFrameWarn) window.lqRefreshFrameWarn();
+                    });
                 });
                 if (removeBtn) removeBtn.addEventListener('click', () => {
                     settings[settingsKey] = null;

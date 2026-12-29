@@ -2501,6 +2501,52 @@ function initRippleFeedback() {
     }
 }
 
+/* v111：图片自动压缩工具（替代“不能超过1MB”的限制） */
+function lqShrinkImg(file, keepAlpha, cb) {
+    const fr = new FileReader();
+    fr.onload = ev => {
+        const im = new Image();
+        im.onload = () => {
+            const max = 1024;
+            const w = im.width || 300, h = im.height || 300;
+            const sc = Math.min(1, max / Math.max(w, h));
+            const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+            try {
+                const cv = document.createElement('canvas');
+                cv.width = cw; cv.height = ch;
+                cv.getContext('2d').drawImage(im, 0, 0, cw, ch);
+                cb(keepAlpha ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.92));
+            } catch (e) { cb(ev.target.result); }
+        };
+        im.onerror = () => cb(ev.target.result);
+        im.src = ev.target.result;
+    };
+    fr.readAsDataURL(file);
+}
+window.lqShrinkImg = lqShrinkImg;
+
+/* v111：判断某个“头像框”其实是一整张不透明照片（会把头像整块盖住） */
+function lqFrameIsPhoto(src, cb) {
+    if (!src) { cb(false); return; }
+    if (/^(https?:)?\/\//i.test(src)) { cb(false); return; }
+    const im = new Image();
+    im.onload = () => {
+        try {
+            const cv = document.createElement('canvas');
+            cv.width = 32; cv.height = 32;
+            const g = cv.getContext('2d');
+            g.drawImage(im, 0, 0, 32, 32);
+            const d = g.getImageData(0, 0, 32, 32).data;
+            let solid = 0, total = 0;
+            for (let i = 3; i < d.length; i += 4) { total++; if (d[i] > 240) solid++; }
+            cb(solid / total > 0.9);
+        } catch (e) { cb(false); }
+    };
+    im.onerror = () => cb(false);
+    im.src = src;
+}
+window.lqFrameIsPhoto = lqFrameIsPhoto;
+
 function applyAvatarFrame(avatarContainer, frameSettings) {
     let frameElement = avatarContainer.querySelector('.avatar-frame');
     if (frameSettings?.src) {
@@ -2572,18 +2618,30 @@ function setupAvatarFrameSettings() {
             updatePreview();
         };
         uploadBtn.addEventListener('click', () => fileInput.click());
+        (function () {
+            const warnBtn = document.getElementById(type + '-frame-warn-clear-2');
+            if (warnBtn && !warnBtn.__lq) {
+                warnBtn.__lq = 1;
+                warnBtn.addEventListener('click', () => {
+                    settings[settingsKey] = null;
+                    applyAvatarFrame(avatarContainer, null);
+                    updateControls(); throttledSaveData(); refreshFrameWarn();
+                    showNotification('已移除这个边框，头像恢复显示', 'success');
+                });
+            }
+        })();
         fileInput.addEventListener('change', e => {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.size > 1024 * 1024) { showNotification('头像框图片大小不能超过1MB', 'error'); return; }
-            const reader = new FileReader();
-            reader.onload = ev => {
+            /* v111：不再限制 1MB，大图自动压缩到 1024px 以内（透明图保留 png） */
+            const keepAlpha = /png|webp|gif|svg/i.test(file.type || '');
+            lqShrinkImg(file, keepAlpha, out => {
                 if (!settings[settingsKey]) settings[settingsKey] = { size: 100, offsetX: 0, offsetY: 0 };
-                settings[settingsKey].src = ev.target.result;
+                settings[settingsKey].src = out;
                 applyAvatarFrame(avatarContainer, settings[settingsKey]);
                 updateControls(); throttledSaveData();
-            };
-            reader.readAsDataURL(file);
+                refreshFrameWarn();
+            });
         });
 
         const urlBtn = document.getElementById(`${type}-frame-url-btn-2`);
@@ -2639,7 +2697,22 @@ function setupAvatarFrameSettings() {
     };
     setupControlsFor('my');
     setupControlsFor('partner');
+    refreshFrameWarn();
 }
+function refreshFrameWarn() {
+    ['my', 'partner'].forEach(type => {
+        const box = document.getElementById(type + '-frame-warn-2');
+        if (!box) return;
+        const key = type === 'my' ? 'myAvatarFrame' : 'partnerAvatarFrame';
+        const f = settings[key];
+        if (!f || !f.src) { box.style.display = 'none'; return; }
+        lqFrameIsPhoto(f.src, isPhoto => {
+            if (isPhoto) box.style.display = 'flex';
+            else box.style.display = 'none';
+        });
+    });
+}
+window.lqRefreshFrameWarn = refreshFrameWarn;
 
 function applyAllAvatarFrames() {
     applyAvatarFrame(DOMElements.me.avatarContainer, settings.myAvatarFrame);
