@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v115 · 12-29 20:40';
+    var LQ_BUILD = 'v116 · 12-29 21:10';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9257,6 +9257,18 @@
         catch (e) { return def; }
     }
     function writeJSON(k, v) {
+        /* v116：留痕——谁、什么时候、写了哪个键（只放内存，不写盘） */
+        try {
+            var _st = '';
+            var _e = new Error();
+            if (_e && _e.stack) {
+                var _ls = String(_e.stack).split('\n');
+                if (_ls[2]) _st = _ls[2].trim().replace(/^at\s+/, '');
+            }
+            window.__lqWL = window.__lqWL || [];
+            window.__lqWL.push({ k: String(k || '').slice(0, 24), f: _st.slice(0, 70), t: new Date().toTimeString().slice(0, 8) });
+            if (window.__lqWL.length > 12) window.__lqWL.shift();
+        } catch (e0) {}
         try { localStorage.setItem(k, JSON.stringify(v)); }
         catch (e) { loveqToast('本地存储满了，先删几张图'); }
     }
@@ -10076,6 +10088,111 @@
         } catch (e) {}
     }
     window.lqLockPos = lqLockPos;
+
+    /* v116：位置自检面板（长按“当前版本”那一行，或长按底部页码点） */
+    function lqSelfCheck() {
+        try { var old = document.getElementById('lqSelfChk'); if (old) { old.parentNode.removeChild(old); } } catch (e0) {}
+        var L = [];
+        var pg0 = document.querySelector('#loveq-desk-layer .lq-page');
+        L.push('版本 ' + (window.LQ_BUILD || (typeof LQ_BUILD !== 'undefined' ? LQ_BUILD : '?')) + '   屏 ' + window.innerWidth + 'x' + window.innerHeight);
+        L.push('第一页 页高 ' + (pg0 ? pg0.clientHeight : '?') + '  grid高 ' + (function () { var g = pageGrid(0); return g ? g.clientHeight : '?'; })());
+        L.push('---- 组件 (' + widgets.length + ' 个) ----');
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            var el = document.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+            if (!el) { L.push('#' + w.id + ' ' + w.type + ' p' + (w.p || 0) + ' 存档(' + w.x + ',' + w.y + ') 未渲染'); continue; }
+            var ax = Math.round(parseFloat(el.style.left) || 0), ay = Math.round(parseFloat(el.style.top) || 0);
+            var dx = ax - Math.round(Number(w.x) || 0), dy = ay - Math.round(Number(w.y) || 0);
+            L.push('#' + w.id + ' ' + w.type + ' p' + (w.p || 0) + ' 存档(' + Math.round(Number(w.x) || 0) + ',' + Math.round(Number(w.y) || 0) + ') 实际(' + ax + ',' + ay + ')' + ((dx || dy) ? ' 差(' + dx + ',' + dy + ')' : ' 一致'));
+        }
+        L.push('---- 图标 ----');
+        var bad = 0, tot = 0;
+        var as = document.querySelectorAll('#loveq-desk-layer .lq-home .lq-app');
+        for (var k = 0; k < as.length; k++) {
+            var a2 = as[k];
+            if (a2.closest('.lq-dock')) continue;
+            var kk = a2.getAttribute('data-lq'); var r2 = kk ? desk.app[kk] : null;
+            if (!r2) continue;
+            tot++;
+            var col = Math.round(Number(r2.l) || 0), yy = Math.round((Number(r2.y) || 0) / 96) * 96;
+            var ec = Math.round(parseFloat(a2.style.left) / 25), ey = Math.round(parseFloat(a2.style.top) || 0);
+            if (col !== ec || yy !== ey) {
+                bad++;
+                if (bad <= 6) L.push('✗ ' + kk + ' 存档(' + col + '列,' + yy + 'px) 实际(' + ec + '列,' + ey + 'px)');
+            }
+        }
+        L.push('共 ' + tot + ' 个，位置不符 ' + bad + ' 个');
+        L.push('---- 存档写入记录 (最近 ' + ((window.__lqWL || []).length) + ' 次) ----');
+        if (!window.__lqWL || !window.__lqWL.length) L.push('（这次打开还没写过存档）');
+        else {
+            for (var q = 0; q < window.__lqWL.length; q++) {
+                var r3 = window.__lqWL[q];
+                L.push(r3.t + '  ' + r3.k + '  ← ' + r3.f);
+            }
+        }
+        L.push('---- 结论 ----');
+        var wbad = 0;
+        for (var z = 0; z < widgets.length; z++) {
+            var wz = widgets[z];
+            var ez = document.querySelector('.lq-wg-wrap[data-wgid="' + wz.id + '"]');
+            if (!ez) continue;
+            if (Math.abs((parseFloat(ez.style.left) || 0) - (Number(wz.x) || 0)) > 1 ||
+                Math.abs((parseFloat(ez.style.top) || 0) - (Number(wz.y) || 0)) > 1) wbad++;
+        }
+        L.push(wbad ? '组件画错 ' + wbad + ' 个 → 是“画”的问题' : '组件都按存档画了');
+        L.push(bad ? '图标画错 ' + bad + ' 个 → 是“画”的问题' : '图标都按存档画了');
+
+        var box = document.createElement('div');
+        box.id = 'lqSelfChk';
+        box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;bottom:8px;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:12px;overflow:auto;font:12px/1.55 ui-monospace,Menlo,monospace;color:#1b2430;white-space:pre-wrap';
+        box.textContent = L.join('\n');
+        var bar = document.createElement('div');
+        bar.style.cssText = 'position:sticky;top:-12px;margin:-12px -12px 8px;padding:10px 12px;background:#fff;border-bottom:1px solid #e6e9ef;display:flex;gap:8px;align-items:center';
+        var b1 = document.createElement('button');
+        b1.textContent = '关掉';
+        b1.style.cssText = 'flex:0 0 auto;padding:7px 14px;border-radius:9px;border:0;background:#2f6df6;color:#fff;font-size:13px';
+        b1.onclick = function () { try { box.parentNode.removeChild(box); } catch (e) {} };
+        var b2 = document.createElement('button');
+        b2.textContent = '再测一次';
+        b2.style.cssText = 'flex:0 0 auto;padding:7px 14px;border-radius:9px;border:1px solid #d7dce5;background:#f6f8fb;color:#1b2430;font-size:13px';
+        b2.onclick = function () { try { renderAll(true); } catch (e) {} lqSelfCheck(); };
+        var b3 = document.createElement('button');
+        b3.textContent = '复制';
+        b3.style.cssText = 'flex:0 0 auto;padding:7px 14px;border-radius:9px;border:1px solid #d7dce5;background:#f6f8fb;color:#1b2430;font-size:13px';
+        b3.onclick = function () {
+            var txt = (box.getAttribute('data-txt') || '');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(function () { try { loveqToast('已复制'); } catch (e) {} }, function () { try { loveqToast('复制失败，直接截图吧'); } catch (e) {} });
+                } else { try { loveqToast('直接截图吧'); } catch (e) {} }
+            } catch (e) {}
+        };
+        var tip = document.createElement('span');
+        tip.textContent = '截图给我就行';
+        tip.style.cssText = 'margin-left:auto;font-size:12px;color:#8a94a3;font-family:system-ui;';
+        bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3); bar.appendChild(tip);
+        box.appendChild(bar);
+        var pre = document.createElement('div');
+        pre.textContent = L.join('\n');
+        box.appendChild(pre);
+        box.setAttribute('data-txt', L.join('\n'));
+        document.body.appendChild(box);
+    }
+    window.lqSelfCheck = lqSelfCheck;
+    (function bindSelfCheckEntry() {
+        var tmr = null;
+        document.addEventListener('pointerdown', function (e) {
+            var t = e.target;
+            var hit = t && t.closest && t.closest('.lqst-ver, #lqDots, .lq-dots');
+            if (!hit) return;
+            tmr = setTimeout(function () { tmr = null; try { lqSelfCheck(); } catch (err) {} }, 700);
+        }, true);
+        ['pointerup', 'pointercancel', 'pointermove'].forEach(function (ev) {
+            document.addEventListener(ev, function () {
+                if (tmr) { clearTimeout(tmr); tmr = null; }
+            }, true);
+        });
+    })();
     window.addEventListener('pageshow', function () {
         setTimeout(function () { try { lqLockPos(); } catch (e) {} }, 60);
     });
@@ -14916,7 +15033,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v114 · 12-29 19:10';
+        var K = 'lqLastBuild', cur = 'v116 · 12-29 21:10';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -14932,7 +15049,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v115';
+    var MY = 'v116';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
