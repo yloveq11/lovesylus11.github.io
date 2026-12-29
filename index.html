@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v118 · 12-29 21:50';
+    var LQ_BUILD = 'v119 · 12-29 22:15';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -10561,6 +10561,7 @@
         var timer = null, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pid = null;
         var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null, edgeLock = false;
         var intX = 0, maxXC = 0;   /* intX：手指想让组件去的位置（没被边界夹过） */
+        var boundX = 0, boundY = 0; /* v119：拖起来时量一次边界，拖动中不再读布局 */
         var sw0 = 0, swipe = false;
 
         function start() {
@@ -10570,9 +10571,25 @@
             /* v113：抓起来的这一刻重新读一次真实坐标。
                以前用的是按下那一刻的 offsetTop，页还没排好时它是 0，
                一动 dy 就从 0 算起，组件会“嗖”地弹到顶上/别处 */
-            var _lx = parseFloat(el.style.left), _ly = parseFloat(el.style.top);
-            ox = isFinite(_lx) ? _lx : (el.offsetLeft || 0);
-            oy = isFinite(_ly) ? _ly : (el.offsetTop || 0);
+            /* v119：锚点必须用真实像素量。以前 parseFloat(el.style.left) 读到的是 "25%"，
+               parseFloat 得到 25，于是手指一动图标就跳到 25px 又追回来 —— 这就是“不跟手”。
+               这里在加 .lq-drag（会 scale 1.12）之前量，避免被缩放值带偏 */
+            var _pr0 = el.parentNode ? el.parentNode.getBoundingClientRect() : null;
+            var _er0 = el.getBoundingClientRect();
+            ox = _pr0 ? Math.round(_er0.left - _pr0.left) : (el.offsetLeft || 0);
+            oy = _pr0 ? Math.round(_er0.top - _pr0.top) : (el.offsetTop || 0);
+            if (!isFinite(ox) || ox < 0) ox = el.offsetLeft || 0;
+            if (!isFinite(oy) || oy < 0) oy = el.offsetTop || 0;
+            /* 边界一次量好，拖动过程中不再反复读 clientHeight（读一次就是一次强制排版） */
+            var _par0 = el.parentNode;
+            var _gw0 = (_par0 && _par0.clientWidth) || (cellW() * 4) || 360;
+            boundX = Math.max(0, _gw0 - (el.offsetWidth || cellW()));
+            var _pgH0 = (_par0 && _par0.parentNode && _par0.parentNode.clientHeight) || 0;
+            var _gH0 = (_par0 && _par0.clientHeight) || 0;
+            boundY = Math.max(_gH0, _pgH0, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 90) - 10;
+            if (!isFinite(boundY) || boundY < 60) boundY = 99999;
+            el.style.left = ox + 'px';
+            el.style.top = oy + 'px';
             sx = lastX; sy = lastY;
             el.classList.add('lq-drag');
             layer.classList.add('lq-edit');
@@ -10618,6 +10635,10 @@
                下一帧就判定“拖出右边界”，于是又翻回去 → 2、3 页来回跳） */
             var gw = g.clientWidth || cellW() * 4;
             var maxL = Math.max(0, gw - (el.offsetWidth || 0));
+            boundX = maxL;
+            var _pg2 = g.parentNode ? (g.parentNode.clientHeight || 0) : 0;
+            boundY = Math.max(g.clientHeight || 0, _pg2, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 90) - 10;
+            if (!isFinite(boundY) || boundY < 60) boundY = 99999;
             var nl = dir > 0 ? 0 : maxL;
             var ny = parseFloat(el.style.top) || 0;
             el.style.left = nl + 'px';
@@ -10647,14 +10668,9 @@
                 return;
             }
             if (e.cancelable) e.preventDefault();
-            var cw0 = cellW();
-            var maxX = Math.max(0, (el.parentNode.clientWidth || cw0 * 4) - (el.offsetWidth || cw0));
-            var pg = el.parentNode ? el.parentNode.parentNode : null;
-            /* v113：页面高度量不到（刚好在重建页）时不要夹成 0 —— 以前会直接把组件吸到顶部 */
-            var _gH = el.parentNode ? (el.parentNode.clientHeight || 0) : 0;
-            var _pH = pg ? (pg.clientHeight || 0) : 0;
-            var maxY = Math.max(_gH, _pH, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 0) - 10;
-            if (!isFinite(maxY) || maxY < 60) maxY = 99999;
+            /* v119：边界用拖起来时量好的值，拖动中零布局读取，手感才跟手 */
+            var maxX = boundX > 0 ? boundX : 99999;
+            var maxY = boundY > 0 ? boundY : 99999;
             intX = ox + dx; maxXC = maxX;
 
             var nx2 = Math.min(Math.max(0, ox + dx), maxX);
@@ -15108,7 +15124,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v118 · 12-29 21:50';
+        var K = 'lqLastBuild', cur = 'v119 · 12-29 22:15';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15124,7 +15140,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v118';
+    var MY = 'v119';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
