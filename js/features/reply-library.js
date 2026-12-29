@@ -2533,6 +2533,8 @@ function setupAvatarFrameSettings() {
         const ySlider = document.getElementById(`${type}-frame-offset-y-2`);
         const yValue = document.getElementById(`${type}-frame-offset-y-value-2`);
         if (!preview || !uploadBtn || !sizeSlider) return;
+        if (preview.__lqFb) { try { preview.__lqUpd && preview.__lqUpd(); } catch (e) {} return; }
+        preview.__lqFb = 1;
         const settingsKey = type === 'my' ? 'myAvatarFrame' : 'partnerAvatarFrame';
         const avatarContainer = type === 'my' ? DOMElements.me.avatarContainer : DOMElements.partner.avatarContainer;
         const avatarElement = type === 'my' ? DOMElements.me.avatar : DOMElements.partner.avatar;
@@ -2554,10 +2556,11 @@ function setupAvatarFrameSettings() {
                 const frameImg = document.createElement('img');
                 frameImg.src = frameSettings.src;
                 frameImg.className = 'preview-frame';
-                frameImg.style.cssText = `width:${size}%;height:${size}%;transform:translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px));`;
+                frameImg.style.cssText = `width:${size}%;height:${size}%;pointer-events:none;transform:translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px));`;
                 preview.appendChild(frameImg);
             }
         };
+        preview.__lqUpd = updatePreview;
         const updateControls = () => {
             const frame = settings[settingsKey];
             sizeSlider.value = frame?.size || 100;
@@ -2618,7 +2621,21 @@ function setupAvatarFrameSettings() {
             });
             slider.addEventListener('change', throttledSaveData);
         });
+        /* v110：头像框区也能直接换头像；头像一改，这里立刻跟着变 */
+        try {
+            preview.style.cursor = 'pointer';
+            preview.title = '点这里换头像';
+            preview.addEventListener('click', function (ev) {
+                if (ev.target && ev.target.closest && ev.target.closest('.frame-upload-actions')) return;
+                if (window.lqOpenAvSheet) window.lqOpenAvSheet(type === 'my' ? 'me' : 'ta');
+            });
+        } catch (e) {}
+        (window.__lqFrameUpdaters = window.__lqFrameUpdaters || []).push(updatePreview);
         updateControls();
+    };
+    /* 给外部（换头像、桌面重绘）调用：把两个头像框预览都刷新一次 */
+    window.lqFrameSync = function () {
+        (window.__lqFrameUpdaters || []).forEach(function (fn) { try { fn(); } catch (e) {} });
     };
     setupControlsFor('my');
     setupControlsFor('partner');
@@ -2635,3 +2652,17 @@ function applyAllAvatarFrames() {
         document.documentElement.style.setProperty('--avatar-corner-radius', settings.avatarCornerRadius + 'px');
     }
 }
+
+/* v110：页面一载入就把「头像框设置」挂上（预览可点换头像、头像一改这里跟着变），
+   不再依赖旧设置弹窗是否被打开过。重复调用是幂等的。 */
+(function () {
+    function bootFrames() {
+        try { if (typeof setupAvatarFrameSettings === 'function') setupAvatarFrameSettings(); } catch (e) {}
+        try { if (typeof applyAllAvatarFrames === 'function') applyAllAvatarFrames(); } catch (e) {}
+    }
+    window.lqFrameBoot = bootFrames;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootFrames);
+    else bootFrames();
+    setTimeout(bootFrames, 1200);
+    setTimeout(bootFrames, 4000);
+})();

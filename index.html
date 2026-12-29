@@ -7677,7 +7677,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v109 · 12-29 11:18';
+    var LQ_BUILD = 'v110 · 12-29 13:23';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -12278,6 +12278,7 @@
         <div class="settings-section">
             <div class="settings-section-title"><i class="fas fa-id-badge"></i>头像框设置</div>
             <h4 style="font-size:13px;font-weight:600;margin:10px 0 8px;color:var(--text-primary);">我的头像框</h4>
+            <div style="font-size:11px;color:var(--text-secondary);margin:-2px 0 8px;line-height:1.5;">点头像预览可以直接换头像，换完全站一起变；这里只放装饰边框，整张头像照片别传到这里（会盖住头像）。</div>
             <div class="frame-settings-container">
                 <div class="frame-preview-wrapper">
                     <div class="frame-preview" id="my-frame-preview-2">
@@ -12310,6 +12311,7 @@
             <input type="file" id="my-frame-file-input-2" class="file-input" accept="image/png, image/webp, image/gif">
 
             <h4 style="font-size:13px;font-weight:600;margin:20px 0 8px;border-top:1px dashed var(--border-color);padding-top:14px;color:var(--text-primary);">梦角的头像框</h4>
+            <div style="font-size:11px;color:var(--text-secondary);margin:-2px 0 8px;line-height:1.5;">点预览也能直接换他/她的头像；头像框只放透明边框图。</div>
             <div class="frame-settings-container">
                 <div class="frame-preview-wrapper">
                     <div class="frame-preview" id="partner-frame-preview-2">
@@ -14531,7 +14533,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v109 · 12-29 11:18';
+        var K = 'lqLastBuild', cur = 'v110 · 12-29 13:23';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -14547,7 +14549,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v109';
+    var MY = 'v110';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -15050,6 +15052,8 @@
     function lqAvatarSync() {
         try { if (typeof renderMessages === 'function') renderMessages(true); } catch (e) {}
         try { if (window.lqRenderDesk) window.lqRenderDesk(true); } catch (e) {}
+        try { if (window.lqFrameSync) window.lqFrameSync(); } catch (e) {}
+        try { if (typeof applyAllAvatarFrames === 'function') applyAllAvatarFrames(); } catch (e) {}
     }
     window.lqAvatarSync = lqAvatarSync;
     function watchAvatar(id) {
