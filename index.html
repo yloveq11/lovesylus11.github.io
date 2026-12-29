@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v116 · 12-29 21:10';
+    var LQ_BUILD = 'v118 · 12-29 21:50';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -10089,6 +10089,69 @@
     }
     window.lqLockPos = lqLockPos;
 
+    /* v118：让这一页的图标避开组件（只在你点按钮时执行，绝不自动） */
+    function lqTidyPage(p) {
+        p = Math.max(0, Math.round(p) || 0);
+        var cw = cellW() || 90;
+        var wre = [];
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            if (!w || (Math.round(w.p || 0)) !== p) continue;
+            var el = document.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+            var ww = (el && el.offsetWidth) || (SIZE[w.type] === 'half' ? cw * 2 : cw * 4);
+            var wh = (el && el.offsetHeight) || 170;
+            wre.push({ x: Math.round(Number(w.x) || 0), y: Math.round(Number(w.y) || 0), w: ww, h: wh });
+        }
+        function cellRect(c, r) { return { x: c * cw, y: r * 96, w: cw, h: 96 }; }
+        function hit(a, b) { return a.x < b.x + b.w - 2 && a.x + a.w > b.x + 2 && a.y < b.y + b.h - 2 && a.y + a.h > b.y + 2; }
+        function blocked(c, r) {
+            var rr = cellRect(c, r);
+            for (var q = 0; q < wre.length; q++) { if (hit(rr, wre[q])) return true; }
+            return false;
+        }
+        var list = [], k;
+        for (k in desk.app) {
+            if (!desk.app.hasOwnProperty(k)) continue;
+            var rec = desk.app[k];
+            if (!rec) continue;
+            if ((Math.round(rec.p || 0)) !== p) continue;
+            list.push({ k: k, rec: rec });
+        }
+        var taken = {}, need = [];
+        for (var m = 0; m < list.length; m++) {
+            var r0 = list[m].rec;
+            var c2 = Math.max(0, Math.min(3, Math.round(Number(r0.l) || 0)));
+            var r2 = Math.max(0, Math.round((Number(r0.y) || 0) / 96));
+            if (blocked(c2, r2)) need.push(list[m]);
+            else taken[c2 + ':' + r2] = 1;
+        }
+        if (!need.length) return 0;
+        var maxR = 16;
+        for (var q2 = 0; q2 < wre.length; q2++) maxR = Math.max(maxR, Math.ceil((wre[q2].y + wre[q2].h) / 96) + 4);
+        var moved = 0;
+        for (var n = 0; n < need.length; n++) {
+            var rec3 = need[n].rec;
+            var oc = Math.max(0, Math.min(3, Math.round(Number(rec3.l) || 0)));
+            var orr = Math.max(0, Math.round((Number(rec3.y) || 0) / 96));
+            var best = null, bestD = 1e9;
+            for (var rr2 = 0; rr2 <= maxR; rr2++) {
+                for (var cc = 0; cc < 4; cc++) {
+                    if (taken[cc + ':' + rr2]) continue;
+                    if (blocked(cc, rr2)) continue;
+                    var d = Math.abs(cc - oc) * 1.5 + Math.abs(rr2 - orr);
+                    if (d < bestD) { bestD = d; best = [cc, rr2]; }
+                }
+            }
+            if (!best) continue;
+            taken[best[0] + ':' + best[1]] = 1;
+            rec3.l = best[0]; rec3.y = best[1] * 96; rec3.x = Math.round(best[0] * cw);
+            moved++;
+        }
+        if (moved) { try { writeJSON(PKEY, desk); } catch (e) {} }
+        return moved;
+    }
+    window.lqTidyPage = lqTidyPage;
+
     /* v116：位置自检面板（长按“当前版本”那一行，或长按底部页码点） */
     function lqSelfCheck() {
         try { var old = document.getElementById('lqSelfChk'); if (old) { old.parentNode.removeChild(old); } } catch (e0) {}
@@ -10145,7 +10208,6 @@
         var box = document.createElement('div');
         box.id = 'lqSelfChk';
         box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;bottom:8px;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:12px;overflow:auto;font:12px/1.55 ui-monospace,Menlo,monospace;color:#1b2430;white-space:pre-wrap';
-        box.textContent = L.join('\n');
         var bar = document.createElement('div');
         bar.style.cssText = 'position:sticky;top:-12px;margin:-12px -12px 8px;padding:10px 12px;background:#fff;border-bottom:1px solid #e6e9ef;display:flex;gap:8px;align-items:center';
         var b1 = document.createElement('button');
@@ -10156,6 +10218,19 @@
         b2.textContent = '再测一次';
         b2.style.cssText = 'flex:0 0 auto;padding:7px 14px;border-radius:9px;border:1px solid #d7dce5;background:#f6f8fb;color:#1b2430;font-size:13px';
         b2.onclick = function () { try { renderAll(true); } catch (e) {} lqSelfCheck(); };
+        var b4 = document.createElement('button');
+        b4.textContent = '图标让开组件';
+        b4.style.cssText = 'flex:0 0 auto;padding:7px 12px;border-radius:9px;border:0;background:#e8f0ff;color:#1b4fd6;font-size:13px;font-weight:600';
+        b4.onclick = function () {
+            try {
+                var cp = (typeof curPage === 'function') ? curPage() : 0;
+                var nn = lqTidyPage(cp);
+                renderAll(true);
+                setTimeout(function () { try { lqLockPos(); } catch (e) {} }, 120);
+                try { loveqToast(nn ? ('让开了 ' + nn + ' 个图标') : '这一页没有图标被组件压住'); } catch (e) {}
+                setTimeout(function () { try { lqSelfCheck(); } catch (e) {} }, 460);
+            } catch (e) {}
+        };
         var b3 = document.createElement('button');
         b3.textContent = '复制';
         b3.style.cssText = 'flex:0 0 auto;padding:7px 14px;border-radius:9px;border:1px solid #d7dce5;background:#f6f8fb;color:#1b2430;font-size:13px';
@@ -10170,7 +10245,7 @@
         var tip = document.createElement('span');
         tip.textContent = '截图给我就行';
         tip.style.cssText = 'margin-left:auto;font-size:12px;color:#8a94a3;font-family:system-ui;';
-        bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3); bar.appendChild(tip);
+        bar.appendChild(b1); bar.appendChild(b4); bar.appendChild(b2); bar.appendChild(b3); bar.appendChild(tip);
         box.appendChild(bar);
         var pre = document.createElement('div');
         pre.textContent = L.join('\n');
@@ -15033,7 +15108,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v116 · 12-29 21:10';
+        var K = 'lqLastBuild', cur = 'v118 · 12-29 21:50';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15049,7 +15124,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v116';
+    var MY = 'v118';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
