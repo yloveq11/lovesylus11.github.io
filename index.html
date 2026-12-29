@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-color-theme="black-white">
 <head>
 <script>
@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v113 · 12-29 18:30';
+    var LQ_BUILD = 'v114 · 12-29 19:10';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9990,29 +9990,26 @@
                 + '<button class="lq-wg-edit" data-wgedit="' + w.id + '" aria-label="编辑">✎</button>'
                 + '<button class="lq-wg-close" data-wgdel="' + w.id + '" aria-label="移除">×</button>';
             g2.appendChild(wrap);
+            /* v114：位置只认存下来的 px，不做任何“按比例重算 / 吸格 / 纠正”。
+               以前这里会按页宽比例再算一次、还四舍五入到 96 网格，
+               宽度一变组件就落到别处、甚至压到图标上。 */
+            if (typeof w.fx === 'number') { try { delete w.fx; } catch (e) {} }
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
-            /* v113：横坐标按“占页宽百分之几”存，换宽度/装成 App 都不会挪位 */
-            try {
-                var gw0 = g2.clientWidth || 0;
-                if (gw0 > 60) {
-                    if (typeof w.fx === 'number') xx = Math.round(w.fx * gw0);
-                    else w.fx = Math.round((xx / gw0) * 1000) / 1000;
-                }
-            } catch (e) {}
-            /* 只显示、不纠正，但顶部留一点透气：离屏幕顶至少 14px */
-            yy = Math.round(yy / 96) * 96;
-            if (yy < 0) yy = 0;
-            if (yy < 14) yy = 14;
+            var _ph = (g2.parentNode && g2.parentNode.clientHeight) || 0;
+            if (!isFinite(xx) || xx < 0) xx = 0;
+            if (!isFinite(yy) || yy < 0) yy = 0;
+            /* 只有“整块跑到屏幕外、根本看不见”时才拉回来，其余一律不动 */
+            if (_ph > 240 && yy > _ph - 30) yy = Math.max(14, _ph - (wrap.offsetHeight || 180) - 8);
             wrap.style.left = Math.round(xx) + 'px';
-            wrap.style.top = yy + 'px';
+            wrap.style.top = Math.round(yy) + 'px';
             bindDrag(wrap, 'wg', w.id);
         }
         var gs = pagesEl.querySelectorAll('.lq-grid');
         /* v113：打开时不再自动把被组件盖住的图标往下推
            —— 这就是“退出重进后布局全变了”的根因，摆好的位置只认你摆的 */
         for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
-        try { lqHealWidgets(); } catch (e) {}
+        /* v114：启动时绝不自动挪组件（哪怕它跑出屏幕），位置只由你自己决定 */
         /* v113：组件里的头像如果这会儿还没从本地读出来，补渲染几次（最多 4 次） */
         if (window.__lqAvMiss) {
             window.__lqAvMiss = 0;
@@ -10026,7 +10023,7 @@
         }
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
-        try { lqHealIcons(); } catch (e) {}
+        /* v114：启动时也不自动挪图标 */
         /* 不再自动挪组件到别的页（这就是它“自己跑走”的原因） */
         try { paintIcons(); } catch (e) {}
         /* 装成 App（PWA 全屏）打开时，永远先回第一页，保证一进去就看到图标 */
@@ -10310,9 +10307,7 @@
             for (var i = 0; i < widgets.length; i++) {
                 if (widgets[i].id === id) {
                     widgets[i].p = p; widgets[i].x = x; widgets[i].y = y;
-                    var gs0 = pageGrid(p);
-                    var gw1 = gs0 ? (gs0.clientWidth || 0) : 0;
-                    if (gw1 > 60) widgets[i].fx = Math.round((x / gw1) * 1000) / 1000;
+                    try { delete widgets[i].fx; } catch (e) {}
                 }
             }
             writeJSON(WKEY, widgets);
@@ -11565,7 +11560,6 @@
         widgets.push(w);
         writeJSON(WKEY, widgets);
         renderAll();
-        try { lqHealWidgets(); } catch (e0) {}
         setTimeout(function () {
             try { scrollToPage(w.p, false); } catch (e1) {}
             try {
@@ -14877,7 +14871,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v113 · 12-29 18:30';
+        var K = 'lqLastBuild', cur = 'v114 · 12-29 19:10';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -14893,7 +14887,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v113';
+    var MY = 'v114';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
