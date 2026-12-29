@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v114 · 12-29 19:10';
+    var LQ_BUILD = 'v115 · 12-29 20:40';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9965,13 +9965,10 @@
                 _key = rec.p + ':' + _col + ':' + _row;
             }
             taken[_key] = 1;
-            var _nx = Math.round(_col * _cw), _ny = _row * 96;
-            if (rec.l !== _col || Math.round(rec.x || 0) !== _nx || Math.round(rec.y || 0) !== _ny) {
-                rec.l = _col; rec.x = _nx; rec.y = _ny;
-                _deskDirty = true;
-            }
+            /* v115：只画，不回写。以前这里把“按当前屏宽/页高算出来的格子”写回存档，
+               屏宽或页高一变就把图标挪走、重开跟你摆的不一样 */
             el.style.left = (_col * 25) + '%';
-            el.style.top = _ny + 'px';
+            el.style.top = (Math.max(0, Math.round(Number(rec.y) || 0))) + 'px';
         }
         if (_deskDirty) writeJSON(PKEY, desk);
         /* 排好之前图标先藏着，避免第一帧看到摞在一起 */
@@ -9999,8 +9996,8 @@
             var _ph = (g2.parentNode && g2.parentNode.clientHeight) || 0;
             if (!isFinite(xx) || xx < 0) xx = 0;
             if (!isFinite(yy) || yy < 0) yy = 0;
-            /* 只有“整块跑到屏幕外、根本看不见”时才拉回来，其余一律不动 */
-            if (_ph > 240 && yy > _ph - 30) yy = Math.max(14, _ph - (wrap.offsetHeight || 180) - 8);
+            /* v115：连“出屏才夹回”也删了 —— 页高一量小就会把组件拽上去，
+               看起来就是“它自己跑了”。位置一律只认存档。 */
             wrap.style.left = Math.round(xx) + 'px';
             wrap.style.top = Math.round(yy) + 'px';
             bindDrag(wrap, 'wg', w.id);
@@ -10026,6 +10023,7 @@
         /* v114：启动时也不自动挪图标 */
         /* 不再自动挪组件到别的页（这就是它“自己跑走”的原因） */
         try { paintIcons(); } catch (e) {}
+        try { lqLockPos(); } catch (e) {}
         /* 装成 App（PWA 全屏）打开时，永远先回第一页，保证一进去就看到图标 */
         try {
             if (!window.__lqSafe) {
@@ -10043,6 +10041,53 @@
             }
         } catch (e) {}
     }
+
+    /* v115：位置上锁。每次排版后、窗口变化、切回前台、以及启动后几秒内多次，
+       把每个组件/图标强制放回存档里的坐标。只读存档，绝不改存档。 */
+    function lqLockPos() {
+        if (window.__lqDragging) return;
+        try {
+            for (var i = 0; i < widgets.length; i++) {
+                var w = widgets[i];
+                if (!w) continue;
+                var wel = document.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+                if (!wel) continue;
+                var tx = Math.round(Number(w.x) || 0), ty = Math.round(Number(w.y) || 0);
+                if (wel.style.left !== tx + 'px') wel.style.left = tx + 'px';
+                if (wel.style.top !== ty + 'px') wel.style.top = ty + 'px';
+            }
+            var as = document.querySelectorAll('#loveq-desk-layer .lq-home .lq-app');
+            var seen = {};
+            for (var k = 0; k < as.length; k++) {
+                var a2 = as[k];
+                if (a2.closest('.lq-dock')) continue;
+                var kk = a2.getAttribute('data-lq');
+                var r2 = kk ? desk.app[kk] : null;
+                if (!r2) continue;
+                var col = Math.max(0, Math.min(3, Math.round(Number(r2.l) || 0)));
+                var yy2 = Math.max(0, Math.round((Number(r2.y) || 0) / 96) * 96);
+                var sk = (Math.round(Number(r2.p) || 0)) + ':' + col + ':' + (yy2 / 96);
+                /* 存档里两个图标本来就同名同格时，留给渲染层顺延显示，别硬掰回来重合 */
+                if (seen[sk]) continue;
+                seen[sk] = 1;
+                if (a2.style.left !== (col * 25) + '%') a2.style.left = (col * 25) + '%';
+                if (a2.style.top !== yy2 + 'px') a2.style.top = yy2 + 'px';
+            }
+        } catch (e) {}
+    }
+    window.lqLockPos = lqLockPos;
+    window.addEventListener('pageshow', function () {
+        setTimeout(function () { try { lqLockPos(); } catch (e) {} }, 60);
+    });
+    window.addEventListener('resize', function () {
+        setTimeout(function () { try { lqLockPos(); } catch (e) {} }, 80);
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) setTimeout(function () { try { lqLockPos(); } catch (e) {} }, 80);
+    });
+    [150, 500, 1200, 2600, 5200].forEach(function (ms) {
+        setTimeout(function () { try { lqLockPos(); } catch (e) {} }, ms);
+    });
 
     /* 自愈：只把“真的跑出屏幕”的那一两个图标夹回屏幕内，
        绝不再整页重排 —— 否则你摆好的布局每次打开都会被打回原样 */
@@ -10697,8 +10742,8 @@
                 if (nowT - __tapT < 340 && Math.abs(e.clientX - __tapX) < 26 && Math.abs(e.clientY - __tapY) < 26) {
                     __tapT = 0;
                     if (!layer.classList.contains('lq-edit')) { return; }
-                    try { compactPage(curPage()); } catch (err) {}
-                    try { loveqToast('这一页已经对齐了'); } catch (err) {}
+                    /* v115：双击空白不再自动重排图标（就是它把图标搬走、搬到互相重合） */
+                    try { loveqToast('位置已锁定，不会自动重排'); } catch (err) {}
                     return;
                 }
                 __tapT = nowT; __tapX = e.clientX; __tapY = e.clientY;
@@ -14887,7 +14932,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v114';
+    var MY = 'v115';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
