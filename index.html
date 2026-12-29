@@ -165,6 +165,10 @@
         #loveq-desk-layer .lq-time{font-variant-numeric:tabular-nums;}
         #loveq-desk-layer .lq-sig{display:flex; align-items:center; gap:6px; opacity:.85;}
         #loveq-desk-layer .lq-sig svg{display:block; width:17px; height:17px; fill:currentColor;}
+        /* v109：主页顶部不显示时间、信号与流量小图标，只留全屏按钮 */
+        #loveq-desk-layer .lq-time,
+        #loveq-desk-layer .lq-sig{display:none !important;}
+        #loveq-desk-layer .lq-statusbar{justify-content:flex-end;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:0;}
 
         #loveq-desk-layer .lq-home{
             position:relative; z-index:2; flex:1;
@@ -4948,7 +4952,7 @@
           animation:none !important;
         }
         @keyframes am3In{from{opacity:0}to{opacity:1}}
-        #amSplashLayer.am-out{opacity:0;transform:scale(1.035);}
+        #amSplashLayer.am-out{opacity:0;transform:scale(1.035);}        #amSplashLayer{display:none !important;visibility:hidden !important;}
         #amSplashLayer .am2-grain{
           position:absolute;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
           background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
@@ -7673,7 +7677,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v104 · 12-28 21:25';
+    var LQ_BUILD = 'v109 · 12-29 11:18';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -7685,7 +7689,6 @@
         ]],
         ['界 面 · 声 音', [
             ['lock', '锁屏密码', '进入前要输四位密码'],
-            ['boot', '启动 · 开屏', '开屏动画开关、停留多久'],
             ['chatp', '聊天设置', '已读回执、回复样式、时间格式'],
             ['sound', '消息音效', '收发消息的提示音'],
             ['show', '显示 · 昵称', '气泡显示、梦角与我的名字'],
@@ -14528,7 +14531,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v104 · 12-28 21:25';
+        var K = 'lqLastBuild', cur = 'v109 · 12-29 11:18';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -14544,7 +14547,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v104';
+    var MY = 'v109';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -14672,6 +14675,11 @@
 (function () {
     var L = document.getElementById('amSplashLayer');
     if (!L) return;
+    /* v109：开屏动画整块下线，只保留锁屏（不再计时、不再等锁屏、不再播放动画） */
+    L.style.display = 'none';
+    L.style.visibility = 'hidden';
+    L.classList.add('am-done');
+    return;
     var gone = false;
     /* 版本更新时页面会自愈式硬刷新一次，这次不再重放开屏，避免连着闪两下 */
     try {

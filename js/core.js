@@ -430,19 +430,6 @@ const loadData = async () => {
         } catch (e3) {}
         if (!customReplies) customReplies = [];
         if (!window.customReplyGroups) window.customReplyGroups = [];
-        /* 一次性清空：把之前内置的 + 误导入的几千条全清掉，留一个干净的空字卡库（只执行一次） */
-        try {
-            if (!localStorage.getItem('q2_cardsWipe101')) {
-                customReplies = [];
-                window.customReplyGroups = [];
-                try { localforage.setItem(getStorageKey('customReplies'), []); } catch (e4) {}
-                try { localforage.setItem(getStorageKey('customReplyGroups'), []); } catch (e5) {}
-                try {
-                    localStorage.setItem('q2_cardsWipe101', String(Date.now()));
-                    localStorage.removeItem('q2_cardsCleared101');
-                } catch (e6) {}
-            }
-        } catch (e7) {}
         if (savedPokeGroups) window.customPokeGroups = savedPokeGroups;
         if (savedStatusGroups) window.customStatusGroups = savedStatusGroups;
         if (savedAnniversaries) anniversaries = savedAnniversaries;
