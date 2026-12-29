@@ -7734,7 +7734,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v119 · 12-29 22:15';
+    var LQ_BUILD = 'v121 · 12-29 20:20';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9939,25 +9939,22 @@
         var taken = {};
         var _deskDirty = false;
         var apps = document.querySelectorAll('#loveq-desk-layer .lq-home .lq-app');
+        var _icons = [];
         for (var i = 0; i < apps.length; i++) {
             var el = apps[i];
             if (el.closest('.lq-dock')) continue;
-            var k = el.getAttribute('data-lq') || ('app' + i);
-            var rec = desk.app[k];
-            if (!rec) {
-                /* v83：新图标找第一个空格子，别再按序号硬塞（会和已有图标摞在一起） */
-                var _fc = 0, _fr = 0, _found = false;
-                for (var _rr = 0; _rr < 12 && !_found; _rr++) {
-                    for (var _cc = 0; _cc < 4; _cc++) {
-                        if (!taken['0:' + _cc + ':' + _rr]) { _fc = _cc; _fr = _rr; _found = true; break; }
-                    }
-                }
-                rec = desk.app[k] = { p: 0, l: _fc, x: Math.round(_fc * cw), y: _fr * 96 };
-                _deskDirty = true;
-            }
+            _icons.push({ el: el, k: el.getAttribute('data-lq') || ('app' + i) });
+        }
+        /* v120：两遍走。先把“存档里已有位置”的图标全部占住，再给新图标（没有存档）
+           找空格。以前按 DOM 顺序一遍过，新图标会先抢走老图标存的格子，老图标
+           被挤到别处 —— 这就是“我摆好的图标自己跑了”的另一条路。 */
+        for (var iA = 0; iA < _icons.length; iA++) {
+            var elA = _icons[iA].el, kA = _icons[iA].k;
+            var rec = desk.app[kA];
+            if (!rec) continue;
             if (rec.p >= desk.pages) { rec.p = desk.pages - 1; _deskDirty = true; }
             var g = pageGrid(rec.p) || pageGrid(0);
-            if (g && el.parentNode !== g) g.appendChild(el);
+            if (g && elA.parentNode !== g) g.appendChild(elA);
             /* 列号 l 才是权威：x 会随屏宽变，只有 l 不随宽度变，重开不会越挤越左 */
             var _cw = cw || 1;
             var _col = -1;
@@ -9969,7 +9966,10 @@
             }
             _col = Math.max(0, Math.min(3, _col));
             var _row = Math.max(0, Math.round((rec.y || 0) / 96));
-            /* 撞格顺延：列宽变化后两个图标可能吸到同一格，往后找空格，避免叠在一起 */
+            var _col0 = _col, _row0 = _row;
+            /* 撞格顺延：列宽变化后两个图标可能吸到同一格，往后找空格，避免叠在一起。
+               这里只看图标占位，不看组件 —— 存档里被组件压住的图标保持原位，
+               由 lqRepairV120 只修一次，绝不在每次启动时自动挪 */
             var _key = rec.p + ':' + _col + ':' + _row, _guard = 0;
             while (taken[_key] && _guard++ < 240) {
                 _col += 1;
@@ -9977,10 +9977,55 @@
                 _key = rec.p + ':' + _col + ':' + _row;
             }
             taken[_key] = 1;
+            /* v120：真的顺延了就把新格子写回存档（以前只画不存，
+               重开时又按旧数据摆，看起来就是“图标自己变了位置”） */
+            if (_col !== _col0 || _row !== _row0) {
+                rec.l = _col;
+                rec.y = _row * 96;
+                rec.x = Math.round(_col * cw);
+                _deskDirty = true;
+            }
             /* v115：只画，不回写。以前这里把“按当前屏宽/页高算出来的格子”写回存档，
                屏宽或页高一变就把图标挪走、重开跟你摆的不一样 */
-            el.style.left = (_col * 25) + '%';
-            el.style.top = (Math.max(0, Math.round(Number(rec.y) || 0))) + 'px';
+            elA.style.left = (_col * 25) + '%';
+            elA.style.top = ((_col !== _col0 || _row !== _row0)
+                ? (_row * 96)
+                : Math.max(0, Math.round(Number(rec.y) || 0))) + 'px';
+        }
+        /* 没有存档的新图标：找第一个空格子，跳过组件占的地方 */
+        var _wgCacheR = {};
+        for (var iB = 0; iB < _icons.length; iB++) {
+            var elB = _icons[iB].el, kB = _icons[iB].k;
+            if (desk.app[kB]) continue;
+            var _cwB = cw || 90;
+            if (!_wgCacheR[0]) {
+                try { _wgCacheR[0] = lqWgBoxesStored(pageGrid(0) || pageGrid(0), 0); } catch (eWB) { _wgCacheR[0] = []; }
+            }
+            var _ihB = elB.offsetHeight || 81;
+            var _fc = 0, _fr = 0, _found = false;
+            for (var _rr = 0; _rr < 12 && !_found; _rr++) {
+                for (var _cc = 0; _cc < 4; _cc++) {
+                    if (taken['0:' + _cc + ':' + _rr]) continue;
+                    var _bx = { x: _cc * _cwB, y: _rr * 96, w: _cwB, h: _ihB };
+                    if (lqBoxHitsList(_bx, _wgCacheR[0], 2)) continue;
+                    _fc = _cc; _fr = _rr; _found = true; break;
+                }
+            }
+            if (!_found) {
+                /* 实在都被占着才忽略组件，至少别和新图标叠在一起 */
+                for (var _rr2 = 0; _rr2 < 12 && !_found; _rr2++) {
+                    for (var _cc2 = 0; _cc2 < 4; _cc2++) {
+                        if (!taken['0:' + _cc2 + ':' + _rr2]) { _fc = _cc2; _fr = _rr2; _found = true; break; }
+                    }
+                }
+            }
+            var recB = desk.app[kB] = { p: 0, l: _fc, x: Math.round(_fc * cw), y: _fr * 96 };
+            _deskDirty = true;
+            taken['0:' + _fc + ':' + _fr] = 1;
+            var gB = pageGrid(0);
+            if (gB && elB.parentNode !== gB) gB.appendChild(elB);
+            elB.style.left = (_fc * 25) + '%';
+            elB.style.top = (_fr * 96) + 'px';
         }
         if (_deskDirty) writeJSON(PKEY, desk);
         /* 排好之前图标先藏着，避免第一帧看到摞在一起 */
@@ -9998,20 +10043,20 @@
             wrap.innerHTML = wgInner(w)
                 + '<button class="lq-wg-edit" data-wgedit="' + w.id + '" aria-label="编辑">✎</button>'
                 + '<button class="lq-wg-close" data-wgdel="' + w.id + '" aria-label="移除">×</button>';
-            g2.appendChild(wrap);
             /* v114：位置只认存下来的 px，不做任何“按比例重算 / 吸格 / 纠正”。
                以前这里会按页宽比例再算一次、还四舍五入到 96 网格，
                宽度一变组件就落到别处、甚至压到图标上。 */
             if (typeof w.fx === 'number') { try { delete w.fx; } catch (e) {} }
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
-            var _ph = (g2.parentNode && g2.parentNode.clientHeight) || 0;
             if (!isFinite(xx) || xx < 0) xx = 0;
             if (!isFinite(yy) || yy < 0) yy = 0;
-            /* v115：连“出屏才夹回”也删了 —— 页高一量小就会把组件拽上去，
-               看起来就是“它自己跑了”。位置一律只认存档。 */
+            /* v120：先定好位置再插进 DOM。以前是先 append 再设 left/top，
+               浏览器把这当成一次变化，组件会从 (0,0) 花 0.2s“飞”到存档位置，
+               每次重绘/回前台都能看到它窜一下，也会让自检量到半路坐标。 */
             wrap.style.left = Math.round(xx) + 'px';
             wrap.style.top = Math.round(yy) + 'px';
+            g2.appendChild(wrap);
             bindDrag(wrap, 'wg', w.id);
         }
         var gs = pagesEl.querySelectorAll('.lq-grid');
@@ -10076,9 +10121,20 @@
                 var kk = a2.getAttribute('data-lq');
                 var r2 = kk ? desk.app[kk] : null;
                 if (!r2) continue;
-                var col = Math.max(0, Math.min(3, Math.round(Number(r2.l) || 0)));
-                var yy2 = Math.max(0, Math.round((Number(r2.y) || 0) / 96) * 96);
-                var sk = (Math.round(Number(r2.p) || 0)) + ':' + col + ':' + (yy2 / 96);
+                /* v120：老存档没有 l 字段，以前这里按 l=0 算，把图标硬锁到第一列
+                   （就是“notice 自己跑到 0% 压到组件下面”的根因）。没有 l 就按 x 反推 */
+                var _cwL = cellW() || 90;
+                var col;
+                if (typeof r2.l === 'number' && isFinite(r2.l)) col = Math.round(r2.l);
+                else {
+                    var _rxL = Number(r2.x) || 0;
+                    col = (_rxL >= 0 && _rxL <= 3) ? Math.round(_rxL) : Math.round(_rxL / _cwL);
+                }
+                col = Math.max(0, Math.min(3, col));
+                /* v120：按存档的像素位置锁，不再四舍五入到 96 网格。
+                   以前这里会把不是整行的 y 悄悄吸到行上，看起来就是“图标自己动了一下” */
+                var yy2 = Math.max(0, Math.round(Number(r2.y) || 0));
+                var sk = (Math.round(Number(r2.p) || 0)) + ':' + col + ':' + Math.round(yy2 / 96);
                 /* 存档里两个图标本来就同名同格时，留给渲染层顺延显示，别硬掰回来重合 */
                 if (seen[sk]) continue;
                 seen[sk] = 1;
@@ -10151,6 +10207,145 @@
         return moved;
     }
     window.lqTidyPage = lqTidyPage;
+
+    /* v120：按存档里的组件坐标算占位盒。
+       组件刚渲染时有 left/top 的 0.2s 过渡，量 offsetLeft/offsetTop
+       会量到动画中间值（比如 0），把第一排图标误判成“被压住”就挪走了。
+       位置一律以存档为准，只从 DOM 借宽高（宽高不受 left/top 过渡影响）。 */
+    function lqWgBoxesStored(g, p) {
+        var out = [];
+        if (!g) return out;
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            if (!w || Math.round(Number(w.p) || 0) !== p) continue;
+            var el = g.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+            var isHalf = SIZE[w.type] === 'half';
+            var wx0, wml = 0;
+            if (isHalf) {
+                try { if (el) wml = parseFloat(getComputedStyle(el).marginLeft) || 0; } catch (eM) {}
+                wx0 = Math.max(0, Number(w.x) || 0) + wml;
+            } else {
+                /* 全宽组件的 CSS 是 left/right:10px !important，存档 x 不生效，
+                   占位盒跟着真实值走，别凭空右移 10px */
+                wx0 = (el && el.offsetLeft) || 10;
+            }
+            var ww = (el && el.offsetWidth) || (isHalf ? Math.round(lqPageW(g) / 2 - 12) : lqPageW(g));
+            var wh = (el && el.offsetHeight) || 180;
+            out.push({
+                x: wx0,
+                y: Math.max(0, Number(w.y) || 0),
+                w: ww, h: wh
+            });
+        }
+        return out;
+    }
+    /* v120：一次性把旧存档里“被组件压住 / 叠在一起 / 掉到屏幕外”的图标
+       挪到同一页的空位。只动这些出问题的图标，绝不碰组件、绝不换页。
+       做完打一个标记，以后不再自动动任何位置。 */
+    function lqRepairV120() {
+        try {
+            var KEY = 'q2_desk_fix_v120';
+            if (window.__lqRepairDone || readJSON(KEY, 0)) { window.__lqRepairDone = 1; return; }
+            function retryLater(ms) {
+                if (window.__lqRepairTimer) return;
+                window.__lqRepairTimer = setTimeout(function () {
+                    window.__lqRepairTimer = null;
+                    try { lqRepairV120(); } catch (eR) {}
+                }, ms);
+            }
+            if (window.__lqDragging) {
+                window.__lqRepairTry = (window.__lqRepairTry || 0) + 1;
+                if (window.__lqRepairTry < 12) retryLater(600);
+                return;
+            }
+            var pn0 = pageNode(0), g0 = pageGrid(0);
+            if (!pn0 || !g0 || pn0.clientHeight < 200) {
+                window.__lqRepairTry = (window.__lqRepairTry || 0) + 1;
+                if (window.__lqRepairTry < 10) retryLater(500);
+                return;
+            }
+            var fontsReady = true;
+            try {
+                if (document.fonts && document.fonts.status && document.fonts.status !== 'loaded') fontsReady = false;
+            } catch (eF) {}
+            var changed = false, moved = 0;
+            for (var p = 0; p < desk.pages; p++) {
+                var g = pageGrid(p);
+                if (!g) continue;
+                var cw = (g.clientWidth || 0) / 4;
+                if (!(cw > 20)) cw = cellW() || 82;
+                var pH = lqPageH(g);
+                var wgs = lqWgBoxesStored(g, p);
+                var maxRow = Math.max(0, Math.floor((pH - 98) / ROW_H));
+                var apps = [], i, m;
+                for (i = 0; i < g.children.length; i++) {
+                    var c = g.children[i];
+                    if (c.classList && c.classList.contains('lq-app')) apps.push(c);
+                }
+                var taken = {}, bad = [], infos = [];
+                for (i = 0; i < apps.length; i++) {
+                    var a = apps[i];
+                    var key = a.getAttribute('data-lq') || '';
+                    var rec = key ? desk.app[key] : null;
+                    if (!rec) continue;
+                    /* 用存档坐标判断（刚启动时图标还在 0.2s 过渡动画里，
+                       量 offsetTop 会量到中间值，写回去就把你摆好的位置带歪了） */
+                    var col = (typeof rec.l === 'number' && isFinite(rec.l))
+                        ? lqClamp(Math.round(rec.l), 0, 3)
+                        : lqClamp(Math.round((Number(rec.x) || 0) / cw), 0, 3);
+                    var topPx = Math.max(0, Math.round(Number(rec.y) || 0));
+                    var row = Math.max(0, Math.round(topPx / ROW_H));
+                    var box = { x: col * cw, y: topPx, w: cw, h: a.offsetHeight || ROW_H };
+                    infos.push({
+                        el: a, key: key, col: col, row: row,
+                        under: lqBoxHitsList(box, wgs, 2),
+                        out: row > maxRow,
+                        dup: false
+                    });
+                }
+                /* 先把“位置没问题”的图标全部占住，再动有问题的
+                   —— 以前边判断边挪，后面的图标还没占位，
+                   被压住的图标就会挪到别人头上，下一次检查又把它挪走，越修越乱 */
+                for (i = 0; i < infos.length; i++) {
+                    var f = infos[i];
+                    var ck = f.row + ':' + f.col;
+                    if (!f.under && !f.out && !taken[ck]) taken[ck] = 1;
+                    else f.dup = !!taken[ck];
+                }
+                for (i = 0; i < infos.length; i++) {
+                    var f2 = infos[i];
+                    if (f2.under || f2.out || f2.dup) bad.push(f2);
+                }
+                for (m = 0; m < bad.length; m++) {
+                    var b = bad[m];
+                    var spot = lqFindCellIn(taken, wgs, b.col, b.row, maxRow, cw, b.el.offsetHeight || ROW_H);
+                    if (!spot) continue;
+                    taken[spot[1] + ':' + spot[0]] = 1;
+                    b.el.style.left = (spot[0] * 25) + '%';
+                    b.el.style.top = (spot[1] * ROW_H) + 'px';
+                    if (b.key && desk.app[b.key]) {
+                        desk.app[b.key].p = p;
+                        desk.app[b.key].l = spot[0];
+                        desk.app[b.key].x = Math.round(spot[0] * cw);
+                        desk.app[b.key].y = spot[1] * ROW_H;
+                    }
+                    changed = true; moved++;
+                }
+            }
+            if (changed) { try { writeJSON(PKEY, desk); } catch (e2) {} }
+            if (fontsReady) {
+                try { localStorage.setItem(KEY, '1'); } catch (e3) {}
+                window.__lqRepairDone = 1;
+            } else {
+                window.__lqRepairTry = (window.__lqRepairTry || 0) + 1;
+                if (window.__lqRepairTry < 15) retryLater(700);
+            }
+            if (moved) {
+                try { loveqToast('已把压在组件下面的 ' + moved + ' 个图标挪到空位'); } catch (e4) {}
+            }
+        } catch (e) {}
+    }
+    window.lqRepairV120 = lqRepairV120;
 
     /* v116：位置自检面板（长按“当前版本”那一行，或长按底部页码点） */
     function lqSelfCheck() {
@@ -10535,9 +10730,89 @@
     }
 
     /* ---------------- 拖动（支持拖到边缘翻页） ---------------- */
-    var LONG_PRESS = 380, TOL = 9;
+    /* v120：长按 300ms 就抓起来；手指按住时抖十几像素不再把长按判定掐死
+       （以前超过 9px 就取消，真机上十次有八次抓不起来，才会觉得“不跟手”） */
+    var LONG_PRESS = 300, ROW_H = 96;
     window.__lqDragEnd = 0;
     var draggingEl = null;
+
+    /* ---------- v120：落位几何（只用真实像素，落哪存哪） ---------- */
+    function lqClamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+    function lqPageW(g) {
+        var pn = g && g.parentNode;
+        return (g && g.clientWidth) || (pn && pn.clientWidth) ||
+               (pagesEl && pagesEl.clientWidth) || (window.innerWidth || 360);
+    }
+    function lqPageH(g) {
+        var pn = g && g.parentNode;
+        var h = Math.max((g && g.clientHeight) || 0, (pn && pn.clientHeight) || 0);
+        if (!(h > 120)) h = Math.max(240, Math.round((window.innerHeight || 640) * 0.62));
+        return h;
+    }
+    function lqBox(el) {
+        return { x: el.offsetLeft || 0, y: el.offsetTop || 0,
+                 w: el.offsetWidth || 0, h: el.offsetHeight || 0 };
+    }
+    /* 两个矩形是否真的压在一起（m 是允许贴边的余量） */
+    function lqHit(a, b, m) {
+        m = (m == null) ? 3 : m;
+        return a.x < b.x + b.w - m && a.x + a.w > b.x + m &&
+               a.y < b.y + b.h - m && a.y + a.h > b.y + m;
+    }
+    function lqBoxHitsList(box, list, m) {
+        for (var i = 0; i < list.length; i++) if (lqHit(box, list[i], m)) return true;
+        return false;
+    }
+    function lqAppBoxes(g, skip) {
+        var out = [];
+        if (!g) return out;
+        for (var i = 0; i < g.children.length; i++) {
+            var c = g.children[i];
+            if (c === skip) continue;
+            if (!c.classList || !c.classList.contains('lq-app')) continue;
+            out.push(lqBox(c));
+        }
+        return out;
+    }
+    function lqWgBoxes(g, skip) {
+        var out = [];
+        if (!g) return out;
+        for (var i = 0; i < g.children.length; i++) {
+            var c = g.children[i];
+            if (c === skip) continue;
+            if (!c.classList || !c.classList.contains('lq-wg-wrap')) continue;
+            out.push(lqBox(c));
+        }
+        return out;
+    }
+    /* 在给定的占位表里找离 (col,row) 最近的空格 */
+    function lqFindCellIn(taken, wgs, col, row, maxRow, cw, cellH) {
+        var best = null, bd = 1e9;
+        for (var r = 0; r <= maxRow; r++) {
+            for (var q = 0; q < 4; q++) {
+                if (taken[r + ':' + q]) continue;
+                var box = { x: q * cw, y: r * ROW_H, w: cw, h: cellH || ROW_H };
+                if (lqBoxHitsList(box, wgs, 2)) continue;
+                var d = Math.abs(q - col) * 1.25 + Math.abs(r - row);
+                if (d < bd) { bd = d; best = [q, r]; }
+            }
+        }
+        return best;
+    }
+    /* 按当前画面里的图标位置找空位（拖动松手时用） */
+    function lqFindCell(g, col, row, maxRow, skipEl, wgs, cw, cellH) {
+        var taken = {};
+        if (g) {
+            for (var i = 0; i < g.children.length; i++) {
+                var c = g.children[i];
+                if (c === skipEl || !c.classList || !c.classList.contains('lq-app')) continue;
+                var cc = Math.round((c.offsetLeft || 0) / (cw || 1));
+                var rr = Math.round((c.offsetTop || 0) / ROW_H);
+                taken[rr + ':' + cc] = 1;
+            }
+        }
+        return lqFindCellIn(taken, wgs, col, row, maxRow, cw, cellH);
+    }
 
     function savePos(kind, id, p, x, y) {
         if (kind === 'wg') {
@@ -10563,6 +10838,8 @@
         var intX = 0, maxXC = 0;   /* intX：手指想让组件去的位置（没被边界夹过） */
         var boundX = 0, boundY = 0; /* v119：拖起来时量一次边界，拖动中不再读布局 */
         var sw0 = 0, swipe = false;
+        /* v120：拖动前的位置（放不下时原样退回），半宽组件有 margin，坐标统一按 style 算 */
+        var startG = null, startP = 0, startX = 0, startY = 0, ml = 0, mt = 0;
 
         function start() {
             dragging = true;
@@ -10576,18 +10853,23 @@
                这里在加 .lq-drag（会 scale 1.12）之前量，避免被缩放值带偏 */
             var _pr0 = el.parentNode ? el.parentNode.getBoundingClientRect() : null;
             var _er0 = el.getBoundingClientRect();
-            ox = _pr0 ? Math.round(_er0.left - _pr0.left) : (el.offsetLeft || 0);
-            oy = _pr0 ? Math.round(_er0.top - _pr0.top) : (el.offsetTop || 0);
+            try {
+                var _cs0 = window.getComputedStyle(el);
+                ml = parseFloat(_cs0.marginLeft) || 0;
+                mt = parseFloat(_cs0.marginTop) || 0;
+            } catch (e0) { ml = 0; mt = 0; }
+            /* 半宽组件自带 margin-left:6px；style.left 是“margin 边”，要减掉才和视觉位置对齐 */
+            ox = _pr0 ? Math.round(_er0.left - _pr0.left - ml) : (el.offsetLeft || 0);
+            oy = _pr0 ? Math.round(_er0.top - _pr0.top - mt) : (el.offsetTop || 0);
             if (!isFinite(ox) || ox < 0) ox = el.offsetLeft || 0;
             if (!isFinite(oy) || oy < 0) oy = el.offsetTop || 0;
+            startG = el.parentNode;
+            startP = pageIndexOf(startG);
+            startX = ox; startY = oy;
             /* 边界一次量好，拖动过程中不再反复读 clientHeight（读一次就是一次强制排版） */
             var _par0 = el.parentNode;
-            var _gw0 = (_par0 && _par0.clientWidth) || (cellW() * 4) || 360;
-            boundX = Math.max(0, _gw0 - (el.offsetWidth || cellW()));
-            var _pgH0 = (_par0 && _par0.parentNode && _par0.parentNode.clientHeight) || 0;
-            var _gH0 = (_par0 && _par0.clientHeight) || 0;
-            boundY = Math.max(_gH0, _pgH0, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 90) - 10;
-            if (!isFinite(boundY) || boundY < 60) boundY = 99999;
+            boundX = Math.max(0, lqPageW(_par0) - (el.offsetWidth || cellW()) - ml);
+            boundY = Math.max(0, lqPageH(_par0) - (el.offsetHeight || 90) - mt - 6);
             el.style.left = ox + 'px';
             el.style.top = oy + 'px';
             sx = lastX; sy = lastY;
@@ -10603,20 +10885,19 @@
         }
         function tick() {
             if (!dragging) { clearInterval(tickT); tickT = null; return; }
-            /* v113：边缘热区收窄到 12%（最少 26px），手指停在边上 480ms 才翻页；
-               翻完一次后必须先把手指挪回中间，才允许下一次翻页
-               —— 之前就是这里一边往左拖一边右边判定又触发，才会 2↔3 页来回跳 */
+            /* v120：边缘热区只算贴边 22px，而且必须停够 700ms 才翻页。
+               以前 12% 宽度（约 43px）+480ms，正常摆图标经常被误判成翻页，
+               图标就“自己跑到别的页去了” */
             var gEl = el.parentNode;
             var fr = (gEl && gEl.getBoundingClientRect) ? gEl.getBoundingClientRect() : layer.getBoundingClientRect();
-            var zone = Math.max(26, fr.width * 0.12);
-            var leftEdge = fr.left + zone, rightEdge = fr.right - zone, dir = 0;
+            var leftEdge = fr.left + 22, rightEdge = fr.right - 22, dir = 0;
             if (lastX <= leftEdge) dir = -1;
             else if (lastX >= rightEdge) dir = 1;
             if (!dir) { edgeLock = false; edgeT = 0; edgeDir = 0; return; }
             if (edgeLock) return;
             if (dir !== edgeDir) { edgeDir = dir; edgeT = 0; }
             edgeT += 160;
-            if (edgeT >= 480) { edgeT = 0; edgeLock = true; turn(dir); }
+            if (edgeT >= 700) { edgeT = 0; edgeLock = true; turn(dir); }
         }
         function turn(dir) {
             var cur = curPage(), nx = cur + dir;
@@ -10633,14 +10914,13 @@
             g.appendChild(el);
             /* v113：落点按新页真实宽度算（以前整屏宽的卡片被塞到 cw*3，
                下一帧就判定“拖出右边界”，于是又翻回去 → 2、3 页来回跳） */
-            var gw = g.clientWidth || cellW() * 4;
-            var maxL = Math.max(0, gw - (el.offsetWidth || 0));
+            var gw = lqPageW(g);
+            var maxL = Math.max(0, gw - (el.offsetWidth || 0) - ml);
             boundX = maxL;
-            var _pg2 = g.parentNode ? (g.parentNode.clientHeight || 0) : 0;
-            boundY = Math.max(g.clientHeight || 0, _pg2, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 90) - 10;
-            if (!isFinite(boundY) || boundY < 60) boundY = 99999;
+            var _pgH2 = lqPageH(g);
+            boundY = Math.max(0, _pgH2 - (el.offsetHeight || 90) - mt - 6);
             var nl = dir > 0 ? 0 : maxL;
-            var ny = parseFloat(el.style.top) || 0;
+            var ny = lqClamp(parseFloat(el.style.top) || 0, 0, boundY);
             el.style.left = nl + 'px';
             el.style.top = ny + 'px';
             ox = nl; maxXC = maxL;
@@ -10656,13 +10936,10 @@
             lastX = e.clientX; lastY = e.clientY;
             var dx = e.clientX - sx, dy = e.clientY - sy;
             if (!dragging) {
-                /* v70：横着走一大段才算滑动（手指轻微抖一下别把长按拖拽掐死），
-                   翻页本体交给 pagesEl 的手势 */
-                if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.9) {
-                    if (timer) { clearTimeout(timer); timer = null; }
-                    return;
-                }
-                if (Math.abs(dx) > TOL || Math.abs(dy) > TOL) {
+                /* v120：只有“明显是在横着翻页”才让路。
+                   以前横竖抖动超过 9px 就取消长按，真机上手一按就抖，
+                   结果抓不起来、页面反而滑走 —— 这就是“不跟手”的主因 */
+                if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.4) {
                     if (timer) { clearTimeout(timer); timer = null; }
                 }
                 return;
@@ -10713,133 +10990,109 @@
             for (var i = 0; i < ps.length; i++) if (ps[i] === el.parentNode) p = i;
             var cw = cellW() || 90, rowH = 96;
             var gEl2 = el.parentNode || null;
-            var gw2 = gEl2 ? (gEl2.clientWidth || cw * 4) : cw * 4;
-            var pg2 = gEl2 ? gEl2.parentNode : null;
-            var _g2H = gEl2 ? (gEl2.clientHeight || 0) : 0;
-            var _p2H = pg2 ? (pg2.clientHeight || 0) : 0;
-            var maxY2 = Math.max(_g2H, _p2H, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 96) - 10;
-            if (!isFinite(maxY2) || maxY2 < 60) maxY2 = 99999;
 
             if (kind === 'wg') {
-                /* v113：位置一律以元素自己的 style 为准（offsetTop 在刚翻页/重建时会是 0，
-                   以前就是这样把组件“吸”到顶上去了） */
-                var x = parseFloat(el.style.left);
-                if (!isFinite(x)) x = el.offsetLeft || 0;
-                var y = parseFloat(el.style.top);
-                if (!isFinite(y)) y = el.offsetTop || 14;
-                if (el.classList.contains('lq-half')) {
-                    var q1 = Math.round(gw2 / 4), q2 = Math.round(gw2 / 2);
-                    var cands = [0, q1, q2], best = 0, bd = 1e9;
-                    for (var ci = 0; ci < cands.length; ci++) {
-                        var dd = Math.abs(x - cands[ci]);
-                        if (dd < bd) { bd = dd; best = cands[ci]; }
-                    }
-                    x = best;
-                } else {
-                    x = 0;
-                }
-                y = Math.round(y / rowH) * rowH;
-                if (y < 14) y = 14;
-                if (y > maxY2) y = Math.max(0, Math.floor(maxY2 / rowH) * rowH);
-                /* 不压图标、不压别的组件：原位能站就站，站不下就往下找一行空位 */
+                /* v120：手指停在哪就定在哪。先夹进屏幕，再看有没有压到图标/别的组件；
+                   压到了只在同一页上下找最近空位；整页放不下就退回拖动前。
+                   不再吸 96 网格、不再自动换页、不再出现“视觉在A/存档在B”。 */
                 var ww = el.offsetWidth || 300, wh = el.offsetHeight || 180;
-                var boxes = [];
-                if (gEl2) {
-                    for (var k = 0; k < gEl2.children.length; k++) {
-                        var c0 = gEl2.children[k];
-                        if (c0 === el) continue;
-                        if (c0.classList && (c0.classList.contains('lq-app') || c0.classList.contains('lq-wg-wrap'))) {
-                            boxes.push([c0.offsetLeft, c0.offsetTop, c0.offsetWidth || cw, c0.offsetHeight || rowH]);
-                        }
-                    }
-                }
-                var free = function (px, py) {
-                    for (var z = 0; z < boxes.length; z++) {
-                        var q = boxes[z];
-                        if (px < q[0] + q[2] - 4 && px + ww - 4 > q[0] && py < q[1] + q[3] - 4 && py + wh - 4 > q[1]) return false;
-                    }
-                    return true;
+                var maxX2 = Math.max(0, lqPageW(gEl2) - ww - ml);
+                var maxY3 = Math.max(0, lqPageH(gEl2) - wh - mt - 4);
+                var wx = parseFloat(el.style.left);
+                if (!isFinite(wx)) wx = (el.offsetLeft || 0) - ml;
+                var wy = parseFloat(el.style.top);
+                if (!isFinite(wy)) wy = (el.offsetTop || 0) - mt;
+                wx = Math.round(lqClamp(wx, 0, maxX2));
+                wy = Math.round(lqClamp(wy, 0, maxY3));
+                var wy0 = wy;
+                var wgs3 = lqWgBoxes(gEl2, el);
+                var apps3 = lqAppBoxes(gEl2, null);
+                var freeWg = function (px, py) {
+                    var bb = { x: px + ml, y: py + mt, w: ww, h: wh };
+                    return !lqBoxHitsList(bb, wgs3, 3) && !lqBoxHitsList(bb, apps3, 3);
                 };
-                var okp = free(x, y);
-                if (!okp) {
-                    var yEnd = Math.max(14, maxY2);
-                    for (var yy = y; yy <= yEnd; yy += rowH) { if (free(x, yy)) { y = yy; okp = true; break; } }
-                }
-                if (!okp) {
-                    for (var yy2 = 14; yy2 < y; yy2 += rowH) { if (free(x, yy2)) { y = yy2; okp = true; break; } }
-                }
-                /* 这一页真的挤不下（整页被图标占满）→ 搬到最近一页的空行，不压任何图标 */
-                if (!okp) {
-                    var order = [];
-                    for (var np = p + 1; np < desk.pages; np++) order.push(np);
-                    for (var np2 = p - 1; np2 >= 0; np2--) order.push(np2);
-                    for (var oi = 0; oi < order.length && !okp; oi++) {
-                        var gp = pageGrid(order[oi]);
-                        if (!gp) continue;
-                        var bx = [];
-                        for (var q3 = 0; q3 < gp.children.length; q3++) {
-                            var c3 = gp.children[q3];
-                            if (c3.classList && (c3.classList.contains('lq-app') || c3.classList.contains('lq-wg-wrap'))) {
-                                bx.push([c3.offsetLeft, c3.offsetTop, c3.offsetWidth || cw, c3.offsetHeight || rowH]);
-                            }
-                        }
-                        for (var py3 = 14; py3 <= Math.max(14, maxY2); py3 += rowH) {
-                            var clear = true;
-                            for (var z3 = 0; z3 < bx.length; z3++) {
-                                var b3 = bx[z3];
-                                if (x < b3[0] + b3[2] - 4 && x + ww - 4 > b3[0] && py3 < b3[1] + b3[3] - 4 && py3 + wh - 4 > b3[1]) { clear = false; break; }
-                            }
-                            if (clear) {
-                                var gNew = gp;
-                                gNew.appendChild(el);
-                                el.style.left = x + 'px';
-                                el.style.top = py3 + 'px';
-                                savePos(kind, id, order[oi], x, py3);
-                                try { loveqToast('这一页挤满了，帮你放到第 ' + (order[oi] + 1) + ' 页了'); } catch (e) {}
-                                oi = order.length; okp = true; y = py3; p = order[oi - 1];
-                                try { ensureHeight(gNew); } catch (e) {}
-                                break;
-                            }
-                        }
+                var wgOK = freeWg(wx, wy);
+                if (!wgOK) {
+                    var span = Math.max(wy, maxY3 - wy);
+                    for (var d3 = 8; d3 <= span + 8 && !wgOK; d3 += 8) {
+                        var ty3a = wy + d3, ty3b = wy - d3;
+                        if (ty3a <= maxY3 && freeWg(wx, ty3a)) { wy = ty3a; wgOK = true; break; }
+                        if (ty3b >= 0 && freeWg(wx, ty3b)) { wy = ty3b; wgOK = true; break; }
                     }
                 }
-                if (!okp) {
-                    el.style.left = x + 'px';
-                    el.style.top = y + 'px';
-                    savePos(kind, id, p, x, y);
+                if (!wgOK) {
+                    /* 整页真没位置：回到拖动前那一页、那个位置，绝不自己换页 */
+                    if (startG && el.parentNode !== startG) startG.appendChild(el);
+                    el.style.left = startX + 'px';
+                    el.style.top = startY + 'px';
+                    savePos(kind, id, startP, startX, startY);
+                    try { ensureHeight(startG); } catch (e1) {}
+                    if (p !== startP) { try { scrollToPage(startP, false); } catch (e2) {} }
+                    try { loveqToast('这一页放不下，组件先回到原位了'); } catch (e3) {}
+                } else {
+                    el.style.left = wx + 'px';
+                    el.style.top = wy + 'px';
+                    savePos(kind, id, p, wx, wy);
+                    try { ensureHeight(gEl2); } catch (e4) {}
+                    if (wy !== wy0) {
+                        try { loveqToast('这里被图标占着，' + (wy > wy0 ? '往下' : '往上') + '让了一点'); } catch (e5) {}
+                    }
                 }
             } else {
+                /* v120：图标只落在空格；目标格有人就互换；目标格被组件压着/互换会把
+                   对方送进组件下面，就找同页最近的空格；实在没地方退回原位。
+                   全程不换页、不往组件底下塞。 */
+                var iconH = el.offsetHeight || rowH;
                 var ax = parseFloat(el.style.left);
                 if (!isFinite(ax)) ax = el.offsetLeft || 0;
                 var ay = parseFloat(el.style.top);
                 if (!isFinite(ay)) ay = el.offsetTop || 0;
-                var col = Math.max(0, Math.min(3, Math.round(ax / cw)));
-                var row = Math.max(0, Math.round(ay / rowH));
-                if (row * rowH > maxY2) row = Math.max(0, Math.floor(maxY2 / rowH));
-                /* 目标格已经有人 → 两个图标互换（按存起来的格子号判定，不会叠一起） */
-                var hitKey = '', hitL = -1, hitR = -1;
-                for (var k3 in desk.app) {
-                    if (!desk.app.hasOwnProperty(k3)) continue;
-                    if (k3 === id) continue;
-                    var rec3 = desk.app[k3];
-                    if (!rec3 || (rec3.p || 0) !== p) continue;
-                    var rc3 = (typeof rec3.l === 'number') ? Math.round(rec3.l) : Math.round((rec3.x || 0) / cw);
-                    var rr3 = Math.round((rec3.y || 0) / rowH);
-                    if (rc3 === col && rr3 === row) { hitKey = k3; hitL = rc3; hitR = rr3; break; }
+                var maxRow2 = Math.max(0, Math.floor((lqPageH(gEl2) - iconH - 2) / rowH));
+                var col = lqClamp(Math.round(ax / cw), 0, 3);
+                var row = lqClamp(Math.round(ay / rowH), 0, maxRow2);
+                var fromCol = lqClamp(Math.round(ox / cw), 0, 3);
+                var fromRow = lqClamp(Math.round(oy / rowH), 0, maxRow2);
+                var wgs4 = lqWgBoxes(gEl2, null);
+                var iconBox = { x: col * cw, y: row * rowH, w: cw, h: iconH };
+                var underWg = lqBoxHitsList(iconBox, wgs4, 2);
+                var occ = null, thirdAtFrom = false;
+                for (var ai = 0; ai < gEl2.children.length; ai++) {
+                    var ac = gEl2.children[ai];
+                    if (ac === el || !ac.classList || !ac.classList.contains('lq-app')) continue;
+                    var aCol = Math.round((ac.offsetLeft || 0) / cw);
+                    var aRow = Math.round((ac.offsetTop || 0) / rowH);
+                    if (aCol === col && aRow === row) occ = ac;
+                    if (aCol === fromCol && aRow === fromRow) thirdAtFrom = true;
                 }
-                var fromL = Math.max(0, Math.min(3, Math.round(ox / cw)));
-                var fromR = Math.max(0, Math.round(oy / rowH));
-                if (hitKey) {
-                    var hEl = gEl2 ? gEl2.querySelector('.lq-app[data-lq="' + hitKey + '"]') : null;
-                    if (hEl) {
-                        hEl.style.left = (fromL * 25) + '%';
-                        hEl.style.top = (fromR * rowH) + 'px';
+                var fromBox = { x: fromCol * cw, y: fromRow * rowH, w: cw, h: iconH };
+                var placed = false;
+                if (!underWg && occ && p === startP && !thirdAtFrom && !lqBoxHitsList(fromBox, wgs4, 2)) {
+                    /* 目标格有人，且原格空着也没被组件压 → 两个图标互换 */
+                    var occKey = occ.getAttribute('data-lq') || '';
+                    occ.style.left = (fromCol * 25) + '%';
+                    occ.style.top = (fromRow * rowH) + 'px';
+                    if (occKey) savePos('app', occKey, p, fromCol * cw, fromRow * rowH);
+                    placed = true;
+                } else if (!underWg && !occ) {
+                    placed = true;
+                }
+                if (!placed) {
+                    var spot2 = lqFindCell(gEl2, col, row, maxRow2, el, wgs4, cw, iconH);
+                    if (spot2) {
+                        col = spot2[0]; row = spot2[1];
+                        placed = true;
+                        try { loveqToast('这个位置被占着，图标放到最近的空位了'); } catch (e6) {}
                     }
-                    savePos('app', hitKey, p, fromL * cw, fromR * rowH);
+                }
+                if (!placed) {
+                    if (startG && el.parentNode !== startG) startG.appendChild(el);
+                    col = fromCol; row = fromRow;
+                    if (p !== startP) { try { scrollToPage(startP, false); } catch (e7) {} }
+                    try { loveqToast('这一页放不下，图标先回到原位了'); } catch (e8) {}
                 }
                 el.style.left = (col * 25) + '%';
                 el.style.top = (row * rowH) + 'px';
-                savePos('app', id, p, col * cw, row * rowH);
+                savePos('app', id, placed ? p : startP, col * cw, row * rowH);
             }
             ensureHeight(el.parentNode);
             window.__lqDragEnd = Date.now();
@@ -11945,6 +12198,17 @@
     } catch (e) {}
 
     renderAll();
+    /* v120：旧布局一次性纠正（只挪被组件压住 / 叠住 / 掉出屏幕的图标，
+       做完打标记，以后绝不再自动动任何位置） */
+    setTimeout(function () { try { lqRepairV120(); } catch (e) {} }, 1200);
+    setTimeout(function () { try { lqRepairV120(); } catch (e) {} }, 2800);
+    try {
+        if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+            document.fonts.ready.then(function () {
+                setTimeout(function () { try { lqRepairV120(); } catch (e) {} }, 160);
+            });
+        }
+    } catch (e) {}
     renderList();
     /* 支持 index.html?open=cards 这种直接进某个功能 */
     var m = location.search.match(/[?&]open=([a-z]+)/);
@@ -15124,7 +15388,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v119 · 12-29 22:15';
+        var K = 'lqLastBuild', cur = 'v121 · 12-29 20:20';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15140,7 +15404,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v119';
+    var MY = 'v121';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
