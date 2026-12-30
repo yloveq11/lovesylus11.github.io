@@ -951,7 +951,7 @@
             opacity: 0;
             position: relative;
             gap: 10px;
-            align-items: var(--avatar-align, flex-end);
+            align-items: var(--avatar-align, flex-start);
             flex-shrink: 0;
         }
         .message-avatar {
@@ -4840,7 +4840,7 @@
             animation-duration: .18s !important;
         }
         #custom-replies-modal .content-list-area {
-            padding-bottom: 26px !important;
+            padding-bottom: 96px !important;
             contain: content;
         }
         .rl-empty-hint {
@@ -4869,6 +4869,21 @@
             border-bottom: none;
             flex-shrink: 0; 
         }
+        /* v129：表情设置/字卡库右上角关闭，点一下直接回聊天 */
+        #custom-replies-modal .cr-close-btn {
+            margin-left: auto;
+            width: 30px; height: 30px; flex: 0 0 30px;
+            border: none; border-radius: 50%;
+            background: var(--primary-bg); color: var(--text-secondary);
+            font: 400 19px/1 -apple-system, var(--font-family);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            padding: 0 0 1px; transition: transform .12s ease, background-color .15s ease;
+        }
+        #custom-replies-modal .cr-close-btn:active { transform: scale(.92); }
+        @media (hover:hover) {
+            #custom-replies-modal .cr-close-btn:hover { background: var(--border-color); color: var(--text-primary); }
+        }
+        #custom-replies-modal.lq-in-app .cr-close-btn { display: none !important; }
 
 
         .reply-tabs {
@@ -4981,16 +4996,21 @@
             align-items: center;
             justify-content: space-between;
             border: 1px solid var(--border-color);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+            /* v129：滚动时不再对每行做全属性过渡与重阴影，滑起来更顺 */
+            transition: border-color 0.15s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
             position: relative;
             overflow: hidden;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 58px;
         }
 
-        .custom-reply-item:hover {
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 18px 45px rgba(0,0,0,0.12);
-            border-color: rgba(var(--accent-color-rgb), 0.3);
+        @media (hover: hover) {
+            .custom-reply-item:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+                border-color: rgba(var(--accent-color-rgb), 0.3);
+            }
         }
         .custom-reply-text {
     flex: 1;
@@ -6529,6 +6549,58 @@
             width: 100%;
             height: 100%;
             fill: currentColor;
+        }
+
+        /* v129：悬浮音乐窗关闭按钮 */
+        .player-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 45px;
+            width: 24px;
+            height: 24px;
+            padding: 0 0 2px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(var(--accent-color-rgb), 0.1);
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.75;
+            transition: opacity 0.2s, background 0.2s;
+            z-index: 11;
+        }
+        .player-close-btn:hover {
+            opacity: 1;
+            background: rgba(var(--accent-color-rgb), 0.2);
+            color: var(--text-primary);
+        }
+        .player-close-mini {
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            width: 19px;
+            height: 19px;
+            padding: 0 0 1px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(20, 22, 30, 0.6);
+            color: #fff;
+            font-size: 12px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 12;
+            opacity: 0.9;
+        }
+        .player-close-mini:hover {
+            background: rgba(220, 70, 80, 0.9);
+            opacity: 1;
         }
 
         .track-info {
@@ -8771,7 +8843,7 @@
     font-weight: 600;
     cursor: pointer;
     border-radius: 8px;
-    transition: all 0.2s;
+    transition: background-color 0.15s, color 0.15s;
         }
 
         .combo-tab-btn:hover {
@@ -8787,8 +8859,19 @@
         .combo-content-area {
     flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    contain: layout paint;
     padding: 12px;
     background-color: var(--secondary-bg);
+        }
+        /* v129：三个页签各自缓存成一层，切换只切显示，不再整块重建 */
+        .combo-pane {
+    display: none;
+        }
+        .combo-pane.active {
+    display: block;
         }
 
         .sticker-grid-view {
@@ -8804,15 +8887,18 @@
     cursor: pointer;
     border: 1px solid var(--border-color);
     background-color: var(--primary-bg);
-    transition: transform 0.2s;
+    contain: layout paint;
+    transition: transform 0.15s ease, border-color 0.15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
         }
 
-        .sticker-grid-item:hover {
-    transform: scale(1.05);
-    border-color: var(--accent-color);
+        @media (hover: hover) {
+            .sticker-grid-item:hover {
+                transform: scale(1.04);
+                border-color: var(--accent-color);
+            }
         }
 
         .sticker-grid-item img {

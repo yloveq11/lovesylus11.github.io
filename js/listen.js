@@ -14,7 +14,6 @@
     var API_BASE = window.LQ_API_BASE || 'https://api.2leo.top';
     /* 主接口挂了以后的备用源：meting 只读歌单和歌，不能登录 */
     var METING_BASE = 'https://api.injahow.cn/meting/';
-    var OUTER_BASE = 'https://music.163.com/song/media/outer/url?id=';
 
     var DEF = {
         auto: true,
@@ -30,9 +29,9 @@
         togetherStart: 0,
         inviteSec: 30,
         veil: 48,
-        floatSync: false,
+        floatSync: true,
         songs: [
-            { n: '夜色', a: '一起听', id: '33894312', pic: '' }
+            { n: '情非得已 (童声版)', a: '群星', id: '33894312', pic: '' }
         ]
     };
 
@@ -67,6 +66,14 @@
     var LS = readJSON(LSKEY, {});
     if (!LS || typeof LS !== 'object') LS = {};
     for (var dk in DEF) { if (!(dk in LS)) LS[dk] = DEF[dk]; }
+    /* v129：悬浮器同步默认打开，老用户只迁移一次 */
+    try {
+        if (!localStorage.getItem('lqFloatSyncDefaultV129')) {
+            LS.floatSync = true;
+            localStorage.setItem('lqFloatSyncDefaultV129', '1');
+            localStorage.setItem(LSKEY, JSON.stringify(LS));
+        }
+    } catch (e) {}
     if (!Array.isArray(LS.songs) || !LS.songs.length) LS.songs = DEF.songs.slice();
     if (LS.inviteSec !== 60) LS.inviteSec = 30;
     if (!isFinite(Number(LS.veil))) LS.veil = DEF.veil;
@@ -369,17 +376,16 @@
     function metingUrl(id) {
         return METING_BASE + '?server=netease&type=url&id=' + encodeURIComponent(id);
     }
-    function outerUrl(id) {
-        return OUTER_BASE + encodeURIComponent(id) + '.mp3';
-    }
     function probeMeting(id) {
         return fetch(metingUrl(id), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
             var ct = String((r.headers && r.headers.get && r.headers.get('content-type')) || '');
-            return (r.ok && ct.indexOf('audio') >= 0) ? metingUrl(id) : outerUrl(id);
-        }).catch(function () { return outerUrl(id); });
+            return (r.ok && ct.indexOf('audio') >= 0) ? metingUrl(id) : '';
+        }).catch(function () { return ''; });
     }
     function resolveSongUrl(s) {
         if (!s) return Promise.resolve('');
+        /* v129：官方外链会重定向到 http，被浏览器拦截并弹安全提示，直接弃用 */
+        if (s.url && /music\.163\.com\/song\/media\/outer/i.test(s.url)) { s.url = ''; s.urlAt = 0; }
         if (s.url && s.urlAt && Date.now() - s.urlAt < 8 * 60 * 1000) return Promise.resolve(s.url);
         if (s.url && !s.urlAt) return Promise.resolve(s.url);
         if (!s.id) return Promise.resolve(s.url || '');
@@ -387,6 +393,7 @@
 
         function take(u) {
             if (!u) return '';
+            u = String(u).replace(/^http:\/\//i, 'https://');
             s.url = u;
             s.urlAt = Date.now();
             save();
@@ -413,8 +420,8 @@
             }).catch(function () { return ''; });
         }).then(function (u) {
             if (u) return u;
-            /* 主接口两路都失败：先用备用源试试，实在不行给官方外链 */
-            return probeMeting(s.id).then(function (mu) { return take(mu) || old; });
+            /* 主接口两路都失败：用备用源试一次；再失败就返回空，让页面提示，不再塞会弹安全面板的外链 */
+            return probeMeting(s.id).then(function (mu) { return take(mu); });
         });
     }
 
@@ -554,15 +561,17 @@
     window.lqOpenListen = openListen;
     window.lqCloseListen = closeListen;
 
-    /* v128：给桌面「悬浮音乐器」提供歌单和可播放链接 */
+    /* v129：给桌面「悬浮音乐器」提供歌单（只给 ID，悬浮器不再自己拉会失败的外链） */
     window.lqListenPlaylistForPlayer = function () {
         var out = [];
         (LS.songs || []).forEach(function (s) {
             if (!s || (!s.id && !s.url)) return;
+            var u = (s.url && /^https:\/\//i.test(s.url)) ? s.url : '';
             out.push({
                 title: s.n || '未命名歌曲',
                 sub: s.a || '一起听',
-                url: s.url || (s.id ? outerUrl(s.id) : ''),
+                url: u,
+                pic: s.pic || '',
                 listenId: s.id ? String(s.id) : ''
             });
         });
@@ -572,7 +581,43 @@
         var hit = null;
         (LS.songs || []).forEach(function (x) { if (x && String(x.id) === String(id)) hit = x; });
         if (!hit) return Promise.resolve('');
-        return resolveSongUrl(hit);
+        return resolveSongUrl(hit).then(function (u) { return u ? proxyAudio(u) : ''; });
+    };
+
+    /* v129：悬浮器镜像一起听的播放状态，两边不再各放各的 */
+    window.lqListenMirror = {
+        state: function () {
+            var s = song() || null;
+            return {
+                playing: !!playing,
+                silent: !!silentMode,
+                cur: Number(cur) || 0,
+                dur: Number(dur) || 0,
+                idx: LS.idx | 0,
+                count: (LS.songs || []).length,
+                together: !!LS.together,
+                song: s ? { title: s.n || '未命名歌曲', sub: s.a || '一起听', pic: s.pic || '' } : null
+            };
+        },
+        toggle: function () {
+            if (playing) { pause(); }
+            else if (!audio.src && !silentMode) { load(true); }
+            else { play(); }
+        },
+        next: function () { next(false); },
+        prev: function () { prev(); },
+        playIndex: function (i) { playIdx(Number(i) || 0, true); },
+        seek: function (ratio) {
+            var r = Math.max(0, Math.min(1, Number(ratio) || 0));
+            if (silentMode || !dur) {
+                cur = r * (dur || 210);
+                setBar(r * 100);
+                if (elCur) elCur.textContent = fmt(cur);
+            } else {
+                try { audio.currentTime = r * (audio.duration || dur || 0); } catch (e) {}
+            }
+        },
+        open: function () { openListen(); }
     };
 
     /* ---------------- 一起听状态 ---------------- */
@@ -1517,10 +1562,10 @@
                 var pl = byId('player');
                 if (pl) pl.classList.add('visible');
                 pushFloatSync();
-                toast('悬浮音乐器已经换成这份歌单了');
+                toast('悬浮器会跟着一起听同步播放');
             } else {
                 pushFloatSync();
-                toast('悬浮音乐器已恢复原来的歌单');
+                toast('悬浮器已恢复独立歌单');
             }
         });
 

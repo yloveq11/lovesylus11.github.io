@@ -85,22 +85,26 @@ const ICONS = {
             border-radius:14px;border:1px solid rgba(137,148,167,.20);
             background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.88));
             margin-bottom:8px;
-            transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+            transition:border-color .15s ease;
             position:relative;overflow:hidden;
-            box-shadow:0 1px 2px rgba(45,48,55,.03),0 4px 12px rgba(45,48,55,.035);
+            box-shadow:0 1px 2px rgba(45,48,55,.035);
+            content-visibility:auto;
+            contain-intrinsic-size:auto 58px;
         }
         .rl-card::before {
             content:'';position:absolute;left:0;top:11px;bottom:11px;width:3px;
             border-radius:0 3px 3px 0;
             background:linear-gradient(180deg,rgba(var(--accent-color-rgb,180,140,100),.55),rgba(var(--accent-color-rgb,180,140,100),.18));
         }
-        .rl-card:hover { border-color:rgba(var(--accent-color-rgb,180,140,100),.45);transform:translateY(-1px);box-shadow:0 2px 4px rgba(45,48,55,.04),0 8px 20px rgba(45,48,55,.07); }
+        @media (hover:hover) {
+            .rl-card:hover { border-color:rgba(var(--accent-color-rgb,180,140,100),.45);transform:translateY(-1px);box-shadow:0 6px 16px rgba(45,48,55,.07); }
+            .rl-card:hover .rl-card-actions { opacity:1; }
+        }
         .rl-card.rl-selected { border-color:var(--accent-color);background:rgba(var(--accent-color-rgb,180,140,100),0.10);box-shadow:0 0 0 2px rgba(var(--accent-color-rgb,180,140,100),.14); }
         .rl-card-actions {
             display:flex;gap:2px;margin-left:auto;flex-shrink:0;padding-left:6px;
             opacity:0;transition:opacity 0.18s;align-items:center;
         }
-        .rl-card:hover .rl-card-actions { opacity:1; }
         @media (hover:none) { .rl-card-actions { opacity:1; } }
         .rl-act-btn {
             width:27px;height:27px;border-radius:8px;border:1px solid transparent;
@@ -1148,7 +1152,7 @@ function _renderStickerTab(list, itemsToRender) {
         const isSelected = _batchModeActive && _batchSelectedIndices.has(index);
         div.className = `sticker-item${isDisabled ? ' sticker-disabled' : ''}${isSelected ? ' sticker-batch-selected' : ''}`;
         div.innerHTML = `
-            <img src="${item}" loading="lazy">
+            <img src="${item}" loading="lazy" decoding="async" draggable="false">
             <div class="sticker-batch-check">✓</div>
             <div class="sticker-delete-btn"><i class="fas fa-times"></i></div>
         `;
@@ -2531,6 +2535,17 @@ function _showBatchAddDialog() {
 }
 
 function initReplyLibraryListeners() {
+    /* v129：表情设置/字卡库点空白处直接关掉回聊天（装进 App 页时不生效） */
+    const crModal = document.getElementById('custom-replies-modal');
+    if (crModal && !crModal._lqBackdropClose) {
+        crModal._lqBackdropClose = true;
+        crModal.addEventListener('click', function (e) {
+            if (e.target !== crModal) return;
+            if (crModal.closest('#lqAvBody')) return;
+            if (typeof hideModal === 'function') hideModal(crModal);
+        });
+    }
+
     const entryBtn = document.getElementById('custom-replies-function');
     if (entryBtn) {
         entryBtn.addEventListener('click', () => {

@@ -758,6 +758,29 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
 #lq2FormCancel{ background: rgba(0, 0, 0, .06); color: var(--text-secondary); }
 #lq2FormOk{ background-color: var(--accent-color); color: #fff; }
 
+/* v129：发红包时自选封面 */
+.lq-cover-pick{ display: flex; align-items: center; gap: 10px; margin: -2px 0 12px; }
+.lq-cover-prev{
+  flex: 0 0 auto; width: 66px; height: 46px; border-radius: 9px;
+  background: linear-gradient(150deg, #F6B052, #E88A2B);
+  background-size: cover; background-position: center;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: rgba(255, 255, 255, .92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+  overflow: hidden;
+}
+.lq-cover-btns{ display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.lq-cover-btns button{
+  padding: 7px 10px; border-radius: 8px; font-size: 12px; font-family: inherit;
+  border: 1px solid var(--border-color); background: var(--primary-bg); color: var(--text-primary);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.lq-cover-btns .lq-cover-choose{
+  background: rgba(var(--accent-color-rgb), .1);
+  border-color: rgba(var(--accent-color-rgb), .22);
+  color: var(--accent-color);
+}
+
 /* ============ 转账 / 红包 气泡卡（对微信） ============ */
 .lq-mcard-row{
   display: flex;
@@ -769,15 +792,36 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
 }
 .lq-mcard{
   position: relative;
-  width: min(70%, 252px);
-  border-radius: 8px;
+  width: min(72%, 262px);
+  border-radius: 10px;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+  box-shadow: 0 4px 14px rgba(216, 124, 34, .20), 0 1px 3px rgba(0, 0, 0, .05);
   font-family: inherit;
   -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease, opacity .2s ease;
 }
-.lq-mcard.is-rp{ background: linear-gradient(152deg, #F1A94F, #E79733); }
-.lq-mcard.is-tr{ background: linear-gradient(152deg, #F4AE64, #EE9E48); }
+.lq-mcard:active{ transform: scale(.975); }
+.lq-mcard.is-rp{ background: linear-gradient(150deg, #F6B052 0%, #EF9A39 52%, #E88A2B 100%); }
+.lq-mcard.is-tr{ background: linear-gradient(150deg, #F8BB6E 0%, #F1A34B 55%, #E99539 100%); }
+.lq-mcard.is-cover{ background: #D9702C; }
+.lq-mcard-cover{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  z-index: 0;
+}
+.lq-mcard.is-cover::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .06), rgba(0, 0, 0, .36));
+  z-index: 0;
+}
+.lq-mcard.is-cover::after{ display: none; }
 /* 指向头像的小尖角 */
 .lq-mcard::after{
   content: '';
@@ -791,6 +835,8 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
   border-left: 7px solid #EDA240;
 }
 .lq-mcard-body{
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -866,14 +912,34 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
   letter-spacing: 0;
   color: rgba(255, 255, 255, .9);
 }
+.lq-mcard-sub.lq-mcard-amt{
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .3px;
+}
 .lq-mcard-foot{
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 7px 14px 8px;
   font-size: 11px;
   letter-spacing: 0;
   color: rgba(255, 255, 255, .82);
   border-top: 1px solid rgba(255, 255, 255, .22);
 }
-.lq-mcard.is-taken{ opacity: .72; }
+.lq-mcard-state{
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+.lq-mcard.is-taken{ opacity: .84; }
+.lq-mcard.is-returned{ opacity: .58; }
+.lq-mcard.is-returned .lq-mcard-cover{ filter: grayscale(.45); }
+.lq-mcard.is-expired{ opacity: .52; filter: saturate(.7); }
 .lq-mcard-avatar{
   flex: 0 0 auto;
   position: relative;
@@ -897,6 +963,87 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
 .lq-mcard-avatar.shape-pentagon{ border-radius: 8px; clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%); }
 .lq-mcard-avatar.shape-heart{ border-radius: 8px; clip-path: path('M20 36 C9 28 3 21.5 3 13.6 C3 7.6 7.6 3.2 13.5 3.2 C16.8 3.2 19.2 4.8 20 7.2 C20.8 4.8 23.2 3.2 26.5 3.2 C32.4 3.2 37 7.6 37 13.6 C37 21.5 31 28 20 36 Z'); }
 .lq-mcard-avatar .avatar-frame{ position: absolute; left: 50%; top: 50%; pointer-events: none; object-fit: contain; }
+
+/* ============ 红包 / 转账详情（v129） ============ */
+.lq-md-mask{
+  position: fixed; inset: 0; z-index: 1000025;
+  display: none; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .38);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.lq-md-mask.on{ display: flex; }
+.lq-md-sheet{
+  position: relative;
+  width: 100%; max-width: 318px; box-sizing: border-box;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--secondary-bg, #fff);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .26);
+  font-family: inherit;
+  animation: lqMdIn .2s ease;
+}
+@keyframes lqMdIn{ from{ opacity: 0; transform: translateY(10px) scale(.98); } to{ opacity: 1; transform: none; } }
+.lq-md-x{
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 28px; height: 28px; padding: 0 0 1px;
+  border: none; border-radius: 50%;
+  background: rgba(0, 0, 0, .16); color: #fff;
+  font: 400 17px/1 -apple-system, var(--font-family);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.lq-md-hero{
+  position: relative;
+  border-radius: 13px;
+  padding: 22px 18px 20px;
+  overflow: hidden;
+  color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: linear-gradient(155deg, #F6B052, #E88A2B);
+}
+.lq-md-hero.is-rp{ background: linear-gradient(155deg, #EF6C51, #D6462F); }
+.lq-md-cover{
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+.lq-md-hero.is-cover::before{
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .12), rgba(0, 0, 0, .42));
+}
+.lq-md-kind, .lq-md-amt, .lq-md-note{ position: relative; z-index: 1; }
+.lq-md-kind{
+  font-size: 11px; letter-spacing: 1px; opacity: .92;
+  display: flex; align-items: center; gap: 5px;
+}
+.lq-md-amt{ font-size: 30px; font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+.lq-md-note{ font-size: 12.5px; opacity: .92; text-align: center; line-height: 1.5; word-break: break-word; }
+.lq-md-rows{ margin: 12px 2px 2px; display: flex; flex-direction: column; gap: 9px; }
+.lq-md-row{
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  font-size: 12.5px; color: var(--text-secondary);
+}
+.lq-md-row b{
+  font-weight: 500; color: var(--text-primary);
+  max-width: 64%; text-align: right; word-break: break-word;
+}
+.lq-md-row b.is-pending{ color: #E0902F; }
+.lq-md-row b.is-taken{ color: #3FA860; }
+.lq-md-row b.is-returned{ color: #C25A50; }
+.lq-md-row b.is-expired{ color: var(--text-secondary); }
+.lq-md-btns{ display: flex; gap: 9px; margin-top: 15px; }
+.lq-md-btns button{
+  flex: 1; padding: 11px; border: none; border-radius: 10px;
+  font-size: 14px; font-family: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lq-md-btns .lq-md-return{ background: rgba(0, 0, 0, .06); color: var(--text-secondary); }
+.lq-md-btns .lq-md-take{ background: var(--accent-color); color: #fff; }
+.lq-md-hint{
+  margin-top: 14px; padding: 10px;
+  border-radius: 10px; background: rgba(0, 0, 0, .035);
+  font-size: 11.5px; line-height: 1.5; text-align: center; color: var(--text-secondary);
+}
 
 /* 语音气泡（微信式） */
 .lq-voice-row{
@@ -1401,10 +1548,14 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
 .dv-sec-accent .dv-sec-b{ color:var(--text-primary); }
 .dv-sec-accent .dv-sec-t{ margin-bottom:3px; }
 
-/* 对方发来的红包 / 转账（靠左，无尖角） */
-.lq-mcard-row.is-them{ justify-content: flex-start; flex-direction: row-reverse; }
-.lq-mcard-row.is-them .lq-mcard::after{ display: none; }
-.lq-mcard-row.is-them .lq-mcard{ box-shadow: 0 2px 10px rgba(0, 0, 0, .07); }
+/* 对方发来的红包 / 转账（头像在左、卡片在右，整组靠左） */
+.lq-mcard-row.is-them{ justify-content: flex-end; flex-direction: row-reverse; }
+.lq-mcard-row.is-them .lq-mcard::after{
+  right: auto; left: -6px;
+  border-left: 0;
+  border-right: 7px solid #EDA240;
+}
+.lq-mcard-row.is-them .lq-mcard{ box-shadow: 0 4px 14px rgba(216, 124, 34, .18); }
 
 
 /* ================= 塔罗牌面·金色线稿（dv-art-mark） ================= */

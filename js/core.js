@@ -216,6 +216,17 @@ autoSendInterval: 5,
             '现在在忙什么',
             '吃饭了没有'
         ],
+        /* v129：你查 TA 时，TA 从这份字卡库里抽一句回你 */
+        spotCards: [
+            '刚在忙，手机没在手边。',
+            '没干嘛，就是在等你消息。',
+            '刚忙完，正准备回你。',
+            '在想你呀，顺便看看手机。',
+            '在发呆，脑子里乱糟糟的。',
+            '刚看到消息，马上就回你了。'
+        ],
+        spotAnswerMinSec: 5,
+        spotAnswerMaxSec: 20,
         spotRecords: [],
         spotMeta: { lastPartnerAt: 0 }
             };
@@ -1024,6 +1035,22 @@ window.lqPlayVoice = function (el) {
     } catch (e) {}
 };
 
+/* v129：红包/转账状态（老消息没有 moneyStatus 时按 moneyTaken 推断） */
+function lqMoneyStatusOf(m) {
+    if (!m) return 'pending';
+    var st = String(m.moneyStatus || '');
+    if (st === 'taken' || st === 'returned' || st === 'expired' || st === 'pending') return st;
+    if (m.moneyTaken) return 'taken';
+    return 'pending';
+}
+window.lqMoneyStatusOf = lqMoneyStatusOf;
+
+function lqMoneyEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
 function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     const fragment = new DocumentFragment();
     const messageDate = new Date(msg.timestamp).toDateString();
@@ -1111,8 +1138,16 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     /* ---- 转账 / 红包（微信式卡片） ---- */
     if (msg.type === 'lq-money') {
         const isRP = msg.moneyKind === 'redpacket';
-        const taken = !!msg.moneyTaken;
         const mine = msg.sender === 'user';
+        const st = lqMoneyStatusOf(msg);
+        const amt = String(msg.moneyAmount || '0.00');
+        const note = String(msg.moneyNote || '').trim();
+        /* 对方发来的红包未领取前不露金额；转账一直显示金额 */
+        const reveal = mine || st !== 'pending';
+        let cover = '';
+        if (isRP) {
+            cover = String(msg.moneyCover || ((typeof settings !== 'undefined' && settings && settings.moneyCover) || '') || '');
+        }
         const row = document.createElement('div');
         row.className = 'lq-mcard-row' + (mine ? '' : ' is-them');
         row.dataset.id = msg.id;
@@ -1120,13 +1155,21 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const av = lqCopyAvatarInfo(mine);
         const avHtml = av.html;
 
-        const note = (msg.moneyNote || '').trim();
-        const amt = msg.moneyAmount || '0.00';
         const title = isRP ? (note || '恭喜发财，大吉大利') : ('¥' + amt);
-        const sub = isRP ? '' : (mine ? '你发起了一笔转账' : '对方给你转了一笔');
+        let sub = '';
+        if (isRP) sub = reveal ? ('¥' + amt) : '';
+        else sub = note || (mine ? '你发起了一笔转账' : '转账给你');
+        const stText = {
+            pending: mine ? '等对方领取' : '待领取',
+            taken: mine ? '对方已领取' : '已领取',
+            returned: mine ? '对方已退回' : '已退回',
+            expired: '已过期'
+        }[st] || '';
+        const stCls = st === 'taken' ? ' is-taken' : (st === 'returned' ? ' is-returned' : (st === 'expired' ? ' is-expired' : ' is-pending'));
 
         row.innerHTML =
-            '<div class="lq-mcard ' + (isRP ? 'is-rp' : 'is-tr') + (taken ? ' is-taken' : '') + '">' +
+            '<div class="lq-mcard ' + (isRP ? 'is-rp' : 'is-tr') + stCls + (cover ? ' is-cover' : '') + '">' +
+                (cover ? '<img class="lq-mcard-cover" src="' + lqMoneyEsc(cover) + '" alt="">' : '') +
                 '<div class="lq-mcard-body">' +
                     '<span class="lq-mcard-ic">' +
                         (isRP
@@ -1134,12 +1177,12 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                             : '<span class="lq-tr-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.2h13l-3.1-3.1M19.5 14.8h-13l3.1 3.1"/></svg></span>') +
                     '</span>' +
                     '<span class="lq-mcard-main">' +
-                        '<span class="lq-mcard-title">' + title + '</span>' +
-                        (sub ? '<span class="lq-mcard-sub">' + sub + '</span>' : '') +
-                        (taken ? '<span class="lq-mcard-sub">' + (isRP ? '已领取' : '已收款') + '</span>' : '') +
+                        '<span class="lq-mcard-title">' + lqMoneyEsc(title) + '</span>' +
+                        (sub ? '<span class="lq-mcard-sub' + (isRP && reveal ? ' lq-mcard-amt' : '') + '">' + lqMoneyEsc(sub) + '</span>' : '') +
                     '</span>' +
                 '</div>' +
-                '<div class="lq-mcard-foot">' + (isRP ? '微信红包' : '转账') + '</div>' +
+                '<div class="lq-mcard-foot"><span>' + (isRP ? '微信红包' : '转账') + '</span>' +
+                    '<span class="lq-mcard-state">' + stText + '</span></div>' +
             '</div>' +
             '<div class="lq-mcard-avatar' + (av.shape && av.shape !== 'none' ? ' shape-' + av.shape : '') + '">' + avHtml + '</div>';
 
@@ -1152,14 +1195,11 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         try {
             if (cardEl && typeof window.lqDecorateMsgReactions === 'function') window.lqDecorateMsgReactions(msg, cardEl);
         } catch (e) {}
-        if (cardEl && !mine) {
-            cardEl.onclick = function () {
-                if (msg.moneyTaken) return;
-                const idx = messages.findIndex(function (m) { return String(m.id) === String(msg.id); });
-                if (idx > -1) {
-                    messages[idx].moneyTaken = true;
-                    renderMessages();
-                    if (typeof throttledSaveData === 'function') throttledSaveData();
+        if (cardEl) {
+            cardEl.onclick = function (e) {
+                try { if (e && e.stopPropagation) e.stopPropagation(); } catch (err) {}
+                if (typeof window.lqMoneyOpenDetail === 'function') {
+                    window.lqMoneyOpenDetail(msg.id);
                 }
             };
         }

@@ -1233,6 +1233,8 @@ function initComboMenu() {
         if (isActive) {
             picker.classList.remove('active');
         } else {
+            /* v129：每次重新打开都刷新数据，面板内部切页签则直接用缓存 */
+            markAllPanesDirty();
             switchTab('my-sticker');
             picker.classList.add('active');
         }
@@ -1260,12 +1262,38 @@ function initComboMenu() {
         if (addBtn) addBtn.style.display = (tabId === 'my-sticker') ? 'flex' : 'none';
     }
 
+    /* v129：三个页签各缓存一份 DOM，来回切换不再清空重建、图片不用反复解码 */
+    const paneCache = {};
+    function getPane(tabId) {
+        let pane = paneCache[tabId];
+        if (!pane) {
+            pane = document.createElement('div');
+            pane.className = 'combo-pane';
+            pane.dataset.pane = tabId;
+            paneCache[tabId] = pane;
+            contentArea.appendChild(pane);
+        }
+        return pane;
+    }
+    function stickerSig() {
+        return (myStickerLibrary || []).length + ':' + (stickerLibrary || []).length;
+    }
+    function markAllPanesDirty() {
+        Object.keys(paneCache).forEach(k => { paneCache[k].dataset.built = ''; });
+    }
     function switchTab(tabId) {
         tabs.forEach(b => b.classList.remove('active'));
         const activeBtn = Array.from(tabs).find(b => b.dataset.tab === tabId);
         if (activeBtn) activeBtn.classList.add('active');
         updateAddBtnVisibility(tabId);
 
+        const pane = getPane(tabId);
+        Object.keys(paneCache).forEach(k => {
+            paneCache[k].classList.toggle('active', k === tabId);
+        });
+        const needBuild = pane.dataset.built !== '1' ||
+            ((tabId === 'my-sticker' || tabId === 'partner-sticker') && pane.dataset.sig !== stickerSig());
+        if (!needBuild) return;
         if (tabId === 'my-sticker') {
             renderMyStickerLibrary();
         } else if (tabId === 'partner-sticker') {
@@ -1275,10 +1303,24 @@ function initComboMenu() {
         }
     }
 
+    /* 快捷上传等外部改动后通知面板刷新 */
+    window.renderComboContent = function (tabId) {
+        const t = (tabId && paneCache[tabId]) ? tabId : 'my-sticker';
+        const pane = getPane(t);
+        pane.dataset.built = '';
+        if (picker.classList.contains('active')) switchTab(t);
+    };
+    window.lqInvalidateComboPane = markAllPanesDirty;
+
     function makeStickerItem(src, onClick) {
         const item = document.createElement('div');
         item.className = 'sticker-grid-item';
-        item.innerHTML = `<img src="${src}" loading="lazy">`;
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.draggable = false;
+        img.src = src;
+        item.appendChild(img);
         item.onclick = (e) => { e.stopPropagation(); onClick(); };
         return item;
     }
@@ -1287,16 +1329,29 @@ function initComboMenu() {
         const item = document.createElement('div');
         item.className = 'sticker-grid-item';
         item.style.position = 'relative';
-        item.innerHTML = `<img src="${src}" loading="lazy"><div class="sticker-delete-btn" title="删除"><i class="fas fa-times"></i></div>`;
-        item.querySelector('img').onclick = (e) => { e.stopPropagation(); onClick(); };
-        item.querySelector('.sticker-delete-btn').onclick = (e) => { e.stopPropagation(); onDelete(); };
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.draggable = false;
+        img.src = src;
+        item.appendChild(img);
+        const del = document.createElement('div');
+        del.className = 'sticker-delete-btn';
+        del.title = '删除';
+        del.innerHTML = '<i class="fas fa-times"></i>';
+        item.appendChild(del);
+        img.onclick = (e) => { e.stopPropagation(); onClick(); };
+        del.onclick = (e) => { e.stopPropagation(); onDelete(); };
         return item;
     }
 
     function renderMyStickerLibrary() {
-        contentArea.innerHTML = '';
+        const pane = getPane('my-sticker');
+        pane.innerHTML = '';
+        pane.dataset.built = '1';
+        pane.dataset.sig = stickerSig();
         if (!myStickerLibrary || myStickerLibrary.length === 0) {
-            contentArea.innerHTML = `
+            pane.innerHTML = `
                 <div class="empty-sticker-tip">
                     <i class="fas fa-user-circle"></i>
                     还没有我的专属表情哦<br>
@@ -1322,13 +1377,16 @@ function initComboMenu() {
             });
             grid.appendChild(item);
         });
-        contentArea.appendChild(grid);
+        pane.appendChild(grid);
     }
 
     function renderPartnerStickerLibrary() {
-        contentArea.innerHTML = '';
+        const pane = getPane('partner-sticker');
+        pane.innerHTML = '';
+        pane.dataset.built = '1';
+        pane.dataset.sig = stickerSig();
         if (!stickerLibrary || stickerLibrary.length === 0) {
-            contentArea.innerHTML = `
+            pane.innerHTML = `
                 <div class="empty-sticker-tip">
                     <i class="far fa-images"></i>
                     对方表情库还是空的哦<br>
@@ -1351,7 +1409,7 @@ function initComboMenu() {
                 : 0;
             if (n > 0) renderPartnerStickerLibrary();
         };
-        contentArea.appendChild(copyBar);
+        pane.appendChild(copyBar);
 
         stickerLibrary.forEach(src => {
             const item = makeStickerItem(src, () => {
@@ -1363,12 +1421,14 @@ function initComboMenu() {
             });
             grid.appendChild(item);
         });
-        contentArea.appendChild(grid);
+        pane.appendChild(grid);
     }
 
     function renderStickerLibrary() { renderMyStickerLibrary(); }
     function renderUserPokeMenu() {
-        contentArea.innerHTML = '';
+        const pane = getPane('poke');
+        pane.innerHTML = '';
+        pane.dataset.built = '1';
 
         const wrapper = document.createElement('div');
         wrapper.className = 'poke-list-view';
@@ -1418,7 +1478,7 @@ function initComboMenu() {
             wrapper.appendChild(item);
         });
 
-        contentArea.appendChild(wrapper);
+        pane.appendChild(wrapper);
     }
 }
 

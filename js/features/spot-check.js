@@ -15,28 +15,15 @@
         '吃饭了没有'
     ];
 
-    var PARTNER_OK_LINES = [
-        '好吧，那先信你。',
-        '嗯，知道了。',
-        '行，那你先忙。',
-        '这还差不多。',
-        '好，不打扰你了。'
+    /* v129：你查 TA 时，TA 只从这份字卡库里回你，不再用系统写死的句子 */
+    var DEFAULT_CARDS = [
+        '刚在忙，手机没在手边。',
+        '没干嘛，就是在等你消息。',
+        '刚忙完，正准备回你。',
+        '在想你呀，顺便看看手机。',
+        '在发呆，脑子里乱糟糟的。',
+        '刚看到消息，马上就回你了。'
     ];
-    var PARTNER_BAD_LINES = [
-        '这个回答有点敷衍，再说细一点。',
-        '就这些？我不太信。',
-        '不对吧，重新说。',
-        '嗯……感觉你没说实话，再解释一下。'
-    ];
-
-    var ANSWER_POOL = {
-        busy: ['刚在忙别的，手机没在手边。', '在赶一个东西，刚停下来。', '手头有点事，才看到消息。'],
-        water: ['刚喝了一杯，你呢？', '喝了，杯子就放在旁边。', '还没，正要去倒。'],
-        miss: ['想啊，一直在想你。', '想的，刚刚还翻到你的消息。', '当然想，不然我干嘛秒回。'],
-        eat: ['刚吃完，还想着要不要叫你一起。', '吃过了，你呢？', '还没，一会儿去吃。'],
-        sleep: ['还没睡，在等你消息。', '准备睡了，被你抓到了。', '刚躺下，还没睡着。'],
-        default: ['刚在发呆，顺便想你了。', '在翻我们之前的聊天记录。', '没什么，就是在等你理我。', '刚忙完，正准备找你。']
-    };
 
     var drafts = {};
     var lastTryAt = 0;
@@ -97,21 +84,16 @@
         return out.length ? out : DEFAULT_QS.slice();
     }
 
-    function partnerLine(text) {
-        try {
-            if (typeof addMessage !== 'function') return;
-            addMessage({
-                id: Date.now() + Math.random(),
-                sender: 'partner',
-                text: String(text || ''),
-                timestamp: new Date(),
-                status: 'sent',
-                type: 'normal',
-                favorited: false,
-                note: null,
-                _lqNoSteal: true
-            });
-        } catch (e) {}
+    /* 查岗字卡库：一行一条，全部由用户自己写 */
+    function spotCards() {
+        var s = S();
+        var arr = (s && Array.isArray(s.spotCards)) ? s.spotCards : DEFAULT_CARDS;
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+            var t = String(arr[i] == null ? '' : arr[i]).trim();
+            if (t) out.push(t);
+        }
+        return out.length ? out : DEFAULT_CARDS.slice();
     }
 
     /* ---------------- 对方查我 ---------------- */
@@ -189,20 +171,41 @@
 
     /* ---------------- 我查对方 ---------------- */
 
-    function answerFor(q) {
-        var t = String(q || '');
-        if (/喝水|喝|水/.test(t)) return pick(ANSWER_POOL.water);
-        if (/吃|饭|饿/.test(t)) return pick(ANSWER_POOL.eat);
-        if (/睡|困|休息/.test(t)) return pick(ANSWER_POOL.sleep);
-        if (/想我|想不想|爱/.test(t)) return pick(ANSWER_POOL.miss);
-        if (/忙|干嘛|干什么|做什么|在干|现在/.test(t)) return pick(ANSWER_POOL.busy);
-        return pick(ANSWER_POOL.default);
+    function answerFor() {
+        var cards = spotCards();
+        var s = S();
+        var last = '';
+        try { last = String((s && s.spotMeta && s.spotMeta.lastAnswer) || ''); } catch (e) {}
+        var avail = [];
+        for (var i = 0; i < cards.length; i++) if (cards[i] !== last) avail.push(cards[i]);
+        if (!avail.length) avail = cards;
+        var a = pick(avail);
+        try {
+            if (s) {
+                if (!s.spotMeta) s.spotMeta = {};
+                s.spotMeta.lastAnswer = a;
+            }
+        } catch (e) {}
+        return a;
+    }
+
+    /* 回复等待时间：0–300 秒，跟字卡回复速率一样可调 */
+    function spotDelayMs() {
+        var s = S();
+        var mn = s ? Number(s.spotAnswerMinSec) : NaN;
+        var mx = s ? Number(s.spotAnswerMaxSec) : NaN;
+        if (!isFinite(mn) || mn < 0) mn = 5;
+        if (!isFinite(mx) || mx < 0) mx = 20;
+        mn = Math.min(300, mn);
+        mx = Math.min(300, mx);
+        if (mx < mn) mx = mn;
+        return Math.round((mn + Math.random() * (mx - mn)) * 1000);
     }
 
     function answerOut(msgId) {
         var msg = findMsg(msgId);
         if (!msg || msg.type !== 'lq-spot' || msg.spotStatus !== 'waiting') return;
-        msg.spotAnswers = [{ text: answerFor(msg.spotQuestion), at: Date.now(), verdict: 'ok' }];
+        msg.spotAnswers = [{ text: answerFor(), at: Date.now(), verdict: 'ok' }];
         msg.spotStatus = 'answered';
         msg.spotAnsweredAt = Date.now();
         rerender();
@@ -234,7 +237,7 @@
             });
         } catch (e) { return; }
         save();
-        setTimeout(function () { answerOut(id); }, 2400 + Math.random() * 2600);
+        setTimeout(function () { answerOut(id); }, spotDelayMs());
     }
 
     /* ---------------- 答完判定 ---------------- */
@@ -256,13 +259,11 @@
             msg.spotRound = round + 1;
             rerender();
             save();
-            setTimeout(function () { partnerLine(pick(PARTNER_BAD_LINES)); }, 520);
         } else {
             if (ans) ans.verdict = 'ok';
             msg.spotStatus = 'satisfied';
             rerender();
             save();
-            setTimeout(function () { partnerLine(pick(PARTNER_OK_LINES)); }, 520);
         }
     }
 
@@ -454,7 +455,7 @@
         }
         mask.innerHTML = '<div class="lq-spot-sheet">'
             + '<h4>查一下 ' + esc(partnerName()) + '</h4>'
-            + '<p class="lq-spot-hint">挑一句问，或者自己写。TA 会回答你。</p>'
+            + '<p class="lq-spot-hint">挑一句问，或者自己写。TA 会从你的查岗字卡库里抽一句回你。</p>'
             + '<div class="lq-spot-qs">' + btns + '</div>'
             + '<input type="text" id="lqSpotCustomQ" class="lq-spot-cq" maxlength="60" placeholder="自己写一句想问的…">'
             + '<div class="lq-spot-btns">'
@@ -522,6 +523,49 @@
                 }
                 close();
                 toast('问题库已保存（' + lines.length + ' 句）');
+                try { if (window.__lqSpotRefreshSettings) window.__lqSpotRefreshSettings(); } catch (e) {}
+            }
+        };
+    };
+
+    window.lqSpotOpenCards = function () {
+        var text = spotCards().join('\n');
+        var mask = ensureMask('lqSpotCardMask');
+        mask.innerHTML = '<div class="lq-spot-sheet">'
+            + '<h4>查岗字卡库</h4>'
+            + '<p class="lq-spot-hint">你查 ' + esc(partnerName()) + ' 时，TA 从这些句子里抽一句回你。一行一条，最多 40 句。全是本机随机，不连任何 AI。</p>'
+            + '<textarea id="lqSpotCardsTa" class="lq-spot-ta" rows="8" placeholder="刚在忙，手机没在手边。&#10;在想你呀。&#10;刚忙完，正准备回你。"></textarea>'
+            + '<div class="lq-spot-btns">'
+            + '<button type="button" class="lq-spot-cancel">取消</button>'
+            + '<button type="button" class="lq-spot-save">保存</button>'
+            + '</div></div>';
+        mask.classList.add('on');
+        var ta = document.getElementById('lqSpotCardsTa');
+        if (ta) {
+            ta.value = text;
+            setTimeout(function () { try { ta.focus(); } catch (e) {} }, 200);
+        }
+        var close = function () { mask.classList.remove('on'); };
+        mask.onclick = function (e) {
+            if (e.target === mask) { close(); return; }
+            if (e.target.closest('.lq-spot-cancel')) { close(); return; }
+            if (e.target.closest('.lq-spot-save')) {
+                var raw = ta ? ta.value : '';
+                var lines = [];
+                var parts = String(raw).split(/\n/);
+                for (var i = 0; i < parts.length; i++) {
+                    var t = parts[i].trim();
+                    if (t) lines.push(t);
+                }
+                lines = lines.slice(0, 40);
+                if (!lines.length) { toast('至少留一句'); return; }
+                var s = S();
+                if (s) {
+                    s.spotCards = lines;
+                    save();
+                }
+                close();
+                toast('查岗字卡库已保存（' + lines.length + ' 句）');
                 try { if (window.__lqSpotRefreshSettings) window.__lqSpotRefreshSettings(); } catch (e) {}
             }
         };

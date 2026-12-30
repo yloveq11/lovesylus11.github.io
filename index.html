@@ -63,8 +63,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=73">
+    <link rel="stylesheet" href="css/styles.css?v=129">
+    <link rel="stylesheet" href="css/skin-paper.css?v=74">
     <link rel="stylesheet" href="css/theme-wechat.css?v=3">
     <script>
     /* 主题皮肤：尽早应用，避免先闪一下默认样式 */
@@ -626,6 +626,7 @@
         #loveq-desk-layer .lq-av-act.on{ display:inline-flex; align-items:center; justify-content:center; }
         #loveq-desk-layer .lq-av-body{
             flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+            overscroll-behavior-y:contain; touch-action:pan-y;
             padding:6px 16px 26px;
             display:flex; flex-direction:column;
             position:relative;
@@ -2239,10 +2240,34 @@
 
     window.addEventListener('popstate', function () {
         var layer = document.getElementById('loveq-desk-layer');
-        if (layer && layer.classList.contains('lq-hide')) {
-            loveqShowDesk();
+        if (!layer || !layer.classList.contains('lq-hide')) return;
+        /* v129：红包/转账详情开着时，返回先关详情 */
+        var moneyMask = document.getElementById('lqMoneyMask');
+        if (moneyMask && moneyMask.classList.contains('on')) {
+            moneyMask.classList.remove('on');
             armBack();
+            return;
         }
+        /* v129：聊天里开着弹窗（表情设置/字卡库等）时，返回先关弹窗，人留在聊天；
+           没有弹窗了才回桌面。不这样处理会一下跳回主页。 */
+        var mods = document.querySelectorAll('.modal');
+        for (var i = mods.length - 1; i >= 0; i--) {
+            var m = mods[i];
+            if (!m || m.id === 'chat-modal') continue;
+            if (m.classList.contains('lq-in-app') || (m.closest && m.closest('#lqAppView'))) continue;
+            if (getComputedStyle(m).display === 'none') continue;
+            try {
+                if (typeof hideModal === 'function') hideModal(m);
+                else {
+                    m.style.display = 'none';
+                    if (window.lqSyncModalOpenClass) window.lqSyncModalOpenClass();
+                }
+            } catch (e) { m.style.display = 'none'; }
+            armBack();
+            return;
+        }
+        loveqShowDesk();
+        armBack();
     });
 
     function appReady() {
@@ -8022,7 +8047,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v128 · 12-30 17:52';
+    var LQ_BUILD = 'v129 · 12-30 20:30';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -8032,7 +8057,7 @@
             ['env', '信封投递', '对方回信概率、回信时间'],
             ['survey', '问卷 · 拼字卡', '问卷等待时间、拼字卡句数'],
             ['steal', '字卡收藏', 'TA 偷藏你的话 · 概率与冷却'],
-            ['spot', '查岗', '开关、概率、频率和问题库']
+            ['spot', '查岗', '开关、概率、回复时间、字卡与问题库']
         ]],
         ['界 面 · 声 音', [
             ['lock', '锁屏密码', '进入前要输四位密码'],
@@ -8052,7 +8077,7 @@
         env: ['信封投递', '寄信之后对方怎么回'],
         survey: ['问卷 · 拼字卡', '问卷等你多久、字卡怎么拼'],
         steal: ['字卡收藏', '对方偷藏你的话，概率与冷却'],
-        spot: ['查岗', '对方什么时候来问你、问什么'],
+        spot: ['查岗', '什么时候问、怎么回、问什么'],
         lock: ['锁屏密码', '进入 Amour 前，要不要先解锁'],
         boot: ['启动 · 开屏', '进来时那一段月出，要不要看、看多久'],
         chatp: ['聊天设置', '显示与节奏相关的开关'],
@@ -8270,6 +8295,14 @@
                 if (String(_sqArr[_sqI] == null ? '' : _sqArr[_sqI]).trim()) _sqN++;
             }
             if (!_sqN) _sqN = 5;
+            var _scArr = (typeof settings !== 'undefined' && settings && Array.isArray(settings.spotCards)) ? settings.spotCards : [];
+            var _scN = 0;
+            for (var _scI = 0; _scI < _scArr.length; _scI++) {
+                if (String(_scArr[_scI] == null ? '' : _scArr[_scI]).trim()) _scN++;
+            }
+            if (!_scN) _scN = 6;
+            var _sptMin = Math.round(lqCfg('spotAnswerMinSec', 5));
+            var _sptMax = Math.round(lqCfg('spotAnswerMaxSec', 20));
             h += '<div class="lqst-group"><div class="lqst-hd">查 岗</div>'
                 + lqstSwitchS('lqstSpotOn', 'spotEnabled', '开启查岗', '关掉之后，TA 不会再来查你，你仍然可以查 TA')
                 + lqstSlideS('lqstSpotChance', 'spotChance', 'TA 查你的概率', 'TA 回复你的时候，顺便问一句的概率', 0, 100, 1, 'pct')
@@ -8277,7 +8310,12 @@
                 + lqstSlideS('lqstSpotBad', 'spotDissatisfiedChance', '不满意概率', 'TA 觉得你答得敷衍时，让你重新解释', 0, 100, 5, 'pct')
                 + lqstRow(LQST_ICONS.book, '查岗问题库', '现在有 ' + _sqN + ' 句，TA 从这些里面抽一句问你', String(_sqN), 'spotqs')
                 + '</div>'
-                + '<div class="lqst-tip">TA 只在自己想说话的时候才查岗，不会定时打扰；不满意时会让你再说一次，最多几轮就放过你。</div>';
+                + '<div class="lqst-group"><div class="lqst-hd">TA 的 回 复</div>'
+                + lqstSlide('lqstSpotMin', '回复最快', '你查 TA 之后，TA 最快多久回你', _sptMin, 0, 300, 1, ' 秒')
+                + lqstSlide('lqstSpotMax', '回复最慢', '最慢不超过这个时间', _sptMax, 0, 300, 1, ' 秒')
+                + lqstRow(LQST_ICONS.book, '查岗字卡库', '现在有 ' + _scN + ' 句，TA 从这些里面抽一句回你', String(_scN), 'spotcards')
+                + '</div>'
+                + '<div class="lqst-tip">TA 只在自己想说话的时候才查岗，不会定时打扰。你查 TA 时，TA 回的话只从你的查岗字卡库里随机抽，不连任何 AI。</div>';
         } else if (LQST_PAGE === 'show') {
             var _pn = '';
             var _mn = '';
@@ -8489,6 +8527,10 @@
             var m = document.getElementById('lqstMaxS');
             if (m) { m.value = v; var l = document.getElementById('lqstMaxSV'); if (l) l.textContent = v + ' 秒'; }
         }
+        function syncSpotMax(v) {
+            var m = document.getElementById('lqstSpotMax');
+            if (m) { m.value = v; var l = document.getElementById('lqstSpotMaxV'); if (l) l.textContent = v + ' 秒'; }
+        }
         function syncMinH(v) {
             var m = document.getElementById('lqstMinH');
             if (m) { m.value = v; var l = document.getElementById('lqstMinHV'); if (l) l.textContent = v + ' 小时'; }
@@ -8536,6 +8578,20 @@
             var mn = Number((document.getElementById('lqstMinH') || {}).value || 1);
             if (v < mn) { lqSaveCfg({ envReplyMaxH: mn }); syncMinH(mn); }
             else lqSaveCfg({ envReplyMaxH: v });
+            if (done) lqSay('已保存');
+        });
+
+        /* 查岗回复时间：0–300 秒，最快不能超过最慢 */
+        bindRange('lqstSpotMin', function (v, done) {
+            var mx = Number((document.getElementById('lqstSpotMax') || {}).value || 0);
+            if (mx < v) { lqSaveCfg({ spotAnswerMinSec: v, spotAnswerMaxSec: v }); syncSpotMax(v); }
+            else lqSaveCfg({ spotAnswerMinSec: v });
+            if (done) lqSay('已保存');
+        });
+        bindRange('lqstSpotMax', function (v, done) {
+            var mn = Number((document.getElementById('lqstSpotMin') || {}).value || 0);
+            if (v < mn) { lqSaveCfg({ spotAnswerMaxSec: mn }); syncSpotMax(mn); }
+            else lqSaveCfg({ spotAnswerMaxSec: v });
             if (done) lqSay('已保存');
         });
 
@@ -8589,6 +8645,10 @@
             }
             if (act === 'spotqs') {
                 try { if (window.lqSpotOpenQuestions) window.lqSpotOpenQuestions(); } catch (e8) {}
+                return;
+            }
+            if (act === 'spotcards') {
+                try { if (window.lqSpotOpenCards) window.lqSpotOpenCards(); } catch (e8) {}
                 return;
             }
             if (act.indexOf('adv:') === 0) {
@@ -14131,6 +14191,11 @@
                             <span class="setting-pill-label">对方会随机给我发红包/转账</span>
                             <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
                         </div>
+                        <div class="setting-pill-row" id="money-cover-row">
+                            <span class="setting-pill-icon"><i class="fas fa-image"></i></span>
+                            <span class="setting-pill-label">默认红包封面（点一下更换）</span>
+                            <span id="money-cover-value" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">默认</span>
+                        </div>
                     </div>
 
                     <p class="cs-group-label" style="margin-top:4px;">时间戳</p>
@@ -14781,6 +14846,8 @@
             <div class="modal-main-view">
                 <div class="modal-title" style="padding: 15px 20px; font-size: 16px;">
                     <i class="fas fa-layer-group"></i> <span id="cr-modal-title">内容管理</span>
+                    <button type="button" class="cr-close-btn" id="cr-close-btn" title="返回聊天" aria-label="返回聊天"
+                        onclick="(function(){var m=document.getElementById('custom-replies-modal');if(m&&typeof hideModal==='function')hideModal(m);})()">×</button>
                 </div>
     
                 <div class="reply-tabs" id="cr-sub-tabs">
@@ -15116,11 +15183,13 @@
             <div class="vinyl-record" id="vinyl-record-visual">
                 <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 13l-4-4h8l-4 4z" /></svg>
             </div>
+            <button class="player-close-mini" id="player-close-mini" title="关闭悬浮窗" aria-label="关闭悬浮窗">×</button>
         </div>
         <div class="full-view">
             <div class="minimize-btn" id="minimize-btn" title="收起">
                 <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" /></svg>
             </div>
+            <button class="player-close-btn" id="player-close-btn" title="关闭悬浮窗" aria-label="关闭悬浮窗">×</button>
             <button id="upload-cover-btn" style="position: absolute; top: 12px; left: 15px; background: none; border: 1px dashed var(--border-color); color: var(--text-secondary); cursor: pointer; opacity: 0.7; z-index: 10; width: 24px; height: 24px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-size:12px;" title="更换专辑封面">
                 <i class="fas fa-camera"></i>
             </button>
@@ -15244,25 +15313,25 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=36"></script>
+    <script src="js/core.js?v=37"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
     <script src="js/features/envelope.js"></script>
-    <script src="js/features/reply-library.js?v=127"></script>
+    <script src="js/features/reply-library.js?v=128"></script>
     <script src="js/features/theme-editor.js"></script>
     <script src="js/features/group-chat.js"></script>
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=47"></script> 
+    <script src="js/games.js?v=48"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
-    <script src="js/listeners.js?v=25"></script>
+    <script src="js/listeners.js?v=26"></script>
     <script src="js/features/message-sheet.js?v=2"></script>
     <script src="js/features/stolen-lines.js?v=1"></script>
-    <script src="js/features/spot-check.js?v=2"></script>
+    <script src="js/features/spot-check.js?v=3"></script>
     <script src="js/features/scroll-latest.js?v=1"></script>
     <script src="js/app.js?v=24"></script>
 <button id="lqFab" type="button" aria-label="回到桌面">
@@ -15975,13 +16044,44 @@
         fields.forEach(function (f) {
             var lb = document.createElement('label');
             lb.textContent = f.label;
+            fieldsEl.appendChild(lb);
+            if (f.type === 'cover') {
+                /* v129：红包封面，可以选一张本地图片 */
+                var wrap = document.createElement('div');
+                wrap.className = 'lq-cover-pick';
+                wrap.innerHTML = '<div class="lq-cover-prev">默认封面</div>' +
+                    '<div class="lq-cover-btns">' +
+                        '<button type="button" class="lq-cover-choose">选择图片</button>' +
+                        '<button type="button" class="lq-cover-clear">用默认</button>' +
+                    '</div>' +
+                    '<input type="hidden" data-key="' + f.key + '" value="">';
+                fieldsEl.appendChild(wrap);
+                var hidden = wrap.querySelector('input[type="hidden"]');
+                var prev = wrap.querySelector('.lq-cover-prev');
+                var setPreview = function (url) {
+                    if (url) {
+                        prev.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+                        prev.textContent = '';
+                        hidden.value = url;
+                    } else {
+                        prev.style.backgroundImage = '';
+                        prev.textContent = '默认封面';
+                        hidden.value = '';
+                    }
+                };
+                if (f.value) setPreview(f.value);
+                wrap.querySelector('.lq-cover-choose').onclick = function () {
+                    lqPickMoneyCover(function (url) { if (url) setPreview(url); });
+                };
+                wrap.querySelector('.lq-cover-clear').onclick = function () { setPreview(''); };
+                return;
+            }
             var ip = document.createElement('input');
             ip.type = f.type || 'text';
             ip.value = f.value || '';
             ip.placeholder = f.ph || '';
             ip.dataset.key = f.key;
             if (f.type === 'number') ip.inputMode = 'decimal';
-            fieldsEl.appendChild(lb);
             fieldsEl.appendChild(ip);
         });
         onOk = cb;
@@ -16015,10 +16115,12 @@
 
     function openMoney(kind) {
         var isRP = kind === 'redpacket';
-        openForm(isRP ? '发红包' : '转账', [
+        var fields = [
             { key: 'amount', label: '金额（元）', value: isRP ? '8.88' : '6.66', type: 'number' },
             { key: 'note', label: isRP ? '红包祝福语' : '转账说明', value: isRP ? '恭喜发财，大吉大利' : '' }
-        ], function (d) {
+        ];
+        if (isRP) fields.push({ key: 'cover', type: 'cover', label: '红包封面（可选）', value: (S() && S().moneyCover) || '' });
+        openForm(isRP ? '发红包' : '转账', fields, function (d) {
             var amt = parseFloat(d.amount);
             if (!amt || amt <= 0) { toast('金额要填数字'); return; }
             var mid = Date.now() + Math.random();
@@ -16032,11 +16134,13 @@
                 moneyKind: kind,
                 moneyAmount: amt.toFixed(2),
                 moneyNote: (d.note || '').trim(),
+                moneyCover: isRP ? (d.cover || '') : '',
+                moneyStatus: 'pending',
                 moneyTaken: false,
                 favorited: false,
                 note: null
             });
-            lqMoneyWaitAccept(mid, isRP, amt);
+            lqMoneyWaitAccept(mid);
         });
     }
 
@@ -16063,73 +16167,278 @@
         } catch (e) { return -1; }
     }
 
-    function lqMoneyWaitAccept(id, isRP, amt) {
-        var wait = 8000 + Math.random() * 20000;
-        setTimeout(function () { lqMoneyAccept(id, isRP, amt); }, wait);
+    var lqMoneyScheduled = {};
+
+    function lqMoneyState(m) {
+        try { if (window.lqMoneyStatusOf) return window.lqMoneyStatusOf(m); } catch (e) {}
+        if (!m) return 'pending';
+        if (m.moneyStatus) return m.moneyStatus;
+        return m.moneyTaken ? 'taken' : 'pending';
     }
 
-    function lqMoneyAccept(id, isRP, amt) {
+    function lqMoneyRefresh() {
+        /* 保持滚动位置，收下/退回时聊天不要突然跳到底部 */
+        try { if (typeof renderMessages === 'function') renderMessages(true); } catch (e) {}
+        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+    }
+
+    function lqMdEsc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function lqMoneyToast(t) {
+        try { if (typeof window.loveqToast === 'function') { window.loveqToast(t); return; } } catch (e) {}
+        try {
+            if (typeof showNotification === 'function') showNotification(t, 'info', 2200);
+            else if (typeof toast === 'function') toast(t);
+        } catch (e) {}
+    }
+
+    /* 选一张图当红包封面：压到 560px 宽，存成 jpeg dataURL */
+    function lqPickMoneyCover(cb) {
+        var inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/*';
+        inp.style.display = 'none';
+        document.body.appendChild(inp);
+        var done = function () { try { if (inp.parentNode) inp.parentNode.removeChild(inp); } catch (e) {} };
+        inp.onchange = function () {
+            var f = inp.files && inp.files[0];
+            if (!f) { done(); return; }
+            var fr = new FileReader();
+            fr.onload = function () {
+                var im = new Image();
+                im.onload = function () {
+                    try {
+                        var maxW = 560;
+                        var sc = Math.min(1, maxW / im.width);
+                        var cv = document.createElement('canvas');
+                        cv.width = Math.max(1, Math.round(im.width * sc));
+                        cv.height = Math.max(1, Math.round(im.height * sc));
+                        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                        cb(cv.toDataURL('image/jpeg', 0.74));
+                    } catch (e) { lqMoneyToast('这张图处理不了，换一张'); }
+                    done();
+                };
+                im.onerror = function () { lqMoneyToast('图片读不出来'); done(); };
+                im.src = fr.result;
+            };
+            fr.onerror = function () { lqMoneyToast('图片读不出来'); done(); };
+            fr.readAsDataURL(f);
+        };
+        inp.click();
+    }
+    window.lqPickMoneyCover = lqPickMoneyCover;
+
+    function lqMoneyFmtTime(t) {
+        var d = new Date(t);
+        if (isNaN(d.getTime())) return '';
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    function lqMoneyCloseDetail() {
+        var mask = document.getElementById('lqMoneyMask');
+        if (mask) mask.classList.remove('on');
+    }
+    window.lqMoneyCloseDetail = lqMoneyCloseDetail;
+
+    function lqMoneyOpenDetail(id) {
         var i = lqMoneyFind(id);
         if (i < 0) return;
-        if (messages[i].moneyTaken) return;
-        messages[i].moneyTaken = true;
-        messages[i].moneyTakenAt = Date.now();
-        try {
-            if (typeof renderMessages === 'function') renderMessages();
-            if (typeof throttledSaveData === 'function') throttledSaveData();
-        } catch (e) {}
-
-        var nm = (S() && S().partnerName) ? S().partnerName : 'TA';
-        var thanksList = lqMoneyThanksList();
-        pushMsg({
-            id: Date.now() + Math.random(),
-            sender: 'partner',
-            text: thanksList[Math.floor(Math.random() * thanksList.length)],
-            timestamp: new Date(),
-            status: 'read',
-            type: 'normal'
-        });
-
-        /* 礼尚往来：约三成概率回一个小红包/转账 */
-        if (Math.random() < 0.32) {
-            setTimeout(function () {
-                var back = Math.max(1, Math.round(amt * (0.5 + Math.random() * 0.9) * 100) / 100);
-                var isRP2 = Math.random() < 0.6;
-                pushMsg({
-                    id: Date.now() + Math.random(),
-                    sender: 'partner',
-                    text: isRP2 ? '[红包]' : '[转账]',
-                    timestamp: new Date(),
-                    status: 'read',
-                    type: 'lq-money',
-                    moneyKind: isRP2 ? 'redpacket' : 'transfer',
-                    moneyAmount: back.toFixed(2),
-                    moneyNote: isRP2 ? '这个给你。' : '',
-                    moneyTaken: false,
-                    favorited: false,
-                    note: null
-                });
-            }, 4000 + Math.random() * 9000);
+        var m = messages[i];
+        var isRP = m.moneyKind === 'redpacket';
+        var mine = m.sender === 'user';
+        var st = lqMoneyState(m);
+        var mn = (S() && S().partnerName) ? String(S().partnerName) : 'TA';
+        var amt = String(m.moneyAmount || '0.00');
+        var note = String(m.moneyNote || '').trim() || (isRP ? '恭喜发财，大吉大利' : '');
+        var cover = isRP ? String(m.moneyCover || ((S() && S().moneyCover) || '') || '') : '';
+        var stText = {
+            pending: mine ? '等待对方领取' : '待领取',
+            taken: mine ? '对方已领取' : '已领取',
+            returned: mine ? '对方已退回' : '已退回',
+            expired: '已过期'
+        }[st] || '待领取';
+        var stAt = st === 'taken' ? (m.moneyTakenAt || m.timestamp)
+            : (st === 'returned' ? (m.moneyReturnedAt || m.timestamp) : m.timestamp);
+        var canTake = !mine && st === 'pending';
+        var canReturn = !mine && (st === 'pending' || st === 'taken');
+        var btns = '';
+        if (canTake || canReturn) {
+            btns = '<div class="lq-md-btns">' +
+                (canReturn ? '<button type="button" class="lq-md-return">退回</button>' : '') +
+                (canTake ? '<button type="button" class="lq-md-take">收下</button>' : '') +
+                '</div>';
+        } else if (mine && st === 'pending') {
+            btns = '<div class="lq-md-hint">等 ' + lqMdEsc(mn) + ' 自己决定收不收</div>';
+        } else if (mine && st === 'returned') {
+            btns = '<div class="lq-md-hint">对方没收，已经退回来了</div>';
+        } else {
+            btns = '<div class="lq-md-hint">这笔' + (isRP ? '红包' : '转账') + '已经结束</div>';
         }
+
+        var mask = document.getElementById('lqMoneyMask');
+        if (!mask) {
+            mask = document.createElement('div');
+            mask.id = 'lqMoneyMask';
+            mask.className = 'lq-md-mask';
+            document.body.appendChild(mask);
+            mask.addEventListener('click', function (e) {
+                if (e.target === mask) lqMoneyCloseDetail();
+            });
+        }
+        mask.innerHTML = '<div class="lq-md-sheet">' +
+            '<button type="button" class="lq-md-x" aria-label="关闭">×</button>' +
+            '<div class="lq-md-hero ' + (isRP ? 'is-rp' : 'is-tr') + (cover ? ' is-cover' : '') + '">' +
+                (cover ? '<img class="lq-md-cover" src="' + lqMdEsc(cover) + '" alt="">' : '') +
+                '<span class="lq-md-kind">' + (isRP ? '微信红包' : '转账') + '</span>' +
+                '<span class="lq-md-amt">¥' + lqMdEsc(amt) + '</span>' +
+                (note ? '<span class="lq-md-note">' + lqMdEsc(note) + '</span>' : '') +
+            '</div>' +
+            '<div class="lq-md-rows">' +
+                '<div class="lq-md-row"><span>状态</span><b class="is-' + st + '">' + stText + '</b></div>' +
+                '<div class="lq-md-row"><span>收发</span><b>' + lqMdEsc(mine ? ('你 → ' + mn) : (mn + ' → 你')) + '</b></div>' +
+                '<div class="lq-md-row"><span>时间</span><b>' + lqMdEsc(lqMoneyFmtTime(stAt)) + '</b></div>' +
+            '</div>' +
+            btns +
+        '</div>';
+
+        var xBtn = mask.querySelector('.lq-md-x');
+        if (xBtn) xBtn.onclick = function () { lqMoneyCloseDetail(); };
+        var takeBtn = mask.querySelector('.lq-md-take');
+        if (takeBtn) takeBtn.onclick = function () { lqMoneyTake(id); };
+        var returnBtn = mask.querySelector('.lq-md-return');
+        if (returnBtn) returnBtn.onclick = function () { lqMoneyReturn(id); };
+        mask.classList.add('on');
+    }
+    window.lqMoneyOpenDetail = lqMoneyOpenDetail;
+
+    function lqMoneyTake(id) {
+        var i = lqMoneyFind(id);
+        if (i < 0) return;
+        var m = messages[i];
+        if (!m || m.sender === 'user' || lqMoneyState(m) !== 'pending') return;
+        m.moneyStatus = 'taken';
+        m.moneyTaken = true;
+        m.moneyTakenAt = Date.now();
+        lqMoneyRefresh();
+        lqMoneyOpenDetail(id);
+        lqMoneyToast('已收下 ¥' + String(m.moneyAmount || '0.00'));
     }
 
-    /* 刷新进来时：把「已经过了很久还没收」的补成已收 */
+    function lqMoneyReturn(id) {
+        var i = lqMoneyFind(id);
+        if (i < 0) return;
+        var m = messages[i];
+        if (!m || m.sender === 'user') return;
+        var st = lqMoneyState(m);
+        if (st !== 'pending' && st !== 'taken') return;
+        m.moneyStatus = 'returned';
+        m.moneyReturnedAt = Date.now();
+        m.moneyReturnedBy = 'user';
+        m.moneyTaken = false;
+        lqMoneyRefresh();
+        lqMoneyOpenDetail(id);
+        lqMoneyToast('已退回给对方');
+    }
+
+    /* 对方收下 / 退回：纯代码随机，等一会儿自己决定；不自动回礼 */
+    function lqMoneyPartnerDecide(id) {
+        var i = lqMoneyFind(id);
+        if (i < 0) return;
+        var m = messages[i];
+        if (!m || m.sender !== 'user' || lqMoneyState(m) !== 'pending') return;
+        if (Math.random() < 0.06) {
+            m.moneyStatus = 'returned';
+            m.moneyReturnedAt = Date.now();
+            m.moneyReturnedBy = 'partner';
+            lqMoneyRefresh();
+            try {
+                if (typeof showNotification === 'function') {
+                    showNotification('对方退回了你的' + (m.moneyKind === 'redpacket' ? '红包' : '转账'), 'info', 3000);
+                }
+            } catch (e) {}
+            return;
+        }
+        m.moneyStatus = 'taken';
+        m.moneyTaken = true;
+        m.moneyTakenAt = Date.now();
+        lqMoneyRefresh();
+        var thanksList = lqMoneyThanksList();
+        var line = thanksList[Math.floor(Math.random() * thanksList.length)];
+        setTimeout(function () {
+            pushMsg({
+                id: Date.now() + Math.random(),
+                sender: 'partner',
+                text: line,
+                timestamp: new Date(),
+                status: 'read',
+                type: 'normal'
+            });
+        }, 900 + Math.random() * 1600);
+    }
+
+    function lqMoneyWaitAccept(id) {
+        var key = String(id);
+        lqMoneyScheduled[key] = 1;
+        setTimeout(function () {
+            delete lqMoneyScheduled[key];
+            lqMoneyPartnerDecide(id);
+        }, 6000 + Math.random() * 16000);
+    }
+
+    /* 刷新进来时：给老消息补状态；超过 24 小时没领的算过期 */
     setTimeout(function () {
         try {
             if (!Array.isArray(messages)) return;
             var changed = false;
+            var now = Date.now();
+            var pendingMine = [];
             messages.forEach(function (m) {
-                if (m && m.type === 'lq-money' && m.sender === 'user' && !m.moneyTaken) {
+                if (!m || m.type !== 'lq-money') return;
+                var st = lqMoneyState(m);
+                if (!m.moneyStatus) { m.moneyStatus = st; changed = true; }
+                if (st === 'pending') {
                     var ts = new Date(m.timestamp).getTime();
-                    if (Date.now() - ts > 90000) { m.moneyTaken = true; changed = true; }
+                    if (isFinite(ts) && now - ts > 24 * 3600 * 1000) {
+                        m.moneyStatus = 'expired';
+                        changed = true;
+                    }
+                }
+                /* 关掉页面再打开：我发出去还没被领的，对方过一会儿自己决定 */
+                if (m.moneyStatus === 'pending' && m.sender === 'user' && !lqMoneyScheduled[String(m.id)]) {
+                    pendingMine.push(m.id);
                 }
             });
-            if (changed) {
-                if (typeof renderMessages === 'function') renderMessages();
-                if (typeof throttledSaveData === 'function') throttledSaveData();
-            }
+            if (changed) lqMoneyRefresh();
+            pendingMine.forEach(function (id, k) {
+                setTimeout(function () { lqMoneyPartnerDecide(id); }, 2500 + k * 400 + Math.random() * 3000);
+            });
         } catch (e) {}
     }, 4500);
+
+    /* 设置页：默认红包封面 */
+    function lqMoneyCoverUI() {
+        var el = document.getElementById('money-cover-value');
+        if (el) el.textContent = (S() && S().moneyCover) ? '自定义' : '默认';
+    }
+    var lqMoneyCoverRow = document.getElementById('money-cover-row');
+    if (lqMoneyCoverRow) {
+        lqMoneyCoverUI();
+        lqMoneyCoverRow.addEventListener('click', function () {
+            lqPickMoneyCover(function (url) {
+                if (!S()) return;
+                S().moneyCover = url;
+                try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+                lqMoneyCoverUI();
+                try { if (typeof renderMessages === 'function') renderMessages(); } catch (e) {}
+                lqMoneyToast('默认红包封面已更新');
+            });
+        });
+    }
 
     /* ---------- 对方随机给我发红包 / 转账（看对方意愿） ---------- */
     var lqMoneyRandomTimer = null;
@@ -16140,7 +16449,7 @@
         try {
             if (typeof messages !== 'undefined' && Array.isArray(messages)) {
                 var last = messages[messages.length - 1];
-                if (last && last.sender === 'partner' && last.type === 'lq-money' && !last.moneyTaken) return;
+                if (last && last.sender === 'partner' && last.type === 'lq-money' && lqMoneyState(last) === 'pending') return;
             }
         } catch (e) {}
         var isRP = Math.random() < 0.66;
@@ -16157,6 +16466,7 @@
             moneyKind: isRP ? 'redpacket' : 'transfer',
             moneyAmount: amt.toFixed(2),
             moneyNote: isRP ? '给你个小红包。' : '',
+            moneyStatus: 'pending',
             moneyTaken: false,
             favorited: false,
             note: null
@@ -16785,7 +17095,7 @@
         </div>
     </div>
 
-<script src="js/listen.js?v=34"></script>
+<script src="js/listen.js?v=35"></script>
 
 
 
@@ -16805,7 +17115,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v128 · 12-30 17:52';
+        var K = 'lqLastBuild', cur = 'v129 · 12-30 20:30';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -16821,7 +17131,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v128';
+    var MY = 'v129';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
