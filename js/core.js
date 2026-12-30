@@ -1146,8 +1146,11 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             const td = new Date(msg.timestamp);
             if (!isNaN(td.getTime())) svTime = pad2(td.getHours()) + ':' + pad2(td.getMinutes());
         }
-        const dMin = Math.max(1, Math.round(((settings && settings.surveyDelayMin) || 3000) / 1000));
-        const dMax = Math.max(dMin, Math.round(((settings && settings.surveyDelayMax) || 7000) / 1000));
+        const svFollow = !(settings && settings.surveyFollowReply === false);
+        const svMinMs = svFollow ? ((settings && settings.replyDelayMin) || 3000) : ((settings && settings.surveyDelayMin) || 3000);
+        const svMaxMs = svFollow ? ((settings && settings.replyDelayMax) || 7000) : ((settings && settings.surveyDelayMax) || 7000);
+        const dMin = Math.max(1, Math.round(svMinMs / 1000));
+        const dMax = Math.max(dMin, Math.round(svMaxMs / 1000));
         let svHtml = '<div class="lq-survey-hd"><b>问卷 · ' + (msg.surveyQuestion || '') + '</b>' +
                      (svTime ? '<span>' + svTime + '</span>' : '') + '</div>' +
                      '<div class="lq-survey-sub">' + (multi ? '可多选 · ' : '') +

@@ -704,10 +704,22 @@ body{
   background-color: var(--primary-bg, transparent);
   border: 1px solid var(--border-color);
   border-radius: 7px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* 问卷内容多、键盘又弹起来时让表单自己滚，输入框不被遮住 */
+#lq2SvMask .lq-form{
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 .lq-form input:focus{
   outline: none;
   border-color: var(--accent-color);
+}
+.lq-form input:focus-visible{
+  outline: none !important;
 }
 .lq-form-btns{
   display: flex;
