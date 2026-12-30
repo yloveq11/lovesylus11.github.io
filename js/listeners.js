@@ -410,8 +410,11 @@ fileInput.addEventListener('change', function(e) {
             });
 
             DOMElements.themeToggle.addEventListener('click', () => {
-                settings.isDarkMode = !settings.isDarkMode; throttledSaveData(); updateUI(); showNotification(`已切换到${settings.isDarkMode ? '夜': '昼'}模式`,
-                    'success');
+                /* 主题美化：先回桌面，再打开主题 App 页 */
+                if (window.loveqShowDesk) window.loveqShowDesk();
+                setTimeout(function () {
+                    if (window.lqOpenPage) window.lqOpenPage('theme');
+                }, 240);
             });
             DOMElements.settingsModal.settingsBtn.addEventListener('click', () => {
                 showModal(DOMElements.settingsModal.modal);
@@ -442,13 +445,16 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
         '#read-receipts-toggle': { prop: 'readReceiptsEnabled', name: '已读回执' },
         '#typing-indicator-toggle': { prop: 'typingIndicatorEnabled', name: '正在输入' },
         '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
-        '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' }
+        '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' },
+        '#money-random-toggle': { prop: 'moneyRandomEnabled', name: '随机红包' }
     };
     for (const [selector, { prop }] of Object.entries(toggleSyncMap)) {
         const el = document.querySelector(selector);
-        const val = prop === 'emojiMixEnabled' ? (settings[prop] !== false) : !!settings[prop];
+        const val = (prop === 'emojiMixEnabled' || prop === 'moneyRandomEnabled') ? (settings[prop] !== false) : !!settings[prop];
         if (el) el.classList.toggle('active', val);
     }
+    const _moneyThanksEl = document.getElementById('money-thanks-input');
+    if (_moneyThanksEl) _moneyThanksEl.value = settings.moneyThanksText || '';
     const svSlider = document.getElementById('sound-volume-slider');
     const svVal = document.getElementById('sound-volume-value');
     if (svSlider) { svSlider.value = Math.round((settings.soundVolume || 0.15) * 100); if (svVal) svVal.textContent = svSlider.value + '%'; }
@@ -1068,7 +1074,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 '#typing-indicator-toggle': {
                     prop: 'typingIndicatorEnabled', name: '正在输入'},
                     '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
-                    '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' }
+                    '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' },
+                    '#money-random-toggle': { prop: 'moneyRandomEnabled', name: '随机红包/转账' }
 };
 
             for (const [selector, {
@@ -1077,18 +1084,30 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 const element = document.querySelector(selector);
                 if (!element) continue;
 
-                const _initVal = prop === 'emojiMixEnabled' ? (settings[prop] !== false) : !!settings[prop];
+                const _trueByDefault = (prop === 'emojiMixEnabled' || prop === 'moneyRandomEnabled');
+                const _initVal = _trueByDefault ? (settings[prop] !== false) : !!settings[prop];
                 element.classList.toggle('active', _initVal);
 
                 element.addEventListener('click', () => {
-                    if (prop === 'emojiMixEnabled' && settings[prop] === undefined) settings[prop] = true;
+                    if (_trueByDefault && settings[prop] === undefined) settings[prop] = true;
                     settings[prop] = !settings[prop];
                     throttledSaveData();
                     updateUI();
                     element.classList.toggle('active', !!settings[prop]);
-                    if (prop !== 'soundEnabled') renderMessages(true);
+                    if (prop !== 'soundEnabled' && prop !== 'moneyRandomEnabled') renderMessages(true);
                     showNotification(`${name}已${settings[prop] ? '开启': '关闭'}`, 'success');
                 });
+            }
+
+            const _moneyThanksInput = document.getElementById('money-thanks-input');
+            if (_moneyThanksInput && !_moneyThanksInput._lqBound) {
+                _moneyThanksInput._lqBound = 1;
+                const _saveMoneyThanks = () => {
+                    settings.moneyThanksText = String(_moneyThanksInput.value || '').replace(/\s+$/g, '');
+                    throttledSaveData();
+                };
+                _moneyThanksInput.addEventListener('change', _saveMoneyThanks);
+                _moneyThanksInput.addEventListener('blur', _saveMoneyThanks);
             }
 
             const soundVolSlider = document.getElementById('sound-volume-slider');

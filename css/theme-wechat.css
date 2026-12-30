@@ -1,0 +1,521 @@
+/* ============================================================
+   loveq · 主题皮肤：微信毛玻璃（iOS WeChat 风）
+   只作用于 html[data-lq-skin="wechat"]，切回默认主题即完全失效。
+   另含「主题美化」App 页的卡片样式（.lq-th-*），始终可用。
+   ============================================================ */
+
+/* ---------------- 主题变量 ---------------- */
+html[data-lq-skin="wechat"] {
+  --primary-bg: #ededed !important;
+  --primary-bg-rgb: 237, 237, 237 !important;
+  --secondary-bg: #ffffff !important;
+  --secondary-bg-rgb: 255, 255, 255 !important;
+  --text-primary: #191919 !important;
+  --text-secondary: #8b8f96 !important;
+  --border-color: rgba(60, 60, 67, 0.13) !important;
+  --message-sent-bg: #95ec69 !important;
+  --message-sent-text: #111111 !important;
+  --message-received-bg: rgba(255, 255, 255, 0.88) !important;
+  --message-received-text: #191919 !important;
+  --header-bg: rgba(247, 247, 249, 0.78) !important;
+  --input-area-bg: rgba(247, 247, 249, 0.82) !important;
+  --send-btn-bg: #07c160 !important;
+  --accent-color: #07c160 !important;
+  --accent-color-rgb: 7, 193, 96 !important;
+  --toolbar-btn-bg: rgba(120, 128, 142, 0.10) !important;
+  --toolbar-btn-color: #5f6368 !important;
+  color-scheme: light;
+}
+
+/* 聊天页底色：浅灰 + 柔光斑，毛玻璃透出来才有层次 */
+html[data-lq-skin="wechat"] body::before {
+  background-color: #ededed;
+  background-image:
+    radial-gradient(58% 42% at 12% 2%, rgba(203, 238, 216, 0.55) 0%, rgba(203, 238, 216, 0) 68%),
+    radial-gradient(52% 38% at 92% 8%, rgba(206, 224, 250, 0.50) 0%, rgba(206, 224, 250, 0) 70%),
+    radial-gradient(70% 40% at 50% 105%, rgba(255, 232, 210, 0.38) 0%, rgba(255, 232, 210, 0) 70%),
+    linear-gradient(180deg, #f0f1f2 0%, #e9eaec 100%);
+  background-size: cover;
+}
+
+/* ---------------- 顶栏：毛玻璃 ---------------- */
+html[data-lq-skin="wechat"] .header {
+  background-color: rgba(247, 247, 249, 0.78) !important;
+  opacity: 1 !important;
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.16) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow: none !important;
+}
+html[data-lq-skin="wechat"] .header .username,
+html[data-lq-skin="wechat"] .header #partner-name {
+  display: block !important;
+  color: #111111 !important;
+  font-weight: 600 !important;
+}
+html[data-lq-skin="wechat"] .header .status {
+  color: #6f747d !important;
+}
+html[data-lq-skin="wechat"] .header .action-btn,
+html[data-lq-skin="wechat"] .header-actions .action-btn {
+  color: #3a3d42 !important;
+}
+
+/* ---------------- 气泡 ---------------- */
+html[data-lq-skin="wechat"] .message-sent {
+  background: #95ec69 !important;
+  color: #111111 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-lq-skin="wechat"] .message-received {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #191919 !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.10) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 1px 4px rgba(30, 40, 60, 0.05) !important;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+html[data-lq-skin="wechat"] .message-meta,
+html[data-lq-skin="wechat"] .timestamp,
+html[data-lq-skin="wechat"] .read-receipt {
+  color: #8b8f96 !important;
+  text-shadow: none !important;
+}
+html[data-lq-skin="wechat"] .message-avatar,
+html[data-lq-skin="wechat"] .message-avatar img {
+  border-radius: 8px !important;
+}
+
+/* 通话记录气泡：同款毛玻璃卡片 */
+html[data-lq-skin="wechat"] .call-event-pill {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.12) !important;
+  box-shadow: 0 2px 10px rgba(30, 40, 60, 0.06) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  color: #3a3d42 !important;
+}
+html[data-lq-skin="wechat"] .call-event-badge {
+  background: rgba(7, 193, 96, 0.12) !important;
+  color: #07a854 !important;
+}
+html[data-lq-skin="wechat"] .call-event-pill--rejected .call-event-badge {
+  background: rgba(255, 80, 80, 0.12) !important;
+  color: #c25656 !important;
+}
+
+/* 语音气泡跟着主题走 */
+html[data-lq-skin="wechat"] .lq-voice-row.is-me .lq-voice-bubble {
+  background: #95ec69 !important;
+  color: #111 !important;
+}
+html[data-lq-skin="wechat"] .lq-voice-row.is-them .lq-voice-bubble {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #191919 !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.10) !important;
+}
+
+/* 问卷卡片：圆角收一点，跟气泡呼应 */
+html[data-lq-skin="wechat"] .lq-survey {
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.10) !important;
+  box-shadow: 0 2px 10px rgba(30, 40, 60, 0.05) !important;
+}
+
+/* ---------------- 输入区：毛玻璃 ---------------- */
+html[data-lq-skin="wechat"] .input-area-wrapper {
+  background: rgba(247, 247, 249, 0.82) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow: 0 -0.5px 0 rgba(60, 60, 67, 0.14);
+}
+html[data-lq-skin="wechat"] .input-area {
+  border-top: none !important;
+  background: transparent !important;
+}
+html[data-lq-skin="wechat"] .message-input {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.10) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.03) !important;
+  color: #191919 !important;
+}
+html[data-lq-skin="wechat"] .message-input:focus {
+  border-color: rgba(7, 193, 96, 0.55) !important;
+}
+html[data-lq-skin="wechat"] .input-area .toolbar-btn,
+html[data-lq-skin="wechat"] .input-area .input-btn {
+  color: #4a4d52 !important;
+}
+html[data-lq-skin="wechat"] .input-area .send-btn {
+  background: #07c160 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(7, 160, 80, 0.25) !important;
+}
+html[data-lq-skin="wechat"] .input-area .send-btn:active {
+  background: #06ad56 !important;
+}
+html[data-lq-skin="wechat"] .batch-preview,
+html[data-lq-skin="wechat"] #reply-preview-container > div {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ---------------- 桌面上的一点微信味 ---------------- */
+html[data-lq-skin="wechat"] #loveq-desk-layer[data-wall="frost"] .lq-phone {
+  background:
+    radial-gradient(58% 42% at 12% 2%, rgba(203, 238, 216, 0.75) 0%, rgba(203, 238, 216, 0) 68%),
+    radial-gradient(52% 38% at 92% 8%, rgba(206, 224, 250, 0.68) 0%, rgba(206, 224, 250, 0) 70%),
+    radial-gradient(70% 42% at 50% 108%, rgba(255, 232, 210, 0.55) 0%, rgba(255, 232, 210, 0) 70%),
+    linear-gradient(172deg, #eff1f3 0%, #e7eaee 100%) !important;
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer[data-wall="frost"] .lq-dock,
+html[data-lq-skin="wechat"] #loveq-desk-layer[data-wall="custom"] .lq-dock {
+  background: rgba(255, 255, 255, 0.58) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.72);
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer:not([data-wall="night"]) .lq-app {
+  color: #2b2e33;
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-wg {
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: 0 8px 26px rgba(50, 60, 80, 0.10), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
+}
+
+/* ---------------- App 页：iOS 式灰底 + 毛玻璃导航 ---------------- */
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-appview {
+  background: #ededed;
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-av-bar {
+  background: rgba(247, 247, 249, 0.80);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.14);
+  position: relative;
+  z-index: 3;
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-av-title {
+  color: #111111;
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-av-back,
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-av-act {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 6px rgba(50, 60, 80, 0.10);
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-appview .modal.lq-in-app,
+html[data-lq-skin="wechat"] #loveq-desk-layer .lq-appview .modal.lq-in-app .modal-content {
+  background: #ededed !important;
+}
+html[data-lq-skin="wechat"] #loveq-desk-layer .cl-row,
+html[data-lq-skin="wechat"] #loveq-desk-layer .cl-sbox,
+html[data-lq-skin="wechat"] #loveq-desk-layer .dt-row,
+html[data-lq-skin="wechat"] #loveq-desk-layer .dt-form,
+html[data-lq-skin="wechat"] #loveq-desk-layer .gp-row,
+html[data-lq-skin="wechat"] #loveq-desk-layer .gp-card {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.10) !important;
+  box-shadow: 0 3px 14px rgba(40, 50, 70, 0.05) !important;
+}
+
+/* 弹窗也走毛玻璃 */
+html[data-lq-skin="wechat"] .modal .modal-content {
+  background: rgba(252, 252, 253, 0.94);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid rgba(60, 60, 67, 0.10);
+}
+
+/* ============================================================
+   主题美化 App（不依赖皮肤，任何主题下都好看）
+   ============================================================ */
+#loveq-desk-layer .lq-th-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0 28px;
+}
+#loveq-desk-layer .lq-th-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 20px 18px 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #0bd06c 0%, #07b45c 52%, #078f63 100%);
+  box-shadow: 0 14px 30px rgba(7, 160, 88, 0.26);
+}
+#loveq-desk-layer .lq-th-hero-t {
+  position: relative;
+  z-index: 2;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+#loveq-desk-layer .lq-th-hero-s {
+  position: relative;
+  z-index: 2;
+  margin-top: 5px;
+  font-size: 12px;
+  opacity: 0.82;
+  letter-spacing: 0.04em;
+}
+#loveq-desk-layer .lq-th-now {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 0.5px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#loveq-desk-layer .lq-th-now b { font-weight: 700; }
+#loveq-desk-layer .lq-th-hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(2px);
+}
+#loveq-desk-layer .lq-th-hero-orb.a {
+  width: 150px; height: 150px; right: -44px; top: -58px;
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.02) 70%);
+}
+#loveq-desk-layer .lq-th-hero-orb.b {
+  width: 110px; height: 110px; right: 34px; bottom: -64px;
+  background: radial-gradient(circle at 36% 36%, rgba(167, 255, 205, 0.4), rgba(167, 255, 205, 0.02) 72%);
+}
+#loveq-desk-layer .lq-th-sec {
+  font-size: 11.5px;
+  color: #8a8fa2;
+  letter-spacing: 0.10em;
+  margin: 10px 4px 0;
+}
+#loveq-desk-layer .lq-th-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+#loveq-desk-layer .lq-th-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 4px 16px rgba(70, 86, 120, 0.07);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+#loveq-desk-layer .lq-th-card:active { transform: scale(0.985); }
+#loveq-desk-layer .lq-th-card.on {
+  border-color: #07c160;
+  box-shadow: 0 0 0 1px #07c160 inset, 0 10px 24px rgba(7, 193, 96, 0.16);
+}
+#loveq-desk-layer .lq-th-prev {
+  flex: 0 0 auto;
+  width: 66px;
+  height: 92px;
+  border-radius: 12px;
+  padding: 5px;
+  display: flex;
+  background: linear-gradient(160deg, #dfe4ec, #cfd6e2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+#loveq-desk-layer .lq-th-mini {
+  position: relative;
+  flex: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #eef1f8;
+}
+#loveq-desk-layer .lq-th-mini .m-top {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.10);
+}
+#loveq-desk-layer .lq-th-mini .m-top::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 6px;
+  width: 22px; height: 3px;
+  margin-left: -11px;
+  border-radius: 2px;
+  background: rgba(60, 64, 74, 0.55);
+}
+#loveq-desk-layer .lq-th-mini .m-b1,
+#loveq-desk-layer .lq-th-mini .m-b2 {
+  position: absolute;
+  height: 9px;
+  border-radius: 3px;
+}
+#loveq-desk-layer .lq-th-mini .m-b1 {
+  left: 7px; top: 24px; width: 30px;
+  background: #ffffff;
+  box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.08);
+}
+#loveq-desk-layer .lq-th-mini .m-b2 {
+  right: 7px; top: 40px; width: 26px;
+  background: #d8c3a5;
+}
+#loveq-desk-layer .lq-th-mini .m-b3 {
+  position: absolute;
+  left: 7px; top: 56px; width: 22px; height: 9px;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.08);
+}
+#loveq-desk-layer .lq-th-mini .m-in {
+  position: absolute;
+  left: 4px; right: 4px; bottom: 4px;
+  height: 11px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 0.5px rgba(60, 60, 67, 0.12);
+}
+#loveq-desk-layer .lq-th-prev.is-wechat {
+  background: linear-gradient(160deg, #cfe8d8, #a9d4bb);
+}
+#loveq-desk-layer .lq-th-prev.is-wechat .lq-th-mini {
+  background: #ededed;
+}
+#loveq-desk-layer .lq-th-prev.is-wechat .m-top {
+  background: rgba(247, 247, 249, 0.82);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+#loveq-desk-layer .lq-th-prev.is-wechat .m-b1 {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0.5px 1.5px rgba(60, 60, 67, 0.12);
+}
+#loveq-desk-layer .lq-th-prev.is-wechat .m-b2 {
+  background: #95ec69;
+}
+#loveq-desk-layer .lq-th-prev.is-wechat .m-b3 {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0.5px 1.5px rgba(60, 60, 67, 0.12);
+}
+#loveq-desk-layer .lq-th-prev.is-wechat .m-in {
+  background: rgba(255, 255, 255, 0.86);
+}
+#loveq-desk-layer .lq-th-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#loveq-desk-layer .lq-th-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2f333a;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#loveq-desk-layer .lq-th-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #07a854;
+  background: rgba(7, 193, 96, 0.10);
+  border-radius: 999px;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+}
+#loveq-desk-layer .lq-th-desc {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #8a8fa2;
+}
+#loveq-desk-layer .lq-th-check {
+  flex: 0 0 auto;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  background: #07c160;
+  box-shadow: 0 2px 8px rgba(7, 193, 96, 0.32);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.18s, transform 0.18s;
+}
+#loveq-desk-layer .lq-th-card.on .lq-th-check {
+  opacity: 1;
+  transform: scale(1);
+}
+#loveq-desk-layer .lq-th-soon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 14px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(120, 130, 150, 0.30);
+  background: rgba(255, 255, 255, 0.46);
+  color: #8a8fa2;
+}
+#loveq-desk-layer .lq-th-soon-ic {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #8c93a5;
+  background: rgba(120, 130, 150, 0.10);
+}
+#loveq-desk-layer .lq-th-soon b {
+  display: block;
+  font-size: 13px;
+  color: #5c6270;
+}
+#loveq-desk-layer .lq-th-soon small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9aa0ad;
+}
+#loveq-desk-layer .lq-th-tip {
+  margin: 4px 6px 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #9aa0ad;
+  text-align: center;
+}
+
+/* 深色模式下主题页的卡片也看得清 */
+html[data-theme="dark"] #loveq-desk-layer .lq-th-card {
+  background: rgba(38, 41, 48, 0.88);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+html[data-theme="dark"] #loveq-desk-layer .lq-th-name { color: #ececf1; }
+html[data-theme="dark"] #loveq-desk-layer .lq-th-desc { color: #9ea3b0; }
+html[data-theme="dark"] #loveq-desk-layer .lq-th-soon {
+  background: rgba(38, 41, 48, 0.5);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] #loveq-desk-layer .lq-th-soon b { color: #c9ccd6; }
+html[data-theme="dark"] #loveq-desk-layer .lq-th-tip { color: #7f8594; }

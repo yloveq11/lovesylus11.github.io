@@ -421,8 +421,8 @@ const tourSteps = [
     },
     {
         element: '#theme-toggle',
-        title: "🌙 日 / 夜模式切换",
-        content: "这个按钮可以快速<b>切换白天 / 夜晚</b>模式。<br><br>夜晚模式下整体变成深色背景，对眼睛更友好，睡前聊天必备！✨",
+        title: "🎨 主题美化",
+        content: "点这里直达<b>主题美化</b>，一键给小窝换皮肤。<br><br>现在有「默认主题」和「微信毛玻璃」两套，以后还会继续上新；切回默认主题，原来的样子一点都不会变。",
         position: 'bottom',
         onBefore: () => { if (isTourActive) hideModal(DOMElements.settingsModal.modal); }
     },

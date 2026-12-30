@@ -27,6 +27,8 @@
         connectingTimer: null,
         randomCallTimer: null,
         isPartnerCall:   false,
+        startedAt:       null,
+        incomingAt:      null,
     };
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -556,29 +558,35 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
         pill.style.right  = 'auto'; pill.style.bottom = 'auto';
     }
 
-    function sendCallEvent(icon, label, detail) {
+    function sendCallEvent(icon, label, detail, meta) {
         if (typeof window._addCallEvent === 'function') {
-            window._addCallEvent(icon, label, detail);
+            window._addCallEvent(icon, label, detail, meta);
         } else {
             let tries = 0;
             const t = setInterval(() => {
                 if (typeof window._addCallEvent === 'function') {
                     clearInterval(t);
-                    window._addCallEvent(icon, label, detail);
+                    window._addCallEvent(icon, label, detail, meta);
                 }
                 if (++tries > 25) clearInterval(t);
             }, 200);
         }
     }
 
-    function sendCallMsg(dur) {
+    function sendCallMsg(dur, startAt, isPartner) {
         if (dur < 2000) return;
-        sendCallEvent('fa-video', '视频通话已结束', fmt(dur));
+        sendCallEvent('fa-video', '视频通话已结束', fmt(dur), {
+            startAt: startAt || (Date.now() - dur),
+            endAt: Date.now(),
+            from: isPartner ? 'partner' : 'me',
+            durSec: Math.round(dur / 1000)
+        });
     }
 
     function startCall(isPartner) {
         if (!S.enabled) return;
         S.active = true; S.startTime = null; S.elapsed = 0;
+        S.startedAt = Date.now();
         S.minimized = false; S.isPartnerCall = !!isPartner; S.immersive = false;
         document.getElementById('call-window')?.classList.remove('immersive');
 
@@ -616,7 +624,12 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                     getName() + ' 暂时无法接听',
                 ];
                 const lbl = rejectLabels[Math.floor(Math.random() * rejectLabels.length)];
-                sendCallEvent('fa-phone-slash', lbl, null);
+                sendCallEvent('fa-phone-slash', lbl, null, {
+                    startAt: S.startedAt || Date.now(),
+                    endAt: Date.now(),
+                    from: isPartner ? 'partner' : 'me',
+                    durSec: 0
+                });
                 if (typeof showNotification === 'function')
                     showNotification(lbl, 'info', 3000);
             }, rejectDelay);
@@ -634,6 +647,8 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
     function endCall() {
         if (!S.active) return;
         const dur = S.elapsed;
+        const startAt = S.startTime || (Date.now() - dur);
+        const wasPartnerCall = S.isPartnerCall;
         S.active = false; S.startTime = null;
         cancelAnimationFrame(S.timerRAF);
         clearTimeout(S.connectingTimer); clearTimeout(S.incomingTimer);
@@ -652,7 +667,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
 
         localStorage.setItem(KEY_POS,  JSON.stringify(S.pos));
         localStorage.setItem(KEY_SIZE, JSON.stringify(S.size));
-        sendCallMsg(dur);
+        sendCallMsg(dur, startAt, wasPartnerCall);
         if (typeof showNotification === 'function' && dur > 1500)
             showNotification(`通话结束 · ${fmt(dur)}`, 'info', 3000);
         else if (typeof showNotification === 'function' && dur <= 1500 && dur > 0)
@@ -666,6 +681,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
         fillAv('call-inc-avatar'); fillNm('call-inc-name');
         ov.classList.add('visible');
         clearTimeout(S.incomingTimer);
+        S.incomingAt = Date.now();
 
         const autoRejectChance = 0.30;
         if (Math.random() < autoRejectChance) {
@@ -682,14 +698,24 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                     `${myName}暂时无法接听 ${partnerName} 的通话`,
                 ];
                 const label = rejectLabels[Math.floor(Math.random() * rejectLabels.length)];
-                sendCallEvent('fa-phone-slash', label, null);
+                sendCallEvent('fa-phone-slash', label, null, {
+                    startAt: S.incomingAt || Date.now(),
+                    endAt: Date.now(),
+                    from: 'partner',
+                    durSec: 0
+                });
             }, rejectDelay);
         } else {
             S.incomingTimer = setTimeout(() => {
                 if (!ov.classList.contains('visible')) return;
                 ov.classList.remove('visible');
                 const myName = (typeof settings !== 'undefined' && settings.myName) || '我';
-                sendCallEvent('fa-phone-slash', `${myName}未接听 ${getName()} 的来电`, null);
+                sendCallEvent('fa-phone-slash', `${myName}未接听 ${getName()} 的来电`, null, {
+                    startAt: S.incomingAt || Date.now(),
+                    endAt: Date.now(),
+                    from: 'partner',
+                    durSec: 0
+                });
             }, 22000);
         }
     }
@@ -831,7 +857,12 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
             document.getElementById('call-incoming-overlay')?.classList.remove('visible');
             clearTimeout(S.incomingTimer);
             const myName = (typeof settings !== 'undefined' && settings.myName) || '我';
-            sendCallEvent('fa-phone-slash', `${myName}拒绝了 ${getName()} 的通话`, null);
+            sendCallEvent('fa-phone-slash', `${myName}拒绝了 ${getName()} 的通话`, null, {
+                startAt: S.incomingAt || Date.now(),
+                endAt: Date.now(),
+                from: 'partner',
+                durSec: 0
+            });
         });
         document.getElementById('call-inc-accept')?.addEventListener('click', () => {
             document.getElementById('call-incoming-overlay')?.classList.remove('visible');

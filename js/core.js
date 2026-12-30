@@ -193,6 +193,8 @@ autoSendInterval: 5,
         soundVolume: 0.15,
         bottomCollapseMode: false,
         emojiMixEnabled: true,
+        moneyRandomEnabled: true,
+        moneyThanksText: '',
         envReplyChance: 100,
         envReplyMinH: 10,
         envReplyMaxH: 24
@@ -862,7 +864,7 @@ function manageAutoSendTimer() {
             }
 
             DOMElements.html.setAttribute('data-theme', settings.isDarkMode ? 'dark': 'light');
-            DOMElements.themeToggle.innerHTML = settings.isDarkMode ? '<i class="fas fa-sun"></i>': '<i class="fas fa-moon"></i>';
+            DOMElements.themeToggle.innerHTML = '<i class="fas fa-palette"></i>';
             DOMElements.partner.name.textContent = settings.partnerName;
             DOMElements.me.name.textContent = settings.myName;
             DOMElements.partner.status.textContent = settings.partnerStatus || '在线';
@@ -903,12 +905,13 @@ function manageAutoSendTimer() {
                 '#typing-indicator-toggle': 'typingIndicatorEnabled',
                 '#read-no-reply-toggle': 'allowReadNoReply',
                 '#emoji-mix-toggle': 'emojiMixEnabled',
+                '#money-random-toggle': 'moneyRandomEnabled',
                 '#auto-send-toggle': 'autoSendEnabled'
             };
             for (const [sel, prop] of Object.entries(_pillSyncMap)) {
                 const el = document.querySelector(sel);
                 if (el) {
-                    const val = prop === 'emojiMixEnabled' ? (settings[prop] !== false) : !!settings[prop];
+                    const val = (prop === 'emojiMixEnabled' || prop === 'moneyRandomEnabled') ? (settings[prop] !== false) : !!settings[prop];
                     el.classList.toggle('active', val);
                 }
             }
@@ -960,6 +963,37 @@ function manageAutoSendTimer() {
             }
         };
 
+function lqCopyAvatarInfo(mine) {
+    let html = '<i class="fas fa-user"></i>';
+    let shape = 'circle';
+    let frame = null;
+    try {
+        const avatarElement = mine ? DOMElements.me.avatar : DOMElements.partner.avatar;
+        shape = mine ? (settings.myAvatarShape || 'circle') : (settings.partnerAvatarShape || 'circle');
+        frame = mine ? settings.myAvatarFrame : settings.partnerAvatarFrame;
+        if (avatarElement && String(avatarElement.innerHTML || '').trim()) html = avatarElement.innerHTML;
+    } catch (e) {}
+    return { html: html, shape: shape, frame: frame };
+}
+
+window.lqPlayVoice = function (el) {
+    try {
+        const id = el.getAttribute('data-id');
+        const list = (typeof messages !== 'undefined' && Array.isArray(messages)) ? messages : [];
+        const msg = list.find(m => String(m.id) === String(id));
+        if (!msg || !msg.voiceData) return;
+        if (window.__lqVoiceAudio) { try { window.__lqVoiceAudio.pause(); } catch (e) {} }
+        document.querySelectorAll('.lq-voice-bubble.playing').forEach(b => b.classList.remove('playing'));
+        const audio = new Audio(msg.voiceData);
+        window.__lqVoiceAudio = audio;
+        el.classList.add('playing');
+        audio.onended = function () { el.classList.remove('playing'); };
+        audio.onerror = function () { el.classList.remove('playing'); };
+        const p = audio.play();
+        if (p && p.catch) p.catch(function () { el.classList.remove('playing'); });
+    } catch (e) {}
+};
+
 function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     const fragment = new DocumentFragment();
     const messageDate = new Date(msg.timestamp).toDateString();
@@ -996,9 +1030,46 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const icon = msg.callIcon || 'fa-video';
         const isRejected = icon === 'fa-phone-slash';
         const colorClass = isRejected ? 'call-event-pill--rejected' : 'call-event-pill--ended';
-        const detail = msg.callDetail ? `<span class="call-event-detail">${msg.callDetail}</span>` : '';
-        callEvDiv.innerHTML = `<div class="call-event-pill ${colorClass}"><i class="fas ${icon} call-event-icon"></i><span class="call-event-label">${msg.text.replace(/ · .*/, '')}</span>${detail}<button class="call-event-delete" title="删除" onclick="(function(btn){const id=btn.closest('[data-id]').dataset.id;const idx=messages.findIndex(m=>String(m.id)===String(id));if(idx>-1){messages.splice(idx,1);renderMessages();throttledSaveData();}})(this)"><i class="fas fa-times"></i></button></div>`;
+        const pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        const hhmm = function (d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+        let timeLine = '';
+        try {
+            if (msg.callStartAt || msg.callEndAt) {
+                const sd = new Date(msg.callStartAt || msg.timestamp);
+                const ed = new Date(msg.callEndAt || msg.timestamp);
+                timeLine = isRejected ? (hhmm(sd) + ' · 未接通') : (hhmm(sd) + '–' + hhmm(ed));
+            }
+        } catch (e) {}
+        const subParts = [];
+        if (msg.callDetail) subParts.push(msg.callDetail);
+        if (timeLine) subParts.push(timeLine);
+        const sub = subParts.length ? `<span class="call-event-sub">${subParts.join(' · ')}</span>` : '';
+        callEvDiv.innerHTML = `<div class="call-event-pill ${colorClass}"><span class="call-event-badge"><i class="fas ${icon}"></i></span><span class="call-event-body"><span class="call-event-label">${msg.text.replace(/ · .*/, '')}</span>${sub}</span><button class="call-event-delete" title="删除" onclick="(function(btn){const id=btn.closest('[data-id]').dataset.id;const idx=messages.findIndex(m=>String(m.id)===String(id));if(idx>-1){messages.splice(idx,1);renderMessages();throttledSaveData();}})(this)"><i class="fas fa-times"></i></button></div>`;
         fragment.appendChild(callEvDiv);
+        lastSenderRef.current = 'system';
+        return fragment;
+    }
+
+    /* ---- 语音（微信式气泡） ---- */
+    if (msg.type === 'lq-voice') {
+        const mine = msg.sender === 'user';
+        const av = lqCopyAvatarInfo(mine);
+        const dur = Math.max(1, Math.round(Number(msg.voiceDur) || 0));
+        const width = Math.min(216, 76 + Math.min(60, dur) * 2.4);
+        const row = document.createElement('div');
+        row.className = 'lq-voice-row' + (mine ? ' is-me' : ' is-them');
+        row.dataset.id = msg.id;
+        const bubble = '<div class="lq-voice-bubble" style="width:' + width + 'px" data-id="' + msg.id + '" onclick="window.lqPlayVoice&&window.lqPlayVoice(this)">' +
+            '<span class="lq-voice-wave"><i></i><i></i><i></i></span>' +
+            '<span class="lq-voice-dur">' + dur + '"</span>' +
+        '</div>';
+        const avatar = '<div class="lq-voice-avatar' + (av.shape && av.shape !== 'none' ? ' shape-' + av.shape : '') + '">' + av.html + '</div>';
+        row.innerHTML = mine ? (bubble + avatar) : (avatar + bubble);
+        try {
+            const avBox = row.querySelector('.lq-voice-avatar');
+            if (avBox && typeof applyAvatarFrame === 'function') applyAvatarFrame(avBox, av.frame);
+        } catch (e) {}
+        fragment.appendChild(row);
         lastSenderRef.current = 'system';
         return fragment;
     }
@@ -1012,14 +1083,8 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         row.className = 'lq-mcard-row' + (mine ? '' : ' is-them');
         row.dataset.id = msg.id;
 
-        let avSrc = '';
-        try {
-            const sel = mine ? '#my-avatar img'
-                             : '#partner-avatar img, .partner-avatar img, .message-avatar img';
-            const avImg = document.querySelector(sel);
-            if (avImg && avImg.src) avSrc = avImg.src;
-        } catch (e) {}
-        const avHtml = avSrc ? '<img src="' + avSrc + '" alt="">' : '<i class="fas fa-user"></i>';
+        const av = lqCopyAvatarInfo(mine);
+        const avHtml = av.html;
 
         const note = (msg.moneyNote || '').trim();
         const amt = msg.moneyAmount || '0.00';
@@ -1042,7 +1107,12 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 '</div>' +
                 '<div class="lq-mcard-foot">' + (isRP ? '微信红包' : '转账') + '</div>' +
             '</div>' +
-            '<div class="lq-mcard-avatar">' + avHtml + '</div>';
+            '<div class="lq-mcard-avatar' + (av.shape && av.shape !== 'none' ? ' shape-' + av.shape : '') + '">' + avHtml + '</div>';
+
+        try {
+            const avBox = row.querySelector('.lq-mcard-avatar');
+            if (avBox && typeof applyAvatarFrame === 'function') applyAvatarFrame(avBox, av.frame);
+        } catch (e) {}
 
         const cardEl = row.querySelector('.lq-mcard');
         if (cardEl && !mine) {
@@ -1068,7 +1138,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const ans = Array.isArray(msg.surveyAnswer) ? msg.surveyAnswer : [];
         const mine = Array.isArray(msg.surveyPicked) ? msg.surveyPicked : (typeof msg.surveyPicked === 'number' ? [msg.surveyPicked] : []);
         const svDiv = document.createElement('div');
-        svDiv.className = 'lq-survey';
+        svDiv.className = 'lq-survey' + (msg.surveyYesNo && opts.length === 2 ? ' is-yn' : '');
         svDiv.dataset.id = msg.id;
         const pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
         let svTime = '';
@@ -1415,7 +1485,8 @@ const addMessage = (message) => {
     throttledSaveData();
 };
 
-        window._addCallEvent = (icon, label, detail) => {
+        window._addCallEvent = (icon, label, detail, meta) => {
+            const m = meta || {};
             addMessage({
                 id: Date.now() + Math.random(),
                 sender: 'system',
@@ -1425,6 +1496,10 @@ const addMessage = (message) => {
                 type: 'call-event',
                 callIcon: icon || 'fa-video',
                 callDetail: detail || null,
+                callStartAt: m.startAt || Date.now(),
+                callEndAt: m.endAt || Date.now(),
+                callFrom: m.from || '',
+                callDurSec: (typeof m.durSec === 'number') ? m.durSec : null,
                 favorited: false,
                 note: null,
             });

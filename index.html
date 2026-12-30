@@ -64,7 +64,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=70">
+    <link rel="stylesheet" href="css/skin-paper.css?v=71">
+    <link rel="stylesheet" href="css/theme-wechat.css?v=1">
+    <script>
+    /* 主题皮肤：尽早应用，避免先闪一下默认样式 */
+    (function () {
+        try {
+            var skin = localStorage.getItem('q2_theme_skin') || 'default';
+            if (skin === 'wechat') {
+                document.documentElement.setAttribute('data-lq-skin', 'wechat');
+                var m = document.querySelector('meta[name="theme-color"]');
+                if (m) m.setAttribute('content', '#ededed');
+            }
+        } catch (e) {}
+    })();
+    </script>
 
     <style id="css-live-preview-style">
 </style>
@@ -671,19 +685,39 @@
         }
         #loveq-desk-layer .cl-row{
             display:flex; align-items:center; gap:11px;
-            padding:11px 13px; border-radius:14px; margin-bottom:7px;
+            padding:12px 14px; border-radius:15px; margin-bottom:8px;
             background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.9);
+            box-shadow:0 3px 12px rgba(70,86,120,.05);
         }
+        #loveq-desk-layer .cl-row.is-miss{ background:rgba(250,250,253,.74); }
         #loveq-desk-layer .cl-ico{
-            width:33px;height:33px;border-radius:50%; flex:0 0 auto;
+            width:36px;height:36px;border-radius:50%; flex:0 0 auto;
             display:flex;align-items:center;justify-content:center;
-            font-size:15px; color:#fff; background:#7e8aa6;
+            font-size:14px; color:#fff; background:#7e8aa6;
+            box-shadow:0 3px 9px rgba(90,108,140,.22);
         }
-        #loveq-desk-layer .cl-ico.miss{ background:#9ca8be; }
+        #loveq-desk-layer .cl-ico.miss{ background:#9ca8be; box-shadow:0 3px 9px rgba(120,132,152,.18); }
         #loveq-desk-layer .cl-mid{ flex:1; min-width:0; }
-        #loveq-desk-layer .cl-nm{ font-size:13.5px; color:#3d404d; font-weight:600; }
-        #loveq-desk-layer .cl-sub{ font-size:11.5px; color:#8a8fa2; margin-top:2px; }
-        #loveq-desk-layer .cl-dur{ font-size:12px; color:#7c8093; }
+        #loveq-desk-layer .cl-top{
+            display:flex; align-items:center; justify-content:space-between; gap:8px;
+        }
+        #loveq-desk-layer .cl-nm{
+            font-size:13.5px; color:#3d404d; font-weight:600;
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+        }
+        #loveq-desk-layer .cl-sub{
+            display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+            font-size:11px; color:#8a8fa2; margin-top:4px; letter-spacing:.01em;
+        }
+        #loveq-desk-layer .cl-sub i{ font-size:10px; opacity:.8; }
+        #loveq-desk-layer .cl-dur{
+            flex:0 0 auto; font-size:11px; font-weight:600; color:#5f7fa8;
+            background:rgba(122,167,217,.14); border-radius:999px; padding:2px 8px;
+            font-variant-numeric:tabular-nums;
+        }
+        #loveq-desk-layer .cl-dur.is-miss{
+            color:#a06a6a; background:rgba(190,120,120,.12);
+        }
         #loveq-desk-layer .cl-empty{
             padding:60px 20px; text-align:center; color:#8a8fa2; font-size:13px; line-height:2;
         }
@@ -725,6 +759,25 @@
         }
         #loveq-desk-layer .dt-go.on{
             background:rgba(122,167,217,.92); color:#fff; cursor:default;
+        }
+        #loveq-desk-layer .dt-acts{
+            flex:0 0 auto; display:flex; flex-direction:column; gap:4px;
+        }
+        #loveq-desk-layer .dt-op{
+            width:26px;height:21px;border:0;border-radius:6px;
+            display:flex;align-items:center;justify-content:center;
+            font-size:9.5px; color:#7c8496; background:rgba(120,130,150,.10);
+            cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent;
+        }
+        #loveq-desk-layer .dt-op:active{ opacity:.55; }
+        #loveq-desk-layer .dt-op.del{ color:#b06a6a; background:rgba(190,120,120,.10); }
+        #loveq-desk-layer .dt-op.del.confirm{
+            color:#fff; background:#d05c5c; animation:lqDtShake .28s ease;
+        }
+        @keyframes lqDtShake{
+            0%,100%{ transform:translateX(0); }
+            25%{ transform:translateX(-2px); }
+            75%{ transform:translateX(2px); }
         }
         #loveq-desk-layer .dt-form{
             padding:15px 15px 13px; border-radius:16px; margin-bottom:10px;
@@ -2043,7 +2096,7 @@
             else { clickId('daily-greeting-btn'); }
         },
         sessions: function () { clickId('session-manager-btn'); },
-        theme: function () { clickId('theme-toggle'); },
+        theme: function () { lqOpenPage('theme'); },
         setting: function () { lqOpenPage('settings'); },
         moments: function () { lqOpenPage('moments'); },
         letter: function () { lqOpenPage('letter'); }
@@ -2202,7 +2255,7 @@
         }
         if (key === 'tarot' || key === 'call' || key === 'date' ||
             key === 'cards' || key === 'mood' || key === 'group' || key === 'survey' ||
-            key === 'letter' || key === 'settings' || key === 'moments') {
+            key === 'letter' || key === 'settings' || key === 'moments' || key === 'theme') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
         }
         loveqOpenApp(key);
@@ -2663,7 +2716,7 @@
                 radial-gradient(circle at 50% 42%, #20242d 0%, #12151b 38%, #0a0c11 68%, #05070b 100%);
             box-shadow:0 18px 50px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
             display:flex; align-items:center; justify-content:center;
-            animation:lqSpin 22s linear infinite; animation-play-state:paused;
+            animation:lqSpin 26s linear infinite; animation-play-state:running;
             transform:translateZ(0); backface-visibility:hidden; will-change:transform;
         }
         #loveq-desk-layer .lq-ls-disc.spinning{ animation-play-state:running; }
@@ -5702,7 +5755,7 @@
 
                 <button class="lq-app" data-lq="theme" type="button" onclick="window.lqTap&&window.lqTap('theme')">
                     <span class="lq-tile lq-c-theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 4.4a7.6 7.6 0 0 1 0 15.2z" fill="rgba(255,255,255,.55)" stroke="none"/></svg></span>
-                    <span class="lq-label">主题</span>
+                    <span class="lq-label">主题美化</span>
                 </button>
 
                 <button class="lq-app" data-lq="settings" type="button" onclick="window.lqTap&&window.lqTap('settings')">
@@ -6024,7 +6077,7 @@
     var APPS_LIST = [
         ['chat', '传讯'], ['cards', '字卡库'], ['letter', '信封'], ['survey', '问卷'], ['date', '纪念日'],
         ['call', '来电'], ['group', '群聊'], ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'],
-        ['sessions', '会话'], ['theme', '主题'], ['settings', '设置'], ['skin', '装扮'],
+        ['sessions', '会话'], ['theme', '主题美化'], ['settings', '设置'], ['skin', '装扮'],
         ['widget', '小组件'], ['listen', '一起听'], ['moments', '朋友圈']
     ];
 
@@ -6507,6 +6560,7 @@
             APV_ACT.onclick = function () {
                 lqDateFormOpen = true;
                 lqDateNewType = 'anniversary';
+                lqDateEditId = null;
                 renderDateApp();
                 setTimeout(function () {
                     var el = document.getElementById('dtf-name');
@@ -6539,6 +6593,9 @@
         } else if (key === 'settings') {
             APV_TITLE.textContent = '设置';
             renderSettingsApp();
+        } else if (key === 'theme') {
+            APV_TITLE.textContent = '主题美化';
+            renderThemeApp();
         }
         v.setAttribute('aria-hidden', 'false');
         v.classList.add('on');
@@ -7832,7 +7889,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v123 · 12-30 10:41';
+    var LQ_BUILD = 'v124 · 12-30 11:52';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -9162,17 +9219,105 @@
             var sec = lqDurSec(m.callDetail);
             var label = String(m.text || '通话');
             var isMiss = sec <= 0 || /未接听|拒绝|无法接听|正在忙/.test(label);
-            var hh = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
-            html += '<div class="cl-row">' +
-                '<div class="cl-ico' + (isMiss ? ' miss' : '') + '">' + (isMiss ? '✕' : '☏') + '</div>' +
+            var hhmm = function (d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+            var startMs = m.callStartAt ? new Date(m.callStartAt).getTime() : dt.getTime();
+            var endMs = m.callEndAt ? new Date(m.callEndAt).getTime() : (startMs + sec * 1000);
+            if (isNaN(startMs)) startMs = dt.getTime();
+            if (isNaN(endMs) || endMs < startMs) endMs = startMs + sec * 1000;
+            var startTxt = hhmm(new Date(startMs));
+            var endTxt = hhmm(new Date(endMs));
+            html += '<div class="cl-row' + (isMiss ? ' is-miss' : '') + '">' +
+                '<div class="cl-ico' + (isMiss ? ' miss' : '') + '"><i class="fas ' + (isMiss ? 'fa-phone-slash' : 'fa-phone') + '"></i></div>' +
                 '<div class="cl-mid">' +
-                    '<div class="cl-nm">' + label.replace(/ · .*$/, '') + '</div>' +
-                    '<div class="cl-sub">' + hh + '</div>' +
+                    '<div class="cl-top">' +
+                        '<div class="cl-nm">' + label.replace(/ · .*$/, '') + '</div>' +
+                        '<div class="cl-dur' + (isMiss ? ' is-miss' : '') + '">' + (isMiss ? '未接通' : ('共 ' + lqFmtDur(sec))) + '</div>' +
+                    '</div>' +
+                    '<div class="cl-sub">' +
+                        (isMiss
+                            ? ('<i class="far fa-clock"></i>' + startTxt + ' 拨打 · 没接通')
+                            : ('<i class="far fa-clock"></i>' + startTxt + ' 开始 · ' + endTxt + ' 结束 · 通话 ' + lqFmtDur(sec))) +
+                    '</div>' +
                 '</div>' +
-                '<div class="cl-dur">' + (sec > 0 ? lqFmtDur(sec) : '') + '</div>' +
             '</div>';
         }
         APV_BODY.innerHTML = html;
+    }
+
+    /* ---------------- 主题美化 ---------------- */
+    var LQ_SKIN_KEY = 'q2_theme_skin';
+    function lqSkinGet() {
+        try {
+            return localStorage.getItem(LQ_SKIN_KEY) === 'wechat' ? 'wechat' : 'default';
+        } catch (e) { return 'default'; }
+    }
+    function lqApplySkin(id) {
+        id = id === 'wechat' ? 'wechat' : 'default';
+        try { localStorage.setItem(LQ_SKIN_KEY, id); } catch (e) {}
+        var root = document.documentElement;
+        if (id === 'default') root.removeAttribute('data-lq-skin');
+        else root.setAttribute('data-lq-skin', id);
+        try {
+            var mt = document.querySelector('meta[name="theme-color"]');
+            if (mt) mt.setAttribute('content', id === 'wechat' ? '#ededed' : '#e6ebf5');
+        } catch (e) {}
+        try { loveqToast(id === 'wechat' ? '已换上「微信毛玻璃」' : '已切回默认主题'); } catch (e) {}
+        if (typeof APV_KEY !== 'undefined' && APV_KEY === 'theme') renderThemeApp();
+    }
+    window.lqApplySkin = lqApplySkin;
+    window.lqSkinGet = lqSkinGet;
+
+    function lqThCard(id, name, desc, on) {
+        var wechat = id === 'wechat';
+        return '<button type="button" class="lq-th-card' + (on ? ' on' : '') + '" data-skin="' + id + '">' +
+            '<span class="lq-th-prev' + (wechat ? ' is-wechat' : '') + '">' +
+                '<span class="lq-th-mini">' +
+                    '<span class="m-top"></span>' +
+                    '<span class="m-b1"></span>' +
+                    '<span class="m-b2"></span>' +
+                    '<span class="m-b3"></span>' +
+                    '<span class="m-in"></span>' +
+                '</span>' +
+            '</span>' +
+            '<span class="lq-th-info">' +
+                '<span class="lq-th-name">' + name + (wechat ? '<span class="lq-th-tag">新</span>' : '') + '</span>' +
+                '<span class="lq-th-desc">' + desc + '</span>' +
+            '</span>' +
+            '<span class="lq-th-check"><i class="fas fa-check"></i></span>' +
+        '</button>';
+    }
+
+    function renderThemeApp() {
+        if (!APV_BODY) return;
+        var cur = lqSkinGet();
+        var curName = cur === 'wechat' ? '微信毛玻璃' : '默认主题';
+        var html = '<div class="lq-th-wrap">' +
+            '<div class="lq-th-hero">' +
+                '<div class="lq-th-hero-t">主题美化</div>' +
+                '<div class="lq-th-hero-s">挑一个喜欢的样子，整个小窝一起换装</div>' +
+                '<div class="lq-th-hero-orb a"></div><div class="lq-th-hero-orb b"></div>' +
+                '<div class="lq-th-now">当前使用 · <b>' + curName + '</b></div>' +
+            '</div>' +
+            '<div class="lq-th-sec">已上架主题</div>' +
+            '<div class="lq-th-grid">' +
+                lqThCard('default', '默认主题', '原本的排版与配色，切回即恢复', cur === 'default') +
+                lqThCard('wechat', '微信毛玻璃', 'iOS 微信风 · 毛玻璃与绿色气泡', cur === 'wechat') +
+            '</div>' +
+            '<div class="lq-th-sec">更多主题</div>' +
+            '<div class="lq-th-soon">' +
+                '<span class="lq-th-soon-ic"><i class="fas fa-wand-magic-sparkles"></i></span>' +
+                '<span><b>正在制作中</b><small>后面会陆续上架新主题，慢慢来</small></span>' +
+            '</div>' +
+            '<div class="lq-th-tip">切换主题只换样子，不会改动聊天记录、头像和桌面排布。</div>' +
+        '</div>';
+        APV_BODY.innerHTML = html;
+        var cards = APV_BODY.querySelectorAll('[data-skin]');
+        for (var i = 0; i < cards.length; i++) {
+            cards[i].addEventListener('click', function () {
+                var id = this.getAttribute('data-skin');
+                if (id !== lqSkinGet()) lqApplySkin(id);
+            });
+        }
     }
 
     /* ---------------- 纪念日 ---------------- */
@@ -9188,6 +9333,7 @@
     var LQ_ANN_PK = 'q2_ann_primary_v1';
     var lqDateFormOpen = false;
     var lqDateNewType = 'anniversary';
+    var lqDateEditId = null;
 
     function lqAnnArr() {
         return (typeof anniversaries !== 'undefined' && anniversaries) ? anniversaries : [];
@@ -9303,14 +9449,19 @@
     function lqDateFormHTML() {
         var d = new Date();
         var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        var ed = lqDateEditId ? lqAnnFind(lqDateEditId) : null;
+        var nmV = ed ? String(ed.name || '') : '';
+        var ptV = ed ? String(ed.partner || '') : '';
+        var dtV = ed ? String(ed.date || ds) : ds;
+        var typV = ed ? (ed.type === 'countdown' ? 'countdown' : 'anniversary') : lqDateNewType;
         return '<div class="dt-form">' +
-            '<h4>添加纪念日</h4>' +
-            '<label class="dt-f-lab">名称<input id="dtf-name" type="text" maxlength="20" placeholder="例如：在一起"></label>' +
-            '<label class="dt-f-lab">另一个名字（可选）<input id="dtf-partner" type="text" maxlength="12" placeholder="例如：TA 的名字"></label>' +
-            '<label class="dt-f-lab">日期<input id="dtf-date" type="date" value="' + ds + '"></label>' +
+            '<h4>' + (ed ? '编辑纪念日' : '添加纪念日') + '</h4>' +
+            '<label class="dt-f-lab">名称<input id="dtf-name" type="text" maxlength="20" placeholder="例如：在一起" value="' + esc(nmV) + '"></label>' +
+            '<label class="dt-f-lab">另一个名字（可选）<input id="dtf-partner" type="text" maxlength="12" placeholder="例如：TA 的名字" value="' + esc(ptV) + '"></label>' +
+            '<label class="dt-f-lab">日期<input id="dtf-date" type="date" value="' + esc(dtV) + '"></label>' +
             '<div class="dt-f-row">' +
-                '<button type="button" data-ann-type="anniversary" class="' + (lqDateNewType === 'anniversary' ? 'on' : '') + '">纪念日</button>' +
-                '<button type="button" data-ann-type="countdown" class="' + (lqDateNewType === 'countdown' ? 'on' : '') + '">倒数日</button>' +
+                '<button type="button" data-ann-type="anniversary" class="' + (typV === 'anniversary' ? 'on' : '') + '">纪念日</button>' +
+                '<button type="button" data-ann-type="countdown" class="' + (typV === 'countdown' ? 'on' : '') + '">倒数日</button>' +
             '</div>' +
             '<div class="dt-f-btns">' +
                 '<button type="button" class="dt-f-cancel" id="dtf-cancel">取消</button>' +
@@ -9318,8 +9469,35 @@
             '</div>' +
         '</div>';
     }
+
+    function lqAnnDelete(id) {
+        var arr = lqAnnArr();
+        var idx = -1;
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i] && String(arr[i].id) === String(id)) { idx = i; break; }
+        }
+        if (idx < 0) return;
+        var wasPrimary = String(lqAnnPrimaryId()) === String(id);
+        var pw = lqAnnPrimaryWidget();
+        arr.splice(idx, 1);
+        if (Array.isArray(widgets)) {
+            for (var k = widgets.length - 1; k >= 0; k--) {
+                var w = widgets[k];
+                if (!w || w.type !== 'anni') continue;
+                if (String(w.annId || '') === String(id) || (wasPrimary && w === pw)) widgets.splice(k, 1);
+            }
+        }
+        if (wasPrimary) {
+            try { localStorage.removeItem(LQ_ANN_PK); } catch (e) {}
+            if (arr.length) lqAnnApply(arr[0]);
+        }
+        try { writeJSON(WKEY, widgets); } catch (e2) {}
+        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e3) {}
+        try { renderAll(); } catch (e4) {}
+    }
     function renderDateApp() {
         lqAnnMigrate();
+        if (lqDateEditId && !lqAnnFind(lqDateEditId)) { lqDateEditId = null; lqDateFormOpen = false; }
         var arr = lqAnnArr();
         var pw = lqAnnPrimaryWidget();
         var pid = pw ? String(pw.annId || lqAnnPrimaryId() || '') : '';
@@ -9362,6 +9540,10 @@
                     '<button type="button" class="dt-go' + (on ? ' on' : '') + '" data-ann="' + esc(String(a.id)) + '">' +
                         (on ? '已在桌面' : '放桌面') +
                     '</button>' +
+                    '<div class="dt-acts">' +
+                        '<button type="button" class="dt-op" data-ann-edit="' + esc(String(a.id)) + '" title="编辑"><i class="fas fa-pen"></i></button>' +
+                        '<button type="button" class="dt-op del" data-ann-del="' + esc(String(a.id)) + '" title="删除"><i class="fas fa-trash-alt"></i></button>' +
+                    '</div>' +
                 '</div>';
             }
         }
@@ -9379,6 +9561,44 @@
                 if (r) {
                     loveqToast(r.made ? ('已放到桌面第 ' + (r.w.p + 1) + ' 页') : ('桌面组件已换成「' + (a.name || '纪念日') + '」'));
                 }
+            });
+        }
+        var edits = APV_BODY.querySelectorAll('[data-ann-edit]');
+        for (var e2 = 0; e2 < edits.length; e2++) {
+            edits[e2].addEventListener('click', function () {
+                var id = this.getAttribute('data-ann-edit');
+                var a = lqAnnFind(id);
+                if (!a) { renderDateApp(); return; }
+                lqDateEditId = id;
+                lqDateFormOpen = true;
+                lqDateNewType = a.type === 'countdown' ? 'countdown' : 'anniversary';
+                renderDateApp();
+                setTimeout(function () {
+                    var el = document.getElementById('dtf-name');
+                    if (el) { try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (err) {} }
+                }, 80);
+            });
+        }
+        var dels = APV_BODY.querySelectorAll('[data-ann-del]');
+        for (var d2 = 0; d2 < dels.length; d2++) {
+            dels[d2].addEventListener('click', function () {
+                var id = this.getAttribute('data-ann-del');
+                var a = lqAnnFind(id);
+                if (!a) { renderDateApp(); return; }
+                if (this.getAttribute('data-confirm') !== '1') {
+                    this.setAttribute('data-confirm', '1');
+                    this.classList.add('confirm');
+                    var btn = this;
+                    setTimeout(function () {
+                        if (btn && btn.isConnected) { btn.removeAttribute('data-confirm'); btn.classList.remove('confirm'); }
+                    }, 3000);
+                    loveqToast('再点一次就删除「' + (a.name || '纪念日') + '」');
+                    return;
+                }
+                lqAnnDelete(id);
+                if (lqDateEditId === id) { lqDateEditId = null; lqDateFormOpen = false; }
+                renderDateApp();
+                loveqToast('已删除这个纪念日');
             });
         }
         var tabs = APV_BODY.querySelectorAll('[data-ann-type]');
@@ -9399,6 +9619,27 @@
             if (!nm || !dt) { loveqToast('名称和日期都要填'); return; }
             var arr2 = lqAnnArr();
             if (!arr2 || typeof arr2.push !== 'function') { loveqToast('纪念日数据还没准备好'); return; }
+            if (lqDateEditId) {
+                var a2 = lqAnnFind(lqDateEditId);
+                if (!a2) { lqDateEditId = null; lqDateFormOpen = false; renderDateApp(); return; }
+                a2.name = nm;
+                a2.partner = pt;
+                a2.date = dt;
+                a2.type = lqDateNewType === 'countdown' ? 'countdown' : 'anniversary';
+                var pw2 = lqAnnPrimaryWidget();
+                if (pw2 && String(pw2.annId || '') === String(a2.id)) {
+                    lqAnnFill(pw2, a2);
+                    try { writeJSON(WKEY, widgets); } catch (e5) {}
+                    try { renderAll(); } catch (e6) {}
+                }
+                try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e7) {}
+                lqDateEditId = null;
+                lqDateFormOpen = false;
+                lqDateNewType = 'anniversary';
+                renderDateApp();
+                loveqToast('纪念日已更新');
+                return;
+            }
             arr2.push({
                 id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 name: nm,
@@ -9415,6 +9656,7 @@
         var cancel = document.getElementById('dtf-cancel');
         if (cancel) cancel.addEventListener('click', function () {
             lqDateFormOpen = false;
+            lqDateEditId = null;
             renderDateApp();
         });
     }
@@ -12772,7 +13014,7 @@
                 <button id="session-manager-btn" class="action-btn" title="会话管理"><i class="fas fa-comments"></i></button>
                 <button id="group-chat-btn" class="action-btn" title="群聊设置"><i class="fas fa-users"></i></button>
                 <button id="daily-greeting-btn" class="action-btn" title="今日公告" onclick="reopenDailyGreeting()"><i class="fas fa-newspaper"></i></button>
-                <button id="theme-toggle" class="action-btn" title="切换主题"><i class="fas fa-moon"></i></button>
+                <button id="theme-toggle" class="action-btn" title="主题美化"><i class="fas fa-palette"></i></button>
                 <button id="settings-btn" class="action-btn" title="设置"><i class="fas fa-cog"></i></button>
             </div>
              <div class="user-info">
@@ -13684,6 +13926,19 @@
                         <div class="setting-pill-row" id="typing-indicator-toggle">
                             <span class="setting-pill-icon"><i class="fas fa-keyboard"></i></span>
                             <span class="setting-pill-label">正在输入</span>
+                            <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        </div>
+                    </div>
+
+                    <p class="cs-group-label" style="margin-top:4px;">红包与转账</p>
+                    <div class="cs-card">
+                        <div style="padding:10px 12px 4px;">
+                            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:7px;">对方收下后的回复（一行一句，随机使用）</div>
+                            <textarea id="money-thanks-input" rows="3" placeholder="收下了，谢谢。&#10;收到了。" style="width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);font-size:12.5px;line-height:1.7;padding:9px 11px;outline:none;resize:vertical;font-family:var(--font-family);"></textarea>
+                        </div>
+                        <div class="setting-pill-row" id="money-random-toggle">
+                            <span class="setting-pill-icon"><i class="fas fa-gift"></i></span>
+                            <span class="setting-pill-label">对方会随机给我发红包/转账</span>
                             <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
                         </div>
                     </div>
@@ -14904,7 +15159,7 @@
 
         var menuItems = [
             ['daily-greeting-btn', '今日公告'],
-            ['theme-toggle', '切换主题'],
+            ['theme-toggle', '主题美化'],
             ['settings-btn', '设置']
         ];
         menuItems.forEach(function (it) {
@@ -15060,22 +15315,35 @@
 <div class="lq-fmask" id="lq2SvMask">
   <div class="lq-form">
     <h4>发一个小问卷</h4>
+    <div class="lq2-sv-tabs">
+      <button type="button" class="lq2-sv-tab on" data-svtab="yn">问是否</button>
+      <button type="button" class="lq2-sv-tab" data-svtab="custom">自定义选项</button>
+    </div>
     <label>问题</label>
     <input id="lq2SvQ" type="text" placeholder="在这里写你的问题">
-    <label>选项（想加几个都行）</label>
-    <div id="lq2SvOpts"></div>
-    <button type="button" id="lq2SvAdd" class="lq2-sv-add">＋ 加一个选项</button>
-    <div class="lq2-sv-toggle">
-      <span>允许多选</span>
-      <input type="checkbox" id="lq2SvMulti">
+    <div id="lq2SvYnArea">
+      <div class="lq2-sv-ynbox">
+        <div class="lq2-sv-ynbtn yes"><i class="fas fa-check"></i><span>是</span></div>
+        <div class="lq2-sv-ynbtn no"><i class="fas fa-times"></i><span>否</span></div>
+      </div>
+      <div class="lq2-set-tip">只问一句心里话，对方直接选「是」或「否」。</div>
     </div>
-    <div class="lq2-sv-toggle">
-      <span>用存过的问卷</span>
-      <select id="lq2SvTpl"></select>
-    </div>
-    <div class="lq2-sv-toggle">
-      <span>存为常用问卷</span>
-      <input type="checkbox" id="lq2SvSave">
+    <div id="lq2SvCustomArea" style="display:none;">
+      <label>选项（想加几个都行）</label>
+      <div id="lq2SvOpts"></div>
+      <button type="button" id="lq2SvAdd" class="lq2-sv-add">＋ 加一个选项</button>
+      <div class="lq2-sv-toggle">
+        <span>允许多选</span>
+        <input type="checkbox" id="lq2SvMulti">
+      </div>
+      <div class="lq2-sv-toggle">
+        <span>用存过的问卷</span>
+        <select id="lq2SvTpl"></select>
+      </div>
+      <div class="lq2-sv-toggle">
+        <span>存为常用问卷</span>
+        <input type="checkbox" id="lq2SvSave">
+      </div>
     </div>
     <div class="lq-form-btns">
       <button type="button" id="lq2SvCancel">取消</button>
@@ -15102,42 +15370,151 @@
     var mic = document.createElement('button');
     mic.id = 'lq2Mic';
     mic.type = 'button';
-    mic.setAttribute('aria-label', '语音转文字');
-    mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
-        '<circle cx="12" cy="12" r="9.1"/>' +
-        '<path d="M14.8 8.2a5.2 5.2 0 0 1 0 7.6"/>' +
-        '<path d="M11.6 9.7a3.1 3.1 0 0 1 0 4.6"/>' +
-        '<circle cx="8.9" cy="12" r="1" fill="currentColor" stroke="none"/></svg>';
+    mic.setAttribute('aria-label', '发语音');
+    mic.title = '发语音';
+    mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="3.2" cy="12" r="1.25" fill="currentColor" stroke="none"/>' +
+        '<path d="M6.4 9.3a8 8 0 0 1 0 5.4"/>' +
+        '<path d="M9.8 7.1a11.4 11.4 0 0 1 0 9.8"/>' +
+        '<path d="M13.2 4.9a14.8 14.8 0 0 1 0 14.2"/></svg>';
     if (area) area.insertBefore(mic, area.firstChild);
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var rec = null, recOn = false;
-    mic.onclick = function (e) {
-        e.stopPropagation();
-        if (!SR) { toast('这个浏览器不给用麦克风，点输入框用输入法上的话筒更快'); return; }
-        if (recOn) { try { rec.stop(); } catch (err) {} return; }
-        try {
-            rec = new SR();
-            rec.lang = 'zh-CN';
-            rec.interimResults = true;
-            rec.continuous = false;
-            var base = mi ? mi.value : '';
-            rec.onstart = function () { recOn = true; mic.classList.add('on'); };
-            rec.onresult = function (ev) {
-                var txt = '';
-                for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
-                if (!mi) return;
-                mi.value = base + txt;
-                mi.dispatchEvent(new Event('input', { bubbles: true }));
-            };
-            rec.onerror = function () { recOn = false; mic.classList.remove('on'); toast('没听清，再说一次'); };
-            rec.onend = function () { recOn = false; mic.classList.remove('on'); };
-            rec.start();
-        } catch (err) {
+    var mediaRec = null, mediaStream = null, mediaChunks = [], recStartAt = 0, recTimer = null;
+    var recPill = null;
+
+    function recPillEl() {
+        if (recPill && document.body.contains(recPill)) return recPill;
+        recPill = document.createElement('div');
+        recPill.id = 'lq2RecPill';
+        recPill.innerHTML = '<i></i><span>正在录音 0"</span><em>点话筒结束</em>';
+        document.body.appendChild(recPill);
+        return recPill;
+    }
+    function recPillShow(on) {
+        var el = recPillEl();
+        if (on) {
+            var sec = Math.max(0, Math.round((Date.now() - recStartAt) / 1000));
+            var sp = el.querySelector('span');
+            if (sp) sp.textContent = '正在录音 ' + sec + '"';
+            el.classList.add('on');
+        } else {
+            el.classList.remove('on');
+        }
+    }
+    function recDropStream() {
+        try { if (mediaStream) mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        mediaStream = null;
+    }
+    function recFinish() {
+        var dur = Math.max(1, Math.round((Date.now() - recStartAt) / 1000));
+        var blob = null;
+        try { blob = new Blob(mediaChunks, { type: (mediaRec && mediaRec.mimeType) || 'audio/webm' }); } catch (e) {}
+        mediaChunks = [];
+        recDropStream();
+        if (!blob || !blob.size) { toast('这次没录上，再试一次'); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+            pushMsg({
+                id: Date.now() + Math.random(),
+                sender: 'user',
+                text: '[语音]',
+                timestamp: new Date(),
+                status: 'sent',
+                type: 'lq-voice',
+                voiceData: String(reader.result || ''),
+                voiceDur: Math.min(dur, 60),
+                favorited: false,
+                note: null
+            });
+            toast('语音已发出');
+            try {
+                var s2 = S();
+                var mn = Math.max(0, Number(s2.replyDelayMin) || 3000);
+                var mx = Math.max(mn, Number(s2.replyDelayMax) || 7000);
+                setTimeout(function () { if (typeof window.simulateReply === 'function') window.simulateReply(); }, mn + Math.random() * Math.max(0, mx - mn));
+            } catch (e) {}
+        };
+        reader.readAsDataURL(blob);
+    }
+    function mediaStop() {
+        if (recTimer) { clearInterval(recTimer); recTimer = null; }
+        recOn = false;
+        mic.classList.remove('on');
+        recPillShow(false);
+        try { if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop(); } catch (e) {}
+    }
+    function mediaStart() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+            toast('这个环境不支持录音，点输入框用输入法上的话筒吧');
+            return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            mediaStream = stream;
+            mediaChunks = [];
+            var mime = '';
+            try {
+                var cand = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+                for (var i = 0; i < cand.length; i++) {
+                    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cand[i])) { mime = cand[i]; break; }
+                }
+            } catch (e) {}
+            try {
+                mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+            } catch (e2) {
+                try { mediaRec = new MediaRecorder(stream); } catch (e3) { recDropStream(); toast('录音打不开，换浏览器试试'); return; }
+            }
+            mediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) mediaChunks.push(ev.data); };
+            mediaRec.onstop = recFinish;
+            recStartAt = Date.now();
+            try { mediaRec.start(); } catch (e4) { recDropStream(); toast('录音打不开'); return; }
+            recOn = true;
+            mic.classList.add('on');
+            recPillShow(true);
+            recTimer = setInterval(function () {
+                recPillShow(true);
+                if (Date.now() - recStartAt > 60000) { toast('最长录 60 秒'); mediaStop(); }
+            }, 400);
+        }).catch(function () {
             recOn = false;
             mic.classList.remove('on');
-            toast('语音打不开，用输入法的话筒吧');
+            toast('麦克风没开成，去系统设置里允许录音');
+        });
+    }
+
+    mic.onclick = function (e) {
+        e.stopPropagation();
+        if (recOn) {
+            if (mediaRec) { mediaStop(); return; }
+            try { rec.stop(); } catch (err) {}
+            return;
         }
+        if (SR) {
+            try {
+                rec = new SR();
+                rec.lang = 'zh-CN';
+                rec.interimResults = true;
+                rec.continuous = false;
+                var base = mi ? mi.value : '';
+                rec.onstart = function () { recOn = true; mic.classList.add('on'); };
+                rec.onresult = function (ev) {
+                    var txt = '';
+                    for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+                    if (!mi) return;
+                    mi.value = base + txt;
+                    mi.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+                rec.onerror = function () { recOn = false; mic.classList.remove('on'); toast('没听清，再说一次'); };
+                rec.onend = function () { recOn = false; mic.classList.remove('on'); };
+                rec.start();
+                return;
+            } catch (err) {
+                recOn = false;
+                mic.classList.remove('on');
+            }
+        }
+        mediaStart();
     };
 
     /* ---------- 通用小表单（转账 / 红包） ---------- */
@@ -15225,6 +15602,12 @@
         '那我就收下咯。'
     ];
 
+    function lqMoneyThanksList() {
+        var t = (S() && typeof S().moneyThanksText === 'string') ? S().moneyThanksText : '';
+        var arr = t.split(/\n|\|/).map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+        return arr.length ? arr : LQ_MONEY_THANKS;
+    }
+
     function lqMoneyFind(id) {
         try {
             if (!Array.isArray(messages)) return -1;
@@ -15249,10 +15632,11 @@
         } catch (e) {}
 
         var nm = (S() && S().partnerName) ? S().partnerName : 'TA';
+        var thanksList = lqMoneyThanksList();
         pushMsg({
             id: Date.now() + Math.random(),
             sender: 'partner',
-            text: LQ_MONEY_THANKS[Math.floor(Math.random() * LQ_MONEY_THANKS.length)],
+            text: thanksList[Math.floor(Math.random() * thanksList.length)],
             timestamp: new Date(),
             status: 'read',
             type: 'normal'
@@ -15299,6 +15683,57 @@
         } catch (e) {}
     }, 4500);
 
+    /* ---------- 对方随机给我发红包 / 转账（看对方意愿） ---------- */
+    var lqMoneyRandomTimer = null;
+    var lqMoneyRandomStarted = false;
+
+    function lqPartnerSendMoney() {
+        if (S() && S().moneyRandomEnabled === false) return;
+        try {
+            if (typeof messages !== 'undefined' && Array.isArray(messages)) {
+                var last = messages[messages.length - 1];
+                if (last && last.sender === 'partner' && last.type === 'lq-money' && !last.moneyTaken) return;
+            }
+        } catch (e) {}
+        var isRP = Math.random() < 0.66;
+        var amt = isRP
+            ? (Math.random() < 0.55 ? (2 + Math.random() * 18) : (0.66 + Math.random() * 4))
+            : (10 + Math.random() * 90);
+        pushMsg({
+            id: Date.now() + Math.random(),
+            sender: 'partner',
+            text: isRP ? '[红包]' : '[转账]',
+            timestamp: new Date(),
+            status: 'read',
+            type: 'lq-money',
+            moneyKind: isRP ? 'redpacket' : 'transfer',
+            moneyAmount: amt.toFixed(2),
+            moneyNote: isRP ? '给你个小红包。' : '',
+            moneyTaken: false,
+            favorited: false,
+            note: null
+        });
+        if (typeof showNotification === 'function') {
+            showNotification(isRP ? '对方给你发了个红包' : '对方给你转了一笔钱', 'info', 3000);
+        }
+    }
+
+    function lqSchedulePartnerMoney() {
+        if (lqMoneyRandomTimer) clearTimeout(lqMoneyRandomTimer);
+        var wait = (25 + Math.random() * 55) * 60000;
+        lqMoneyRandomTimer = setTimeout(function () {
+            try {
+                if (!document.hidden && Math.random() < 0.35) lqPartnerSendMoney();
+            } catch (e) {}
+            lqSchedulePartnerMoney();
+        }, wait);
+    }
+
+    if (!lqMoneyRandomStarted) {
+        lqMoneyRandomStarted = true;
+        lqMoneyRandomTimer = setTimeout(lqSchedulePartnerMoney, 1500);
+    }
+    window.lqPartnerSendMoney = lqPartnerSendMoney;
 
     /* ---------- 问卷 ---------- */
     var TPL_KEY = 'q2_survey_templates';
@@ -15318,6 +15753,19 @@
 
     var svMask = pick('lq2SvMask');
     var svOpts = pick('lq2SvOpts');
+    var svTabMode = 'yn';
+
+    function svSetTabMode(t) {
+        svTabMode = (t === 'custom') ? 'custom' : 'yn';
+        var tabs = document.querySelectorAll('#lq2SvMask .lq2-sv-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.toggle('on', tabs[i].getAttribute('data-svtab') === svTabMode);
+        }
+        var ynArea = pick('lq2SvYnArea');
+        var ctArea = pick('lq2SvCustomArea');
+        if (ynArea) ynArea.style.display = svTabMode === 'yn' ? '' : 'none';
+        if (ctArea) ctArea.style.display = svTabMode === 'custom' ? '' : 'none';
+    }
 
     function addOptRow(val) {
         if (!svOpts) return;
@@ -15353,8 +15801,13 @@
         addOptRow('');
         addOptRow('');
         renderTplSelect();
+        svSetTabMode(svTabMode);
         svMask.classList.add('on');
     }
+
+    document.querySelectorAll('#lq2SvMask .lq2-sv-tab').forEach(function (b) {
+        b.addEventListener('click', function () { svSetTabMode(this.getAttribute('data-svtab')); });
+    });
 
     if (pick('lq2SvAdd')) pick('lq2SvAdd').onclick = function () { addOptRow(''); };
     if (pick('lq2SvCancel')) pick('lq2SvCancel').onclick = function () { svMask.classList.remove('on'); };
@@ -15416,6 +15869,7 @@
                 surveyQuestion: q,
                 surveyOptions: opts,
                 surveyMulti: !!multi,
+                surveyYesNo: Array.isArray(opts) && opts.length === 2 && opts[0] === '是' && opts[1] === '否',
                 surveyPicked: [],
                 surveyAnswer: [],
                 surveyDueAt: Date.now() + due,
@@ -15472,15 +15926,21 @@
 
     if (pick('lq2SvOk')) pick('lq2SvOk').onclick = function () {
         var q = (pick('lq2SvQ').value || '').trim();
+        var isYn = svTabMode !== 'custom';
         var opts = [];
-        svOpts.querySelectorAll('input').forEach(function (ip) {
-            var v = (ip.value || '').trim();
-            if (v) opts.push(v);
-        });
+        var multi = false;
+        if (isYn) {
+            opts = ['是', '否'];
+        } else {
+            svOpts.querySelectorAll('input').forEach(function (ip) {
+                var v = (ip.value || '').trim();
+                if (v) opts.push(v);
+            });
+            multi = pick('lq2SvMulti').checked;
+        }
         if (!q) { toast('问题还没写'); return; }
         if (opts.length < 2) { toast('至少填两个选项'); return; }
-        var multi = pick('lq2SvMulti').checked;
-        if (pick('lq2SvSave').checked) {
+        if (!isYn && pick('lq2SvSave').checked) {
             var list = loadTpl().filter(function (t) { return t.q !== q; });
             list.unshift({ q: q, opts: opts, multi: multi });
             saveTpl(list);
@@ -15499,6 +15959,7 @@
             surveyQuestion: q,
             surveyOptions: opts,
             surveyMulti: multi,
+            surveyYesNo: isYn,
             surveyPicked: [],
             surveyAnswer: [],
             surveyDueAt: Date.now() + due,
@@ -15734,7 +16195,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v123 · 12-30 10:41';
+        var K = 'lqLastBuild', cur = 'v124 · 12-30 11:52';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15750,7 +16211,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v123';
+    var MY = 'v124';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
