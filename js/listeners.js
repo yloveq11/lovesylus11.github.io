@@ -751,7 +751,7 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
             const avatarSizeSlider = document.getElementById('in-chat-avatar-size-slider-2');
             const avatarSizeValue = document.getElementById('in-chat-avatar-size-value-2');
 
-            if (!settings.inChatAvatarPosition) settings.inChatAvatarPosition = 'center';
+            if (!settings.inChatAvatarPosition) settings.inChatAvatarPosition = 'top';
 
 
             function updateBubblePreview() {
@@ -810,9 +810,9 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 if (avatarSizeValue) avatarSizeValue.textContent = `${settings.inChatAvatarSize}px`;
                 document.documentElement.style.setProperty('--in-chat-avatar-size', `${settings.inChatAvatarSize}px`);
 
-                const pos = settings.inChatAvatarPosition || 'center';
+                const pos = settings.inChatAvatarPosition || 'top';
                 const alignMap = { 'top': 'flex-start', 'center': 'center', 'bottom': 'flex-end', 'custom': 'flex-start' };
-                document.documentElement.style.setProperty('--avatar-align', alignMap[pos] || 'center');
+                document.documentElement.style.setProperty('--avatar-align', alignMap[pos] || 'flex-start');
                 document.body.dataset.avatarPos = pos;
                 document.querySelectorAll('.preview-msg-row').forEach(row => {
                     row.style.alignItems = alignMap[pos] || 'flex-start';
@@ -2426,6 +2426,59 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
     let searchTerm = '';
     let isSearchVisible = false;
 
+    /* v128：和「一起听」的歌单同步 */
+    const lqFloatSyncOn = () => {
+        try { return localStorage.getItem('lqFloatSyncListen') === '1'; } catch (e) { return false; }
+    };
+    let lqFloatOrigSongs = null;
+    const pullListenSongs = () => {
+        if (!lqFloatSyncOn() || typeof window.lqListenPlaylistForPlayer !== 'function') return;
+        let list = [];
+        try { list = window.lqListenPlaylistForPlayer() || []; } catch (e) { return; }
+        if (!list.length) return;
+        try {
+            if (!lqFloatOrigSongs) {
+                const saved = localStorage.getItem('lqFloatOrigSongsV128');
+                lqFloatOrigSongs = saved ? JSON.parse(saved) : songs.map(s => ({ ...s }));
+                if (!saved) localStorage.setItem('lqFloatOrigSongsV128', JSON.stringify(lqFloatOrigSongs));
+            }
+        } catch (e) { lqFloatOrigSongs = songs.map(s => ({ ...s })); }
+        songs = list.map(s => ({
+            title: s.title || s.n || '未命名歌曲',
+            sub: s.sub || s.a || '一起听',
+            url: s.url || '',
+            listenId: s.listenId || (s.id ? String(s.id) : '')
+        }));
+        currentIndex = 0;
+        try { audio.pause(); } catch (e) {}
+        isPlaying = false;
+        document.getElementById('icon-play').style.display = 'block';
+        document.getElementById('icon-pause').style.display = 'none';
+        player.classList.remove('playing');
+        try { currentIndex = 0; loadSong(0); renderPlaylist(); } catch (e) {}
+        if (!player.classList.contains('visible')) player.classList.add('visible');
+        showNotification('悬浮音乐器已同步一起听歌单', 'success', 1600);
+    };
+    const restoreListenSongs = () => {
+        if (!lqFloatOrigSongs || !lqFloatOrigSongs.length) return;
+        songs = lqFloatOrigSongs;
+        lqFloatOrigSongs = null;
+        try { localStorage.removeItem('lqFloatOrigSongsV128'); } catch (e) {}
+        currentIndex = 0;
+        try { audio.pause(); } catch (e) {}
+        isPlaying = false;
+        document.getElementById('icon-play').style.display = 'block';
+        document.getElementById('icon-pause').style.display = 'none';
+        player.classList.remove('playing');
+        try { loadSong(0); renderPlaylist(); } catch (e) {}
+        localforage.setItem(APP_PREFIX + 'customSongs', songs).catch(() => {});
+        showNotification('悬浮音乐器已恢复原来的歌单', 'info', 1600);
+    };
+    window.addEventListener('lq-float-sync', () => {
+        if (lqFloatSyncOn()) pullListenSongs();
+        else restoreListenSongs();
+    });
+
     function loadSong(index) {
         if (songs.length === 0) return;
         if (index >= songs.length) index = 0;
@@ -2483,10 +2536,13 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
     }
 
     function savePlaylist() {
-        localforage.setItem(APP_PREFIX + 'customSongs', songs).catch(e => {
-            console.error('歌单保存失败', e);
-            showNotification('歌单保存失败，存储空间可能已满', 'error');
-        });
+        /* 同步一起听歌单时，别把原歌单覆盖掉 */
+        if (!lqFloatSyncOn()) {
+            localforage.setItem(APP_PREFIX + 'customSongs', songs).catch(e => {
+                console.error('歌单保存失败', e);
+                showNotification('歌单保存失败，存储空间可能已满', 'error');
+            });
+        }
         renderPlaylist();
     }
 
@@ -2853,6 +2909,19 @@ playlist.style.top = (rect.top + (player.classList.contains('collapsed') ? 65 : 
         if (duration) document.getElementById('progress-bar').style.width = `${(currentTime / duration) * 100}%`;
     });
     audio.addEventListener('ended', nextSong);
+    /* v128：一起听同步来的歌如果外链失效，交给一起听模块重新解析一次 */
+    audio.addEventListener('error', () => {
+        const song = songs[currentIndex];
+        if (!song || !song.listenId || song.__lqRetried) return;
+        song.__lqRetried = true;
+        if (typeof window.lqListenGetSongUrl !== 'function') return;
+        window.lqListenGetSongUrl(song.listenId).then(u => {
+            if (!u || songs[currentIndex] !== song) return;
+            song.url = u;
+            audio.src = u;
+            if (isPlaying) audio.play().catch(() => {});
+        }).catch(() => {});
+    });
 
     const _mode_btnEl = document.getElementById('mode-btn');
     if (_mode_btnEl) _mode_btnEl.addEventListener('click', () => {
@@ -2884,6 +2953,9 @@ playlist.style.top = (rect.top + (player.classList.contains('collapsed') ? 65 : 
     loadSong(0);
     renderPlaylist();
     setupDrag();
+
+    /* v128：上次打开过「同步一起听歌单」就直接拉过来 */
+    if (lqFloatSyncOn()) pullListenSongs();
 
     if (settings.musicPlayerEnabled) {
         player.classList.add('visible');

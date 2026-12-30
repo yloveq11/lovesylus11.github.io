@@ -201,8 +201,23 @@ autoSendInterval: 5,
         stealLinesEnabled: true,
         stealLinesChance: 20,
         stealLinesCooldownMin: 20,
+        stolenUseChance: 25,
         stealLines: [],
-        stealLinesMeta: { lastAt: 0 }
+        stealLinesMeta: { lastAt: 0, lastText: '' },
+        partnerStickerChance: 20,
+        spotEnabled: true,
+        spotChance: 22,
+        spotIntervalMin: 90,
+        spotDissatisfiedChance: 30,
+        spotQuestions: [
+            '在干嘛呢，怎么不理我',
+            '喝水了没',
+            '今天有没有想我',
+            '现在在忙什么',
+            '吃饭了没有'
+        ],
+        spotRecords: [],
+        spotMeta: { lastPartnerAt: 0 }
             };
         }
 
@@ -1228,6 +1243,23 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         return fragment;
     }
 
+    /* ---- 查岗卡片 ---- */
+    if (msg.type === 'lq-spot') {
+        let spEl = null;
+        try {
+            if (typeof window.lqSpotRenderMessage === 'function') spEl = window.lqSpotRenderMessage(msg);
+        } catch (e) {}
+        if (!spEl) {
+            spEl = document.createElement('div');
+            spEl.className = 'lq-spot';
+            spEl.dataset.id = msg.id;
+            spEl.innerHTML = '<div class="lq-spot-hd"><span class="lq-spot-badge">查岗</span><b>TA 想问你在干嘛</b></div>';
+        }
+        fragment.appendChild(spEl);
+        lastSenderRef.current = 'system';
+        return fragment;
+    }
+
     let showTimestamp = true;
     if (settings.timeFormat === 'off') {
         showTimestamp = false;
@@ -1340,15 +1372,6 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         if (typeof window.lqDecorateMsgReactions === 'function') window.lqDecorateMsgReactions(msg, messageDiv);
     } catch (e) {}
 
-    let actionsHTML = '';
-    if (settings.replyEnabled) actionsHTML += `<button class="meta-action-btn reply-btn" title="回复"><i class="fas fa-reply"></i></button>`;
-    const starIcon = msg.favorited ? 'fas fa-star' : 'far fa-star';
-    actionsHTML += `<button class="meta-action-btn favorite-action-btn ${msg.favorited ? 'favorited' : ''}" title="${msg.favorited ? '取消收藏' : '收藏'}"><i class="${starIcon}"></i></button>`;
-    actionsHTML += `<button class="meta-action-btn delete-btn" title="删除"><i class="fas fa-trash-alt"></i></button>`;
-    const actionsDiv = document.createElement('div');
-    actionsDiv.className = 'message-meta-actions';
-    actionsDiv.innerHTML = actionsHTML;
-
     let metaHTML = '';
     if (showTimestamp) {
         const ts = new Date(msg.timestamp);
@@ -1388,9 +1411,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             metaDiv.style.marginTop = '2px';
         }
         metaDiv.innerHTML = metaHTML;
-        contentWrapper.append(actionsDiv, messageDiv, metaDiv);
+        contentWrapper.append(messageDiv, metaDiv);
     } else {
-        contentWrapper.append(actionsDiv, messageDiv);
+        contentWrapper.append(messageDiv);
     }
     wrapper.appendChild(contentWrapper);
     fragment.appendChild(wrapper);
@@ -1936,6 +1959,33 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
             try {
                 if (typeof window.lqStolenPool === 'function') stolenPoolOnce = window.lqStolenPool();
             } catch (e) { stolenPoolOnce = []; }
+
+            /* v128：TA 用你说过的话，有单独概率；优先用最少用过的，
+               并避开上一句刚说过的那条，别一直重复同一句 */
+            const _lqLastStolen = () => {
+                try { return String((settings.stealLinesMeta && settings.stealLinesMeta.lastText) || '').trim(); }
+                catch (e) { return ''; }
+            };
+            const _lqPickStolenAny = () => {
+                if (!stolenPoolOnce.length) return null;
+                const last = _lqLastStolen();
+                let avail = stolenPoolOnce.filter(x => String((x && x.text) || '').trim() && String(x.text).trim() !== last);
+                if (!avail.length) avail = stolenPoolOnce.slice();
+                let minUse = Infinity;
+                avail.forEach(x => { const n = Number(x && x.usedCount) || 0; if (n < minUse) minUse = n; });
+                const best = avail.filter(x => (Number(x && x.usedCount) || 0) <= minUse);
+                const pick = best[Math.floor(Math.random() * best.length)] || avail[0];
+                return (pick && String(pick.text || '').trim()) ? pick : null;
+            };
+            const _lqPickStolenByChance = () => {
+                if (!stolenPoolOnce.length) return null;
+                let c = Number(settings.stolenUseChance);
+                if (!isFinite(c)) c = 25;
+                c = Math.max(0, Math.min(100, c));
+                if (Math.random() * 100 >= c) return null;
+                return _lqPickStolenAny();
+            };
+
             if ((!customReplies || customReplies.length === 0) && stolenPoolOnce.length === 0) {
                 showNotification('回复库为空，请先到「自定义回复」中添加内容', 'info', 3500);
                 return;
@@ -1961,6 +2011,12 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
 
             // 确认有可用回复后再展示“正在输入中”，避免空转
             showTypingIndicator();
+            /* v128：对方「有意愿」时才查岗，交给查岗模块按概率和间隔自行决定 */
+            try {
+                setTimeout(function () {
+                    if (window.lqSpotMaybePartnerAsk) window.lqSpotMaybePartnerAsk();
+                }, 2600 + Math.random() * 2400);
+            } catch (e) {}
             let delay = 0;
             const recentUserMsgs = settings.replyEnabled
                 ? messages.filter(m => m.sender === 'user' && m.text).slice(-10)
@@ -1980,8 +2036,8 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
                     let replyText = '';
                     let usedStolen = null;
-                    if (stolenPoolOnce.length && Math.random() < 0.38) {
-                        const _st = stolenPoolOnce[Math.floor(Math.random() * stolenPoolOnce.length)];
+                    {
+                        const _st = _lqPickStolenByChance();
                         if (_st && String(_st.text || '').trim()) {
                             replyText = String(_st.text).trim();
                             usedStolen = _st;
@@ -1997,7 +2053,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         }
                     }
                     if (!replyText && stolenPoolOnce.length) {
-                        const _st2 = stolenPoolOnce[Math.floor(Math.random() * stolenPoolOnce.length)];
+                        const _st2 = _lqPickStolenAny();
                         if (_st2 && String(_st2.text || '').trim()) {
                             replyText = String(_st2.text).trim();
                             usedStolen = _st2;
@@ -2014,7 +2070,10 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         if (raw) disabledStickerItems = new Set(JSON.parse(raw));
                     } catch (e) {}
                     const enabledStickerPool = (stickerLibrary || []).filter(s => !disabledStickerItems.has(s));
-                    const shouldSendSticker = enabledStickerPool.length > 0 && Math.random() < 0.2;
+                    let _stickerChance = Number(settings.partnerStickerChance);
+                    if (!isFinite(_stickerChance)) _stickerChance = 20;
+                    _stickerChance = Math.max(0, Math.min(100, _stickerChance));
+                    const shouldSendSticker = enabledStickerPool.length > 0 && Math.random() * 100 < _stickerChance;
 
                     let finalText = replyText;
                     /* 拼字卡：把字卡里几句拼成一条 */
@@ -2069,6 +2128,8 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     if (usedStolen) {
                         usedStolen.usedCount = (Number(usedStolen.usedCount) || 0) + 1;
                         usedStolen.lastUsedAt = Date.now();
+                        if (!settings.stealLinesMeta) settings.stealLinesMeta = { lastAt: 0 };
+                        settings.stealLinesMeta.lastText = String(usedStolen.text || '').trim();
                         try { throttledSaveData(); } catch (e) {}
                     }
                     if (typeof window._sendPartnerNotification === 'function') {

@@ -77,6 +77,24 @@ html[data-lq-skin="wechat"] .message-received {
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
+/* 纯图片 / 表情包：不要绿色底、不要白框，只留图本身（v128） */
+html[data-lq-skin="wechat"] .message.message-image-bubble-none,
+html[data-lq-skin="wechat"] .message.message-image-bubble-none.message-sent,
+html[data-lq-skin="wechat"] .message.message-image-bubble-none.message-received {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="wechat"] .message.message-image-bubble-none::before,
+html[data-lq-skin="wechat"] .message.message-image-bubble-none::after {
+  display: none !important;
+}
 html[data-lq-skin="wechat"] .message-meta,
 html[data-lq-skin="wechat"] .timestamp,
 html[data-lq-skin="wechat"] .read-receipt {

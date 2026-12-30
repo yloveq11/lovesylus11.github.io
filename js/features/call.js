@@ -53,7 +53,7 @@
         el.id = 'call-feature-style';
         el.textContent = `
 #call-incoming-overlay{
-    position:fixed;inset:0;z-index:99990;
+    position:fixed;inset:0;z-index:1000004;
     display:none;align-items:center;justify-content:center;
     background:rgba(0,0,0,.62);
     backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
@@ -109,7 +109,7 @@
 .call-inc-lbl{font-size:12px;color:rgba(255,255,255,.48);font-weight:500;}
 
 #call-window{
-    position:fixed;z-index:99900;
+    position:fixed;z-index:1000003;
     border-radius:22px;overflow:visible;
     display:none;flex-direction:column;
     box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);
@@ -297,7 +297,7 @@
 }
 
 #call-size-presets{
-    position:fixed;z-index:99960;
+    position:fixed;z-index:1000005;
     display:none;flex-direction:column;gap:2px;
     background:rgba(12,18,36,.94);backdrop-filter:blur(18px);
     border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:5px;
@@ -314,7 +314,7 @@
 .call-size-btn i{color:var(--accent-color,#e0698a);width:12px;}
 
 #call-mini-pill{
-    position:fixed;bottom:82px;right:16px;z-index:99901;
+    position:fixed;bottom:82px;right:16px;z-index:1000002;
     display:none;align-items:center;gap:9px;
     background:rgba(10,18,38,.92);backdrop-filter:blur(20px);
     border:1px solid rgba(255,255,255,.12);

@@ -30,6 +30,7 @@
         togetherStart: 0,
         inviteSec: 30,
         veil: 48,
+        floatSync: false,
         songs: [
             { n: '夜色', a: '一起听', id: '33894312', pic: '' }
         ]
@@ -76,8 +77,30 @@
     if (typeof ACCT.cookie !== 'string') ACCT.cookie = '';
     if (!Array.isArray(ACCT.playlists)) ACCT.playlists = [];
 
+    /* v128：把「同步悬浮音乐器」的开关状态写给桌面悬浮播放器 */
+    var __lastSongSig = '';
+    function songSig() {
+        try {
+            return (LS.songs || []).map(function (s) { return (s && (s.id || s.url)) || ''; }).join('|');
+        } catch (e) { return ''; }
+    }
+    function syncFloatFlag() {
+        try { localStorage.setItem('lqFloatSyncListen', LS.floatSync ? '1' : '0'); } catch (e) {}
+    }
+    function pushFloatSync() {
+        syncFloatFlag();
+        try { window.dispatchEvent(new CustomEvent('lq-float-sync')); } catch (e) {}
+    }
+    __lastSongSig = songSig();
+    syncFloatFlag();
+
     function save() {
         try { localStorage.setItem(LSKEY, JSON.stringify(LS)); } catch (e) {}
+        var sig = songSig();
+        if (sig !== __lastSongSig) {
+            __lastSongSig = sig;
+            if (LS.floatSync) pushFloatSync();
+        }
     }
     function saveAcct() {
         try { localStorage.setItem(AKEY, JSON.stringify(ACCT)); } catch (e) {}
@@ -530,6 +553,27 @@
     }
     window.lqOpenListen = openListen;
     window.lqCloseListen = closeListen;
+
+    /* v128：给桌面「悬浮音乐器」提供歌单和可播放链接 */
+    window.lqListenPlaylistForPlayer = function () {
+        var out = [];
+        (LS.songs || []).forEach(function (s) {
+            if (!s || (!s.id && !s.url)) return;
+            out.push({
+                title: s.n || '未命名歌曲',
+                sub: s.a || '一起听',
+                url: s.url || (s.id ? outerUrl(s.id) : ''),
+                listenId: s.id ? String(s.id) : ''
+            });
+        });
+        return out;
+    };
+    window.lqListenGetSongUrl = function (id) {
+        var hit = null;
+        (LS.songs || []).forEach(function (x) { if (x && String(x.id) === String(id)) hit = x; });
+        if (!hit) return Promise.resolve('');
+        return resolveSongUrl(hit);
+    };
 
     /* ---------------- 一起听状态 ---------------- */
     function stopWaitTimer() {
@@ -1380,6 +1424,9 @@
             + '<button type="button" data-sec="60" class="' + (LS.inviteSec === 60 ? 'on' : '') + '">60 秒</button>'
             + '</div>'
             + '<p class="lq-ls-priv">' + esc(name) + ' 来邀你时，弹窗会显示这么久；你可以点接受，也可以点拒绝。</p>'
+            + '<div class="lq-ls-h">悬浮音乐器</div>'
+            + '<div class="lq-ls-sw' + (LS.floatSync ? ' on' : '') + '" id="lqLsSwFloat"><span>同步这里的歌单</span><i></i></div>'
+            + '<p class="lq-ls-priv">打开后，桌面上的悬浮音乐器直接播放这里的歌单，不会再放那些打不开的默认歌。</p>'
             + '<div class="lq-ls-h">聊天</div>'
             + '<p class="lq-ls-priv" id="lqLsCardHint">' + esc(name) + ' 说的话会从你的字卡库里随机抽。</p>';
 
@@ -1456,6 +1503,26 @@
         });
         var tog = byId('lqLsTogBtn');
         if (tog) tog.addEventListener('click', function () { endTogether(); renderDrawer('set'); });
+
+        var swFloat = byId('lqLsSwFloat');
+        if (swFloat) swFloat.addEventListener('click', function () {
+            LS.floatSync = !LS.floatSync;
+            save();
+            swFloat.classList.toggle('on', LS.floatSync);
+            if (LS.floatSync) {
+                try {
+                    if (typeof settings !== 'undefined') settings.musicPlayerEnabled = true;
+                    if (typeof saveData === 'function') saveData();
+                } catch (e) {}
+                var pl = byId('player');
+                if (pl) pl.classList.add('visible');
+                pushFloatSync();
+                toast('悬浮音乐器已经换成这份歌单了');
+            } else {
+                pushFloatSync();
+                toast('悬浮音乐器已恢复原来的歌单');
+            }
+        });
 
         var hint = byId('lqLsCardHint');
         if (hint) {
