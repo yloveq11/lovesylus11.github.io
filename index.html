@@ -65,7 +65,7 @@
 
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/skin-paper.css?v=71">
-    <link rel="stylesheet" href="css/theme-wechat.css?v=1">
+    <link rel="stylesheet" href="css/theme-wechat.css?v=2">
     <script>
     /* 主题皮肤：尽早应用，避免先闪一下默认样式 */
     (function () {
@@ -7889,7 +7889,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v124 · 12-30 11:52';
+    var LQ_BUILD = 'v125 · 12-30 13:08';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -16195,7 +16195,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v124 · 12-30 11:52';
+        var K = 'lqLastBuild', cur = 'v125 · 12-30 13:08';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -16211,7 +16211,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v124';
+    var MY = 'v125';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
