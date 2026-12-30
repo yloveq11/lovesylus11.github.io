@@ -64,7 +64,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=120">
+    <link rel="stylesheet" href="css/skin-paper.css?v=71">
+    <link rel="stylesheet" href="css/theme-wechat.css?v=1">
+    <script>
+    /* 主题皮肤：尽早应用，避免先闪一下默认样式 */
+    (function () {
+        try {
+            var skin = localStorage.getItem('q2_theme_skin') || 'default';
+            if (skin === 'wechat') {
+                document.documentElement.setAttribute('data-lq-skin', 'wechat');
+                var m = document.querySelector('meta[name="theme-color"]');
+                if (m) m.setAttribute('content', '#ededed');
+            }
+        } catch (e) {}
+    })();
+    </script>
 
     <style id="css-live-preview-style">
 </style>
@@ -563,6 +577,8 @@
             pointer-events:none;
             will-change:transform;
         }
+        /* v123：App 页盖住桌面时先不画桌面，滚动少一层毛玻璃更跟手 */
+        #loveq-desk-layer .lq-phone.lq-app-open .lq-home{ visibility:hidden; }
         #loveq-desk-layer .lq-appview.on{ transform:translateX(0); pointer-events:auto; }
         #loveq-desk-layer .lq-av-bar{
             flex:0 0 auto; display:flex; align-items:center; gap:8px;
@@ -669,19 +685,39 @@
         }
         #loveq-desk-layer .cl-row{
             display:flex; align-items:center; gap:11px;
-            padding:11px 13px; border-radius:14px; margin-bottom:7px;
+            padding:12px 14px; border-radius:15px; margin-bottom:8px;
             background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.9);
+            box-shadow:0 3px 12px rgba(70,86,120,.05);
         }
+        #loveq-desk-layer .cl-row.is-miss{ background:rgba(250,250,253,.74); }
         #loveq-desk-layer .cl-ico{
-            width:33px;height:33px;border-radius:50%; flex:0 0 auto;
+            width:36px;height:36px;border-radius:50%; flex:0 0 auto;
             display:flex;align-items:center;justify-content:center;
-            font-size:15px; color:#fff; background:#7e8aa6;
+            font-size:14px; color:#fff; background:#7e8aa6;
+            box-shadow:0 3px 9px rgba(90,108,140,.22);
         }
-        #loveq-desk-layer .cl-ico.miss{ background:#9ca8be; }
+        #loveq-desk-layer .cl-ico.miss{ background:#9ca8be; box-shadow:0 3px 9px rgba(120,132,152,.18); }
         #loveq-desk-layer .cl-mid{ flex:1; min-width:0; }
-        #loveq-desk-layer .cl-nm{ font-size:13.5px; color:#3d404d; font-weight:600; }
-        #loveq-desk-layer .cl-sub{ font-size:11.5px; color:#8a8fa2; margin-top:2px; }
-        #loveq-desk-layer .cl-dur{ font-size:12px; color:#7c8093; }
+        #loveq-desk-layer .cl-top{
+            display:flex; align-items:center; justify-content:space-between; gap:8px;
+        }
+        #loveq-desk-layer .cl-nm{
+            font-size:13.5px; color:#3d404d; font-weight:600;
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+        }
+        #loveq-desk-layer .cl-sub{
+            display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+            font-size:11px; color:#8a8fa2; margin-top:4px; letter-spacing:.01em;
+        }
+        #loveq-desk-layer .cl-sub i{ font-size:10px; opacity:.8; }
+        #loveq-desk-layer .cl-dur{
+            flex:0 0 auto; font-size:11px; font-weight:600; color:#5f7fa8;
+            background:rgba(122,167,217,.14); border-radius:999px; padding:2px 8px;
+            font-variant-numeric:tabular-nums;
+        }
+        #loveq-desk-layer .cl-dur.is-miss{
+            color:#a06a6a; background:rgba(190,120,120,.12);
+        }
         #loveq-desk-layer .cl-empty{
             padding:60px 20px; text-align:center; color:#8a8fa2; font-size:13px; line-height:2;
         }
@@ -709,6 +745,71 @@
         #loveq-desk-layer .dt-days i{ font-size:11px; font-style:normal; color:#8a8fa2; margin-left:2px; }
         #loveq-desk-layer .dt-empty{
             padding:56px 20px; text-align:center; color:#8a8fa2; font-size:13px; line-height:2;
+        }
+        #loveq-desk-layer .dt-hint{
+            padding:2px 6px 10px; font-size:11.5px; color:#8a8fa2; line-height:1.7;
+        }
+        #loveq-desk-layer .dt-row.on{
+            border-color:rgba(122,167,217,.55); background:rgba(238,245,255,.92);
+        }
+        #loveq-desk-layer .dt-go{
+            flex:0 0 auto; border:0; padding:7px 12px; border-radius:999px;
+            font-size:11.5px; font-weight:600; color:#5b6b8c;
+            background:rgba(122,167,217,.16); cursor:pointer; white-space:nowrap;
+        }
+        #loveq-desk-layer .dt-go.on{
+            background:rgba(122,167,217,.92); color:#fff; cursor:default;
+        }
+        #loveq-desk-layer .dt-acts{
+            flex:0 0 auto; display:flex; flex-direction:column; gap:4px;
+        }
+        #loveq-desk-layer .dt-op{
+            width:26px;height:21px;border:0;border-radius:6px;
+            display:flex;align-items:center;justify-content:center;
+            font-size:9.5px; color:#7c8496; background:rgba(120,130,150,.10);
+            cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent;
+        }
+        #loveq-desk-layer .dt-op:active{ opacity:.55; }
+        #loveq-desk-layer .dt-op.del{ color:#b06a6a; background:rgba(190,120,120,.10); }
+        #loveq-desk-layer .dt-op.del.confirm{
+            color:#fff; background:#d05c5c; animation:lqDtShake .28s ease;
+        }
+        @keyframes lqDtShake{
+            0%,100%{ transform:translateX(0); }
+            25%{ transform:translateX(-2px); }
+            75%{ transform:translateX(2px); }
+        }
+        #loveq-desk-layer .dt-form{
+            padding:15px 15px 13px; border-radius:16px; margin-bottom:10px;
+            background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.96);
+        }
+        #loveq-desk-layer .dt-form h4{ margin:0 0 11px; font-size:14px; color:#3d404d; }
+        #loveq-desk-layer .dt-f-lab{
+            display:block; font-size:11.5px; color:#8a8fa2; margin-bottom:9px;
+        }
+        #loveq-desk-layer .dt-f-lab input{
+            display:block; width:100%; box-sizing:border-box; margin-top:5px; height:36px;
+            border-radius:10px; border:1px solid rgba(140,148,168,.25);
+            background:rgba(246,248,252,.92); padding:0 10px; font-size:13px;
+            color:#3d404d; outline:none;
+        }
+        #loveq-desk-layer .dt-f-row{ display:flex; gap:8px; margin:2px 0 11px; }
+        #loveq-desk-layer .dt-f-row button{
+            flex:1; height:32px; border-radius:9px; border:1px solid rgba(140,148,168,.25);
+            background:rgba(246,248,252,.92); color:#6c7080; font-size:12px; cursor:pointer;
+        }
+        #loveq-desk-layer .dt-f-row button.on{
+            background:rgba(122,167,217,.92); border-color:transparent;
+            color:#fff; font-weight:600;
+        }
+        #loveq-desk-layer .dt-f-btns{ display:flex; gap:8px; }
+        #loveq-desk-layer .dt-f-btns button{
+            flex:1; height:36px; border-radius:11px; border:0;
+            font-size:13px; font-weight:600; cursor:pointer;
+        }
+        #loveq-desk-layer .dt-f-cancel{ background:rgba(120,126,146,.14); color:#5a5c6a; }
+        #loveq-desk-layer .dt-f-save{
+            background:linear-gradient(150deg,#8fb6e2,#6f9ed6); color:#fff;
         }
 
         /* ---- 自定义壁纸 ---- */
@@ -1801,6 +1902,7 @@
         .mow-item{
             display:flex; gap:10px; padding:14px 14px 12px;
             border-bottom:1px solid #f0f0f2;
+            content-visibility:auto; contain-intrinsic-size:auto 150px;
         }
         .mow-main{ flex:1 1 auto; min-width:0; }
         .mow-nm{
@@ -1994,7 +2096,7 @@
             else { clickId('daily-greeting-btn'); }
         },
         sessions: function () { clickId('session-manager-btn'); },
-        theme: function () { clickId('theme-toggle'); },
+        theme: function () { lqOpenPage('theme'); },
         setting: function () { lqOpenPage('settings'); },
         moments: function () { lqOpenPage('moments'); },
         letter: function () { lqOpenPage('letter'); }
@@ -2153,7 +2255,7 @@
         }
         if (key === 'tarot' || key === 'call' || key === 'date' ||
             key === 'cards' || key === 'mood' || key === 'group' || key === 'survey' ||
-            key === 'letter' || key === 'settings' || key === 'moments') {
+            key === 'letter' || key === 'settings' || key === 'moments' || key === 'theme') {
             if (window.lqOpenPage) { window.lqOpenPage(key); return; }
         }
         loveqOpenApp(key);
@@ -2614,7 +2716,7 @@
                 radial-gradient(circle at 50% 42%, #20242d 0%, #12151b 38%, #0a0c11 68%, #05070b 100%);
             box-shadow:0 18px 50px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
             display:flex; align-items:center; justify-content:center;
-            animation:lqSpin 22s linear infinite; animation-play-state:paused;
+            animation:lqSpin 26s linear infinite; animation-play-state:running;
             transform:translateZ(0); backface-visibility:hidden; will-change:transform;
         }
         #loveq-desk-layer .lq-ls-disc.spinning{ animation-play-state:running; }
@@ -2828,6 +2930,7 @@
             background:#fff; border-radius:20px; padding:14px 14px 13px; margin:0 0 12px;
             box-shadow:0 8px 22px rgba(90,110,150,.10);
             border:1px solid rgba(233,239,247,.95);
+            content-visibility:auto; contain-intrinsic-size:auto 140px;
         }
         #lqAvBody .lqsv-hd{ display:flex; align-items:flex-start; gap:8px; }
         #lqAvBody .lqsv-hd b{
@@ -5497,7 +5600,58 @@
 #loveq-desk-layer .lq-anni2>.a2-bg,#loveq-desk-layer .lq-anni3>.a3-bg,
 #loveq-desk-layer .lq-duo>.duo-bg,#loveq-desk-layer .lq-winter>.wt-bg,
 #loveq-desk-layer .lq-annow>.annow-bg,#loveq-desk-layer .lq-pcard>.pcard-cover{opacity:var(--wg-op,1);}
-/* 文字：颜色、字号统一听 --wg-c / --wg-fs */
+/* 文字：颜色、字号统一听 --wg-c / --wg-fs（v123：所有组件文字都染，不再漏） */
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-quote,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-dash,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-pill,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-title,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-sub,
+#loveq-desk-layer .lq-wg[data-c] .anni-npill,
+#loveq-desk-layer .lq-wg[data-c] .anni-days,
+#loveq-desk-layer .lq-wg[data-c] .anni-foot,
+#loveq-desk-layer .lq-wg[data-c] .pcard-name,
+#loveq-desk-layer .lq-wg[data-c] .pcard-sub,
+#loveq-desk-layer .lq-wg[data-c] .pcard-line,
+#loveq-desk-layer .lq-wg[data-c] .pcard-loc,
+#loveq-desk-layer .lq-wg[data-c] .pol3-tag,
+#loveq-desk-layer .lq-wg[data-c] .pol3-title,
+#loveq-desk-layer .lq-wg[data-c] .pol3-meta span,
+#loveq-desk-layer .lq-wg[data-c] .cfc-time,
+#loveq-desk-layer .lq-wg[data-c] .cfc-bubble,
+#loveq-desk-layer .lq-wg[data-c] .cfc-pill em,
+#loveq-desk-layer .lq-wg[data-c] .cfc-pill b,
+#loveq-desk-layer .lq-wg[data-c] .cfc-pill i,
+#loveq-desk-layer .lq-wg[data-c] .cfc-date,
+#loveq-desk-layer .lq-wg[data-c] .annow-num,
+#loveq-desk-layer .lq-wg[data-c] .annow-unit,
+#loveq-desk-layer .lq-wg[data-c] .annow-words span,
+#loveq-desk-layer .lq-wg[data-c] .clockw-top,
+#loveq-desk-layer .lq-wg[data-c] .clockw-big,
+#loveq-desk-layer .lq-wg[data-c] .clockw-mon,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-name,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-pt,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-pt i,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-love,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-cs,
+#loveq-desk-layer .lq-wg[data-c] .lq-rcp-t,
+#loveq-desk-layer .lq-wg[data-c] .lq-rcp-s,
+#loveq-desk-layer .lq-wg[data-c] .lq-rcp-cs,
+#loveq-desk-layer .lq-wg[data-c] .lq-dav-t,
+#loveq-desk-layer .lq-wg[data-c] .mint-it,
+#loveq-desk-layer .lq-wg[data-c] .mint-big,
+#loveq-desk-layer .lq-wg[data-c] .mint-now,
+#loveq-desk-layer .lq-wg[data-c] .mint-pill,
+#loveq-desk-layer .lq-wg[data-c] .mint-pill b,
+#loveq-desk-layer .lq-wg[data-c] .wt-time,
+#loveq-desk-layer .lq-wg[data-c] .wt-line,
+#loveq-desk-layer .lq-wg[data-c] .wt-ids span,
+#loveq-desk-layer .lq-wg[data-c] .wt-date,
+#loveq-desk-layer .lq-wg[data-c] .pn-top,
+#loveq-desk-layer .lq-wg[data-c] .pn-top span,
+#loveq-desk-layer .lq-wg[data-c] .pn-time,
+#loveq-desk-layer .lq-wg[data-c] .pn-sub,
+#loveq-desk-layer .lq-wg[data-c] .pn-right b,
+#loveq-desk-layer .lq-wg[data-c] .pn-right i,
 #loveq-desk-layer .lq-wg[data-c] .a2-top i,
 #loveq-desk-layer .lq-wg[data-c] .a2-top b,
 #loveq-desk-layer .lq-wg[data-c] .a2-date,
@@ -5506,23 +5660,10 @@
 #loveq-desk-layer .lq-wg[data-c] .a3-num,
 #loveq-desk-layer .lq-wg[data-c] .a3-unit,
 #loveq-desk-layer .lq-wg[data-c] .a3-pill,
+#loveq-desk-layer .lq-wg[data-c] .duo-tip,
 #loveq-desk-layer .lq-wg[data-c] .duo-nm span,
 #loveq-desk-layer .lq-wg[data-c] .duo-ln,
-#loveq-desk-layer .lq-wg[data-c] .duo-loc,
-#loveq-desk-layer .lq-wg[data-c] .wt-time,
-#loveq-desk-layer .lq-wg[data-c] .wt-line,
-#loveq-desk-layer .lq-wg[data-c] .wt-ids span,
-#loveq-desk-layer .lq-wg[data-c] .wt-date,
-#loveq-desk-layer .lq-wg[data-c] .pn-top span,
-#loveq-desk-layer .lq-wg[data-c] .pn-time,
-#loveq-desk-layer .lq-wg[data-c] .pn-sub,
-#loveq-desk-layer .lq-wg[data-c] .annow-words span,
-#loveq-desk-layer .lq-wg[data-c] .annow-unit,
-#loveq-desk-layer .lq-wg[data-c] .anni-foot,
-#loveq-desk-layer .lq-wg[data-c] .anni-npill,
-#loveq-desk-layer .lq-wg[data-c] .pcard-sub,
-#loveq-desk-layer .lq-wg[data-c] .pcard-line,
-#loveq-desk-layer .lq-wg[data-c] .pcard-loc{color:var(--wg-c) !important;}
+#loveq-desk-layer .lq-wg[data-c] .duo-loc{color:var(--wg-c) !important;}
 #loveq-desk-layer .lq-wg .a2-top b,#loveq-desk-layer .lq-wg .a2-date,
 #loveq-desk-layer .lq-wg .a2-foot span:not(.a2-w),
 #loveq-desk-layer .lq-wg .a3-name,#loveq-desk-layer .lq-wg .a3-num,
@@ -5614,7 +5755,7 @@
 
                 <button class="lq-app" data-lq="theme" type="button" onclick="window.lqTap&&window.lqTap('theme')">
                     <span class="lq-tile lq-c-theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 4.4a7.6 7.6 0 0 1 0 15.2z" fill="rgba(255,255,255,.55)" stroke="none"/></svg></span>
-                    <span class="lq-label">主题</span>
+                    <span class="lq-label">主题美化</span>
                 </button>
 
                 <button class="lq-app" data-lq="settings" type="button" onclick="window.lqTap&&window.lqTap('settings')">
@@ -5936,7 +6077,7 @@
     var APPS_LIST = [
         ['chat', '传讯'], ['cards', '字卡库'], ['letter', '信封'], ['survey', '问卷'], ['date', '纪念日'],
         ['call', '来电'], ['group', '群聊'], ['tarot', '塔罗'], ['mood', '心情'], ['notice', '今日公告'],
-        ['sessions', '会话'], ['theme', '主题'], ['settings', '设置'], ['skin', '装扮'],
+        ['sessions', '会话'], ['theme', '主题美化'], ['settings', '设置'], ['skin', '装扮'],
         ['widget', '小组件'], ['listen', '一起听'], ['moments', '朋友圈']
     ];
 
@@ -6256,6 +6397,10 @@
     function lqClosePage() {
         var v = document.getElementById('lqAppView');
         if (!v) return;
+        lqDateFormOpen = false;
+        clearTimeout(window.__lqAppOpenT);
+        var _ph1 = layer.querySelector('.lq-phone');
+        if (_ph1) _ph1.classList.remove('lq-app-open');
         try { if (window.__lqAppPushed) { window.__lqAppPushed = 0; history.back(); } } catch (e) {}
         try { if (window.lqCbSheet) window.lqCbSheet(true); } catch (e) {}
         v.classList.remove('on');
@@ -6323,6 +6468,11 @@
         if (!APV_BODY) return;
         APV_KEY = key;
         APV_BODY.scrollTop = 0;
+        var _ph0 = layer.querySelector('.lq-phone');
+        if (_ph0) {
+            clearTimeout(window.__lqAppOpenT);
+            window.__lqAppOpenT = setTimeout(function () { _ph0.classList.add('lq-app-open'); }, 380);
+        }
         APV_ACT.classList.remove('on');
         APV_ACT.onclick = null;
         try { lqMoodOverlay(false); } catch (e) {}
@@ -6408,12 +6558,14 @@
             APV_ACT.textContent = '＋';
             APV_ACT.classList.add('on');
             APV_ACT.onclick = function () {
-                var w = newWidget('anni');
-                if (!w) w = widgets[widgets.length - 1];
-                lqClosePage();
-                if (w && w.id) {
-                    setTimeout(function () { openEditor(w.id); }, 300);
-                }
+                lqDateFormOpen = true;
+                lqDateNewType = 'anniversary';
+                lqDateEditId = null;
+                renderDateApp();
+                setTimeout(function () {
+                    var el = document.getElementById('dtf-name');
+                    if (el) { try { el.focus(); } catch (e) {} }
+                }, 80);
             };
             renderDateApp();
         } else if (key === 'survey') {
@@ -6441,6 +6593,9 @@
         } else if (key === 'settings') {
             APV_TITLE.textContent = '设置';
             renderSettingsApp();
+        } else if (key === 'theme') {
+            APV_TITLE.textContent = '主题美化';
+            renderThemeApp();
         }
         v.setAttribute('aria-hidden', 'false');
         v.classList.add('on');
@@ -7291,7 +7446,7 @@
             if (imgs.length) {
                 var cls = imgs.length === 1 ? ' one' : (imgs.length === 2 ? ' two' : '');
                 h += '<div class="mow-imgs' + cls + '">';
-                for (var g = 0; g < imgs.length; g++) h += '<img src="' + imgs[g] + '" alt="">';
+                for (var g = 0; g < imgs.length; g++) h += '<img src="' + imgs[g] + '" alt="" loading="lazy" decoding="async">';
                 h += '</div>';
             }
             h += '<div class="mow-foot"><span class="mow-time">' + moFmt(p.ts) + '</span>'
@@ -7734,7 +7889,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v120 · 12-30 12:40';
+    var LQ_BUILD = 'v124 · 12-30 11:52';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -8289,11 +8444,13 @@
         setInterval(tick, 5000);
     })();
 
-    /* ——— 设置页上下滑动的兜底：内层划不动时把手势交给整页，并且滑完不误触 ——— */
+    /* ——— 设置/心情等「搬进 App 的弹窗」上下滑动兜底。
+       v123：只在这种 lq-av-hosted 页面接管手势；问卷、朋友圈、来电这些原生页
+       交还给系统滚动，保留惯性，不再一卡一卡 ——— */
     (function () {
         var b = document.getElementById('lqAvBody');
         if (!b) return;
-        var sy = 0, startTop = 0, dragging = false, moved = 0, lastMove = 0;
+        var sy = 0, startTop = 0, dragging = false, moved = 0, lastMove = 0, limitEl = null;
 
         function innerScroller(el) {
             while (el && el !== b) {
@@ -8306,22 +8463,25 @@
         }
 
         b.addEventListener('touchstart', function (e) {
+            if (!b.classList.contains('lq-av-hosted')) { dragging = false; return; }
             if (e.touches.length !== 1) { dragging = false; return; }
             var t = e.target;
             if (t && t.closest && t.closest('input,select,textarea')) { dragging = false; return; }
             dragging = true; moved = 0;
+            limitEl = innerScroller(t);
             sy = e.touches[0].clientY;
             startTop = b.scrollTop;
         }, { passive: true });
 
         b.addEventListener('touchmove', function (e) {
-            if (!dragging || e.touches.length !== 1) return;
+            if (!dragging) return;
+            if (!b.classList.contains('lq-av-hosted') || e.touches.length !== 1) { dragging = false; return; }
             var y = e.touches[0].clientY;
             var dy = sy - y;
             if (Math.abs(dy) < 4) return;
             moved = Math.max(moved, Math.abs(dy));
             lastMove = Date.now();
-            var lim = innerScroller(e.target);
+            var lim = limitEl;
             if (lim) {
                 var atTop = lim.scrollTop <= 1;
                 var atBot = lim.scrollTop + lim.clientHeight >= lim.scrollHeight - 1;
@@ -8331,7 +8491,7 @@
             b.scrollTop = startTop + dy;
         }, { passive: false });
 
-        b.addEventListener('touchend', function () { dragging = false; }, { passive: true });
+        b.addEventListener('touchend', function () { dragging = false; limitEl = null; }, { passive: true });
 
         /* 刚滑过就抬手的那一下不算点击，避免误触下面的开关 */
         b.addEventListener('click', function (e) {
@@ -9017,7 +9177,8 @@
     }
 
     function renderCallApp() {
-        var all = window.messages || [];
+        /* v123：必须读全局 messages（loadData 只重赋值了它），window.messages 是旧引用会一直是空的 */
+        var all = (typeof messages !== 'undefined' && messages) ? messages : (window.messages || []);
         var list = [];
         for (var i = 0; i < all.length; i++) {
             if (all[i] && all[i].type === 'call-event') list.push(all[i]);
@@ -9058,17 +9219,105 @@
             var sec = lqDurSec(m.callDetail);
             var label = String(m.text || '通话');
             var isMiss = sec <= 0 || /未接听|拒绝|无法接听|正在忙/.test(label);
-            var hh = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
-            html += '<div class="cl-row">' +
-                '<div class="cl-ico' + (isMiss ? ' miss' : '') + '">' + (isMiss ? '✕' : '☏') + '</div>' +
+            var hhmm = function (d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+            var startMs = m.callStartAt ? new Date(m.callStartAt).getTime() : dt.getTime();
+            var endMs = m.callEndAt ? new Date(m.callEndAt).getTime() : (startMs + sec * 1000);
+            if (isNaN(startMs)) startMs = dt.getTime();
+            if (isNaN(endMs) || endMs < startMs) endMs = startMs + sec * 1000;
+            var startTxt = hhmm(new Date(startMs));
+            var endTxt = hhmm(new Date(endMs));
+            html += '<div class="cl-row' + (isMiss ? ' is-miss' : '') + '">' +
+                '<div class="cl-ico' + (isMiss ? ' miss' : '') + '"><i class="fas ' + (isMiss ? 'fa-phone-slash' : 'fa-phone') + '"></i></div>' +
                 '<div class="cl-mid">' +
-                    '<div class="cl-nm">' + label.replace(/ · .*$/, '') + '</div>' +
-                    '<div class="cl-sub">' + hh + '</div>' +
+                    '<div class="cl-top">' +
+                        '<div class="cl-nm">' + label.replace(/ · .*$/, '') + '</div>' +
+                        '<div class="cl-dur' + (isMiss ? ' is-miss' : '') + '">' + (isMiss ? '未接通' : ('共 ' + lqFmtDur(sec))) + '</div>' +
+                    '</div>' +
+                    '<div class="cl-sub">' +
+                        (isMiss
+                            ? ('<i class="far fa-clock"></i>' + startTxt + ' 拨打 · 没接通')
+                            : ('<i class="far fa-clock"></i>' + startTxt + ' 开始 · ' + endTxt + ' 结束 · 通话 ' + lqFmtDur(sec))) +
+                    '</div>' +
                 '</div>' +
-                '<div class="cl-dur">' + (sec > 0 ? lqFmtDur(sec) : '') + '</div>' +
             '</div>';
         }
         APV_BODY.innerHTML = html;
+    }
+
+    /* ---------------- 主题美化 ---------------- */
+    var LQ_SKIN_KEY = 'q2_theme_skin';
+    function lqSkinGet() {
+        try {
+            return localStorage.getItem(LQ_SKIN_KEY) === 'wechat' ? 'wechat' : 'default';
+        } catch (e) { return 'default'; }
+    }
+    function lqApplySkin(id) {
+        id = id === 'wechat' ? 'wechat' : 'default';
+        try { localStorage.setItem(LQ_SKIN_KEY, id); } catch (e) {}
+        var root = document.documentElement;
+        if (id === 'default') root.removeAttribute('data-lq-skin');
+        else root.setAttribute('data-lq-skin', id);
+        try {
+            var mt = document.querySelector('meta[name="theme-color"]');
+            if (mt) mt.setAttribute('content', id === 'wechat' ? '#ededed' : '#e6ebf5');
+        } catch (e) {}
+        try { loveqToast(id === 'wechat' ? '已换上「微信毛玻璃」' : '已切回默认主题'); } catch (e) {}
+        if (typeof APV_KEY !== 'undefined' && APV_KEY === 'theme') renderThemeApp();
+    }
+    window.lqApplySkin = lqApplySkin;
+    window.lqSkinGet = lqSkinGet;
+
+    function lqThCard(id, name, desc, on) {
+        var wechat = id === 'wechat';
+        return '<button type="button" class="lq-th-card' + (on ? ' on' : '') + '" data-skin="' + id + '">' +
+            '<span class="lq-th-prev' + (wechat ? ' is-wechat' : '') + '">' +
+                '<span class="lq-th-mini">' +
+                    '<span class="m-top"></span>' +
+                    '<span class="m-b1"></span>' +
+                    '<span class="m-b2"></span>' +
+                    '<span class="m-b3"></span>' +
+                    '<span class="m-in"></span>' +
+                '</span>' +
+            '</span>' +
+            '<span class="lq-th-info">' +
+                '<span class="lq-th-name">' + name + (wechat ? '<span class="lq-th-tag">新</span>' : '') + '</span>' +
+                '<span class="lq-th-desc">' + desc + '</span>' +
+            '</span>' +
+            '<span class="lq-th-check"><i class="fas fa-check"></i></span>' +
+        '</button>';
+    }
+
+    function renderThemeApp() {
+        if (!APV_BODY) return;
+        var cur = lqSkinGet();
+        var curName = cur === 'wechat' ? '微信毛玻璃' : '默认主题';
+        var html = '<div class="lq-th-wrap">' +
+            '<div class="lq-th-hero">' +
+                '<div class="lq-th-hero-t">主题美化</div>' +
+                '<div class="lq-th-hero-s">挑一个喜欢的样子，整个小窝一起换装</div>' +
+                '<div class="lq-th-hero-orb a"></div><div class="lq-th-hero-orb b"></div>' +
+                '<div class="lq-th-now">当前使用 · <b>' + curName + '</b></div>' +
+            '</div>' +
+            '<div class="lq-th-sec">已上架主题</div>' +
+            '<div class="lq-th-grid">' +
+                lqThCard('default', '默认主题', '原本的排版与配色，切回即恢复', cur === 'default') +
+                lqThCard('wechat', '微信毛玻璃', 'iOS 微信风 · 毛玻璃与绿色气泡', cur === 'wechat') +
+            '</div>' +
+            '<div class="lq-th-sec">更多主题</div>' +
+            '<div class="lq-th-soon">' +
+                '<span class="lq-th-soon-ic"><i class="fas fa-wand-magic-sparkles"></i></span>' +
+                '<span><b>正在制作中</b><small>后面会陆续上架新主题，慢慢来</small></span>' +
+            '</div>' +
+            '<div class="lq-th-tip">切换主题只换样子，不会改动聊天记录、头像和桌面排布。</div>' +
+        '</div>';
+        APV_BODY.innerHTML = html;
+        var cards = APV_BODY.querySelectorAll('[data-skin]');
+        for (var i = 0; i < cards.length; i++) {
+            cards[i].addEventListener('click', function () {
+                var id = this.getAttribute('data-skin');
+                if (id !== lqSkinGet()) lqApplySkin(id);
+            });
+        }
     }
 
     /* ---------------- 纪念日 ---------------- */
@@ -9080,39 +9329,336 @@
         return 0;
     }
 
-    function renderDateApp() {
-        var list = [];
+    /* v123：纪念日 App 改成「总列表 + 选一个放到桌面」 */
+    var LQ_ANN_PK = 'q2_ann_primary_v1';
+    var lqDateFormOpen = false;
+    var lqDateNewType = 'anniversary';
+    var lqDateEditId = null;
+
+    function lqAnnArr() {
+        return (typeof anniversaries !== 'undefined' && anniversaries) ? anniversaries : [];
+    }
+    function lqAnnFind(id) {
+        var arr = lqAnnArr(), k = String(id == null ? '' : id);
+        if (!k) return null;
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i] && String(arr[i].id) === k) return arr[i];
+        }
+        return null;
+    }
+    function lqAnnPrimaryId() {
+        try { return String(localStorage.getItem(LQ_ANN_PK) || ''); } catch (e) { return ''; }
+    }
+    function lqAnnSetPrimaryId(id) {
+        try { localStorage.setItem(LQ_ANN_PK, String(id)); } catch (e) {}
+    }
+    function lqAnnPrimaryWidget() {
+        var pid = lqAnnPrimaryId(), marked = null, linked = null;
         for (var i = 0; i < (widgets || []).length; i++) {
-            if (widgets[i] && widgets[i].type === 'anni') list.push(widgets[i]);
+            var w = widgets[i];
+            if (!w || w.type !== 'anni') continue;
+            if (w.annPrimary && !marked) marked = w;
+            if (pid && String(w.annId || '') === pid && !linked) linked = w;
         }
-        if (!list.length) {
-            APV_BODY.innerHTML = '<div class="dt-empty">还没有纪念日<br>点右上角的「＋」加一个</div>';
-            return;
+        return marked || linked;
+    }
+    function lqAnnDays(a) {
+        if (!a || !a.date) return 0;
+        var t = new Date(String(a.date) + 'T00:00:00').getTime();
+        if (isNaN(t)) return 0;
+        if (a.type === 'countdown') return Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+        return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+    }
+    function lqAnnFill(w, a) {
+        if (!w || !a) return false;
+        var changed = false;
+        var tag = a.partner || (a.type === 'countdown' ? '倒数日' : '纪念日');
+        var typ = a.type === 'countdown' ? 'countdown' : 'anniversary';
+        var dt = a.date || '';
+        var nm = a.name || '纪念日';
+        if (String(w.annId || '') !== String(a.id)) { w.annId = a.id; changed = true; }
+        if (w.annType !== typ) { w.annType = typ; changed = true; }
+        if (w.date !== dt) { w.date = dt; changed = true; }
+        if (w.title !== nm) { w.title = nm; changed = true; }
+        if (w.tag !== tag) { w.tag = tag; changed = true; }
+        return changed;
+    }
+    function lqAnnMigrate() {
+        var arr = lqAnnArr();
+        if (!arr || !(widgets && widgets.length)) return;
+        var changed = false, firstW = null;
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            if (!w || w.type !== 'anni' || w.annId) continue;
+            var hit = null;
+            for (var j = 0; j < arr.length; j++) {
+                if (!arr[j]) continue;
+                if (String(arr[j].date || '') === String(w.date || '') &&
+                    String(arr[j].name || '') === String(w.title || '')) { hit = arr[j]; break; }
+            }
+            if (!hit) {
+                hit = {
+                    id: 'a' + (w.id || Date.now().toString(36)),
+                    name: w.title || w.tag || '纪念日',
+                    partner: w.title ? (w.tag || '') : '',
+                    date: w.date || '',
+                    type: 'anniversary'
+                };
+                arr.push(hit);
+            }
+            w.annId = hit.id;
+            if (!firstW) firstW = w;
+            changed = true;
         }
+        if (!changed) return;
+        if (!lqAnnFind(lqAnnPrimaryId())) {
+            for (var k = 0; k < widgets.length; k++) if (widgets[k] && widgets[k].type === 'anni') widgets[k].annPrimary = false;
+            if (firstW && firstW.annId) {
+                firstW.annPrimary = true;
+                lqAnnSetPrimaryId(firstW.annId);
+            }
+        }
+        try { writeJSON(WKEY, widgets); } catch (e) {}
+        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e2) {}
+    }
+    function lqAnnApply(a) {
+        if (!a) return null;
+        var made = false;
+        var w = lqAnnPrimaryWidget();
+        if (!w) {
+            for (var i = 0; i < (widgets || []).length; i++) {
+                var c = widgets[i];
+                if (c && c.type === 'anni' && String(c.annId || '') === String(a.id)) { w = c; break; }
+            }
+        }
+        if (!w) {
+            w = newWidget('anni', { silent: true });
+            made = true;
+        }
+        if (!w) return null;
+        for (var k = 0; k < widgets.length; k++) {
+            if (widgets[k] && widgets[k] !== w) widgets[k].annPrimary = false;
+        }
+        w.annPrimary = true;
+        lqAnnFill(w, a);
+        lqAnnSetPrimaryId(a.id);
+        try { writeJSON(WKEY, widgets); } catch (e) {}
+        try { renderAll(); } catch (e2) {}
+        return { w: w, made: made };
+    }
+    function lqDateFormHTML() {
+        var d = new Date();
+        var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        var ed = lqDateEditId ? lqAnnFind(lqDateEditId) : null;
+        var nmV = ed ? String(ed.name || '') : '';
+        var ptV = ed ? String(ed.partner || '') : '';
+        var dtV = ed ? String(ed.date || ds) : ds;
+        var typV = ed ? (ed.type === 'countdown' ? 'countdown' : 'anniversary') : lqDateNewType;
+        return '<div class="dt-form">' +
+            '<h4>' + (ed ? '编辑纪念日' : '添加纪念日') + '</h4>' +
+            '<label class="dt-f-lab">名称<input id="dtf-name" type="text" maxlength="20" placeholder="例如：在一起" value="' + esc(nmV) + '"></label>' +
+            '<label class="dt-f-lab">另一个名字（可选）<input id="dtf-partner" type="text" maxlength="12" placeholder="例如：TA 的名字" value="' + esc(ptV) + '"></label>' +
+            '<label class="dt-f-lab">日期<input id="dtf-date" type="date" value="' + esc(dtV) + '"></label>' +
+            '<div class="dt-f-row">' +
+                '<button type="button" data-ann-type="anniversary" class="' + (typV === 'anniversary' ? 'on' : '') + '">纪念日</button>' +
+                '<button type="button" data-ann-type="countdown" class="' + (typV === 'countdown' ? 'on' : '') + '">倒数日</button>' +
+            '</div>' +
+            '<div class="dt-f-btns">' +
+                '<button type="button" class="dt-f-cancel" id="dtf-cancel">取消</button>' +
+                '<button type="button" class="dt-f-save" id="dtf-save">保存</button>' +
+            '</div>' +
+        '</div>';
+    }
+
+    function lqAnnDelete(id) {
+        var arr = lqAnnArr();
+        var idx = -1;
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i] && String(arr[i].id) === String(id)) { idx = i; break; }
+        }
+        if (idx < 0) return;
+        var wasPrimary = String(lqAnnPrimaryId()) === String(id);
+        var pw = lqAnnPrimaryWidget();
+        arr.splice(idx, 1);
+        if (Array.isArray(widgets)) {
+            for (var k = widgets.length - 1; k >= 0; k--) {
+                var w = widgets[k];
+                if (!w || w.type !== 'anni') continue;
+                if (String(w.annId || '') === String(id) || (wasPrimary && w === pw)) widgets.splice(k, 1);
+            }
+        }
+        if (wasPrimary) {
+            try { localStorage.removeItem(LQ_ANN_PK); } catch (e) {}
+            if (arr.length) lqAnnApply(arr[0]);
+        }
+        try { writeJSON(WKEY, widgets); } catch (e2) {}
+        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e3) {}
+        try { renderAll(); } catch (e4) {}
+    }
+    function renderDateApp() {
+        lqAnnMigrate();
+        if (lqDateEditId && !lqAnnFind(lqDateEditId)) { lqDateEditId = null; lqDateFormOpen = false; }
+        var arr = lqAnnArr();
+        var pw = lqAnnPrimaryWidget();
+        var pid = pw ? String(pw.annId || lqAnnPrimaryId() || '') : '';
+        var pa = lqAnnFind(pid);
+
+        /* 记录被删掉了：把桌面上的主标记撤掉，别让列表显示假的「已在桌面」 */
+        if (pw && !pa) {
+            for (var z = 0; z < widgets.length; z++) if (widgets[z]) widgets[z].annPrimary = false;
+            pid = ''; pa = null; pw = null;
+            try { localStorage.removeItem(LQ_ANN_PK); } catch (e) {}
+            try { writeJSON(WKEY, widgets); } catch (e2) {}
+        }
+        /* 记录改了名/日期：进 App 时把桌面组件同步过来 */
+        if (pw && pa) {
+            if (lqAnnFill(pw, pa)) {
+                try { writeJSON(WKEY, widgets); } catch (e3) {}
+                try { renderAll(); } catch (e4) {}
+            }
+        }
+
         var html = '';
-        for (var j = 0; j < list.length; j++) {
-            var w = list[j];
-            var nm = (w.a || w.n1 || '纪念日') + (w.b ? ' & ' + w.b : '');
-            var d = lqDaysOf(w);
-            html += '<div class="dt-row" data-dt="' + w.id + '">' +
-                '<span class="dt-dot"></span>' +
-                '<div class="dt-mid">' +
-                    '<div class="dt-nm">' + nm + '</div>' +
-                    '<div class="dt-sub">' + (w.date || '还没设日期') + (w.text ? ' · ' + w.text : '') + '</div>' +
-                '</div>' +
-                '<div class="dt-days">' + d + '<i>天</i></div>' +
-            '</div>';
+        if (lqDateFormOpen) html += lqDateFormHTML();
+        if (!arr.length) {
+            html += '<div class="dt-empty">还没有纪念日<br>点右上角的「＋」先添加一个</div>';
+        } else {
+            html += '<div class="dt-hint">这里是你所有的纪念日。点「放桌面」选一个显示到桌面组件，随时可以换。</div>';
+            for (var i = 0; i < arr.length; i++) {
+                var a = arr[i];
+                if (!a) continue;
+                var on = !!(pid && String(a.id) === pid);
+                var nm = (a.name || '纪念日') + (a.partner ? ' & ' + a.partner : '');
+                var sub = (a.date || '还没设日期') + ' · ' + (a.type === 'countdown' ? '倒数日' : '纪念日');
+                html += '<div class="dt-row' + (on ? ' on' : '') + '">' +
+                    '<span class="dt-dot"></span>' +
+                    '<div class="dt-mid">' +
+                        '<div class="dt-nm">' + esc(nm) + '</div>' +
+                        '<div class="dt-sub">' + esc(sub) + '</div>' +
+                    '</div>' +
+                    '<div class="dt-days">' + lqAnnDays(a) + '<i>天</i></div>' +
+                    '<button type="button" class="dt-go' + (on ? ' on' : '') + '" data-ann="' + esc(String(a.id)) + '">' +
+                        (on ? '已在桌面' : '放桌面') +
+                    '</button>' +
+                    '<div class="dt-acts">' +
+                        '<button type="button" class="dt-op" data-ann-edit="' + esc(String(a.id)) + '" title="编辑"><i class="fas fa-pen"></i></button>' +
+                        '<button type="button" class="dt-op del" data-ann-del="' + esc(String(a.id)) + '" title="删除"><i class="fas fa-trash-alt"></i></button>' +
+                    '</div>' +
+                '</div>';
+            }
         }
         APV_BODY.innerHTML = html;
 
-        var rows = APV_BODY.querySelectorAll('[data-dt]');
-        for (var r = 0; r < rows.length; r++) {
-            rows[r].addEventListener('click', function () {
-                var id = this.getAttribute('data-dt');
-                lqClosePage();
-                setTimeout(function () { openEditor(id); }, 300);
+        var gos = APV_BODY.querySelectorAll('[data-ann]');
+        for (var g = 0; g < gos.length; g++) {
+            gos[g].addEventListener('click', function () {
+                if (this.classList.contains('on')) return;
+                var id = this.getAttribute('data-ann');
+                var a = lqAnnFind(id);
+                if (!a) { renderDateApp(); return; }
+                var r = lqAnnApply(a);
+                renderDateApp();
+                if (r) {
+                    loveqToast(r.made ? ('已放到桌面第 ' + (r.w.p + 1) + ' 页') : ('桌面组件已换成「' + (a.name || '纪念日') + '」'));
+                }
             });
         }
+        var edits = APV_BODY.querySelectorAll('[data-ann-edit]');
+        for (var e2 = 0; e2 < edits.length; e2++) {
+            edits[e2].addEventListener('click', function () {
+                var id = this.getAttribute('data-ann-edit');
+                var a = lqAnnFind(id);
+                if (!a) { renderDateApp(); return; }
+                lqDateEditId = id;
+                lqDateFormOpen = true;
+                lqDateNewType = a.type === 'countdown' ? 'countdown' : 'anniversary';
+                renderDateApp();
+                setTimeout(function () {
+                    var el = document.getElementById('dtf-name');
+                    if (el) { try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (err) {} }
+                }, 80);
+            });
+        }
+        var dels = APV_BODY.querySelectorAll('[data-ann-del]');
+        for (var d2 = 0; d2 < dels.length; d2++) {
+            dels[d2].addEventListener('click', function () {
+                var id = this.getAttribute('data-ann-del');
+                var a = lqAnnFind(id);
+                if (!a) { renderDateApp(); return; }
+                if (this.getAttribute('data-confirm') !== '1') {
+                    this.setAttribute('data-confirm', '1');
+                    this.classList.add('confirm');
+                    var btn = this;
+                    setTimeout(function () {
+                        if (btn && btn.isConnected) { btn.removeAttribute('data-confirm'); btn.classList.remove('confirm'); }
+                    }, 3000);
+                    loveqToast('再点一次就删除「' + (a.name || '纪念日') + '」');
+                    return;
+                }
+                lqAnnDelete(id);
+                if (lqDateEditId === id) { lqDateEditId = null; lqDateFormOpen = false; }
+                renderDateApp();
+                loveqToast('已删除这个纪念日');
+            });
+        }
+        var tabs = APV_BODY.querySelectorAll('[data-ann-type]');
+        for (var t = 0; t < tabs.length; t++) {
+            tabs[t].addEventListener('click', function () {
+                lqDateNewType = this.getAttribute('data-ann-type') === 'countdown' ? 'countdown' : 'anniversary';
+                for (var q = 0; q < tabs.length; q++) tabs[q].classList.toggle('on', tabs[q] === this);
+            });
+        }
+        var save = document.getElementById('dtf-save');
+        if (save) save.addEventListener('click', function () {
+            var nmEl = document.getElementById('dtf-name');
+            var ptEl = document.getElementById('dtf-partner');
+            var dtEl = document.getElementById('dtf-date');
+            var nm = nmEl ? String(nmEl.value || '').trim() : '';
+            var pt = ptEl ? String(ptEl.value || '').trim() : '';
+            var dt = dtEl ? String(dtEl.value || '') : '';
+            if (!nm || !dt) { loveqToast('名称和日期都要填'); return; }
+            var arr2 = lqAnnArr();
+            if (!arr2 || typeof arr2.push !== 'function') { loveqToast('纪念日数据还没准备好'); return; }
+            if (lqDateEditId) {
+                var a2 = lqAnnFind(lqDateEditId);
+                if (!a2) { lqDateEditId = null; lqDateFormOpen = false; renderDateApp(); return; }
+                a2.name = nm;
+                a2.partner = pt;
+                a2.date = dt;
+                a2.type = lqDateNewType === 'countdown' ? 'countdown' : 'anniversary';
+                var pw2 = lqAnnPrimaryWidget();
+                if (pw2 && String(pw2.annId || '') === String(a2.id)) {
+                    lqAnnFill(pw2, a2);
+                    try { writeJSON(WKEY, widgets); } catch (e5) {}
+                    try { renderAll(); } catch (e6) {}
+                }
+                try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e7) {}
+                lqDateEditId = null;
+                lqDateFormOpen = false;
+                lqDateNewType = 'anniversary';
+                renderDateApp();
+                loveqToast('纪念日已更新');
+                return;
+            }
+            arr2.push({
+                id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name: nm,
+                partner: pt,
+                date: dt,
+                type: lqDateNewType === 'countdown' ? 'countdown' : 'anniversary'
+            });
+            try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+            lqDateFormOpen = false;
+            lqDateNewType = 'anniversary';
+            renderDateApp();
+            loveqToast('已加入纪念日列表');
+        });
+        var cancel = document.getElementById('dtf-cancel');
+        if (cancel) cancel.addEventListener('click', function () {
+            lqDateFormOpen = false;
+            lqDateEditId = null;
+            renderDateApp();
+        });
     }
 
     /* ---------------- 自定义壁纸 ---------------- */
@@ -9514,6 +10060,14 @@
             if (isNaN(t)) return 0;
             return Math.max(0, Math.floor((Date.now() - t) / 86400000));
         }
+        /* v123：桌面纪念日组件也支持倒数日 */
+        function annDaysOf(w) {
+            if (w && w.annType === 'countdown' && w.date) {
+                var t = new Date(String(w.date) + 'T00:00:00').getTime();
+                if (!isNaN(t)) return Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+            }
+            return daysSince(w && w.date);
+        }
         function lqOp(w) {
             var v = (w && w.op != null && w.op !== '') ? Number(w.op) : 100;
             if (!isFinite(v)) v = 100;
@@ -9692,7 +10246,7 @@
                 return '<div class="lq-wg lq-frostcard lq-anni"' + cAttr(w) + '>'
                     + '<div class="anni-names"><span class="anni-npill">' + esc(w.title || '乖乖耶') + '</span>'
                     + '<span class="anni-npill">' + esc(w.tag || '呆呆') + '</span></div>'
-                    + '<div class="anni-days">' + daysSince(w.date) + '<span>天</span></div>'
+                    + '<div class="anni-days">' + annDaysOf(w) + '<span>天</span></div>'
                     + '<div class="anni-avs"><span class="anni-av"' + avBg(w, 1) + '></span>'
                     + '<span class="anni-av"' + avBg(w, 2) + '></span></div>'
                     + '<div class="anni-foot">' + esc(w.text || '₊⁺✕ About Us ✕₊⁺') + '</div></div>';
@@ -9939,25 +10493,22 @@
         var taken = {};
         var _deskDirty = false;
         var apps = document.querySelectorAll('#loveq-desk-layer .lq-home .lq-app');
+        var _icons = [];
         for (var i = 0; i < apps.length; i++) {
             var el = apps[i];
             if (el.closest('.lq-dock')) continue;
-            var k = el.getAttribute('data-lq') || ('app' + i);
-            var rec = desk.app[k];
-            if (!rec) {
-                /* v83：新图标找第一个空格子，别再按序号硬塞（会和已有图标摞在一起） */
-                var _fc = 0, _fr = 0, _found = false;
-                for (var _rr = 0; _rr < 12 && !_found; _rr++) {
-                    for (var _cc = 0; _cc < 4; _cc++) {
-                        if (!taken['0:' + _cc + ':' + _rr]) { _fc = _cc; _fr = _rr; _found = true; break; }
-                    }
-                }
-                rec = desk.app[k] = { p: 0, l: _fc, x: Math.round(_fc * cw), y: _fr * 96 };
-                _deskDirty = true;
-            }
+            _icons.push({ el: el, k: el.getAttribute('data-lq') || ('app' + i) });
+        }
+        /* v120：两遍走。先把“存档里已有位置”的图标全部占住，再给新图标（没有存档）
+           找空格。以前按 DOM 顺序一遍过，新图标会先抢走老图标存的格子，老图标
+           被挤到别处 —— 这就是“我摆好的图标自己跑了”的另一条路。 */
+        for (var iA = 0; iA < _icons.length; iA++) {
+            var elA = _icons[iA].el, kA = _icons[iA].k;
+            var rec = desk.app[kA];
+            if (!rec) continue;
             if (rec.p >= desk.pages) { rec.p = desk.pages - 1; _deskDirty = true; }
             var g = pageGrid(rec.p) || pageGrid(0);
-            if (g && el.parentNode !== g) g.appendChild(el);
+            if (g && elA.parentNode !== g) g.appendChild(elA);
             /* 列号 l 才是权威：x 会随屏宽变，只有 l 不随宽度变，重开不会越挤越左 */
             var _cw = cw || 1;
             var _col = -1;
@@ -9969,7 +10520,10 @@
             }
             _col = Math.max(0, Math.min(3, _col));
             var _row = Math.max(0, Math.round((rec.y || 0) / 96));
-            /* 撞格顺延：列宽变化后两个图标可能吸到同一格，往后找空格，避免叠在一起 */
+            var _col0 = _col, _row0 = _row;
+            /* 撞格顺延：列宽变化后两个图标可能吸到同一格，往后找空格，避免叠在一起。
+               这里只看图标占位，不看组件 —— 存档里被组件压住的图标保持原位，
+               由 lqRepairV120 只修一次，绝不在每次启动时自动挪 */
             var _key = rec.p + ':' + _col + ':' + _row, _guard = 0;
             while (taken[_key] && _guard++ < 240) {
                 _col += 1;
@@ -9977,10 +10531,55 @@
                 _key = rec.p + ':' + _col + ':' + _row;
             }
             taken[_key] = 1;
+            /* v120：真的顺延了就把新格子写回存档（以前只画不存，
+               重开时又按旧数据摆，看起来就是“图标自己变了位置”） */
+            if (_col !== _col0 || _row !== _row0) {
+                rec.l = _col;
+                rec.y = _row * 96;
+                rec.x = Math.round(_col * cw);
+                _deskDirty = true;
+            }
             /* v115：只画，不回写。以前这里把“按当前屏宽/页高算出来的格子”写回存档，
                屏宽或页高一变就把图标挪走、重开跟你摆的不一样 */
-            el.style.left = (_col * 25) + '%';
-            el.style.top = (Math.max(0, Math.round(Number(rec.y) || 0))) + 'px';
+            elA.style.left = (_col * 25) + '%';
+            elA.style.top = ((_col !== _col0 || _row !== _row0)
+                ? (_row * 96)
+                : Math.max(0, Math.round(Number(rec.y) || 0))) + 'px';
+        }
+        /* 没有存档的新图标：找第一个空格子，跳过组件占的地方 */
+        var _wgCacheR = {};
+        for (var iB = 0; iB < _icons.length; iB++) {
+            var elB = _icons[iB].el, kB = _icons[iB].k;
+            if (desk.app[kB]) continue;
+            var _cwB = cw || 90;
+            if (!_wgCacheR[0]) {
+                try { _wgCacheR[0] = lqWgBoxesStored(pageGrid(0) || pageGrid(0), 0); } catch (eWB) { _wgCacheR[0] = []; }
+            }
+            var _ihB = elB.offsetHeight || 81;
+            var _fc = 0, _fr = 0, _found = false;
+            for (var _rr = 0; _rr < 12 && !_found; _rr++) {
+                for (var _cc = 0; _cc < 4; _cc++) {
+                    if (taken['0:' + _cc + ':' + _rr]) continue;
+                    var _bx = { x: _cc * _cwB, y: _rr * 96, w: _cwB, h: _ihB };
+                    if (lqBoxHitsList(_bx, _wgCacheR[0], 2)) continue;
+                    _fc = _cc; _fr = _rr; _found = true; break;
+                }
+            }
+            if (!_found) {
+                /* 实在都被占着才忽略组件，至少别和新图标叠在一起 */
+                for (var _rr2 = 0; _rr2 < 12 && !_found; _rr2++) {
+                    for (var _cc2 = 0; _cc2 < 4; _cc2++) {
+                        if (!taken['0:' + _cc2 + ':' + _rr2]) { _fc = _cc2; _fr = _rr2; _found = true; break; }
+                    }
+                }
+            }
+            var recB = desk.app[kB] = { p: 0, l: _fc, x: Math.round(_fc * cw), y: _fr * 96 };
+            _deskDirty = true;
+            taken['0:' + _fc + ':' + _fr] = 1;
+            var gB = pageGrid(0);
+            if (gB && elB.parentNode !== gB) gB.appendChild(elB);
+            elB.style.left = (_fc * 25) + '%';
+            elB.style.top = (_fr * 96) + 'px';
         }
         if (_deskDirty) writeJSON(PKEY, desk);
         /* 排好之前图标先藏着，避免第一帧看到摞在一起 */
@@ -9998,20 +10597,20 @@
             wrap.innerHTML = wgInner(w)
                 + '<button class="lq-wg-edit" data-wgedit="' + w.id + '" aria-label="编辑">✎</button>'
                 + '<button class="lq-wg-close" data-wgdel="' + w.id + '" aria-label="移除">×</button>';
-            g2.appendChild(wrap);
             /* v114：位置只认存下来的 px，不做任何“按比例重算 / 吸格 / 纠正”。
                以前这里会按页宽比例再算一次、还四舍五入到 96 网格，
                宽度一变组件就落到别处、甚至压到图标上。 */
             if (typeof w.fx === 'number') { try { delete w.fx; } catch (e) {} }
             var yy = (typeof w.y === 'number') ? w.y : 300;
             var xx = (typeof w.x === 'number') ? w.x : 0;
-            var _ph = (g2.parentNode && g2.parentNode.clientHeight) || 0;
             if (!isFinite(xx) || xx < 0) xx = 0;
             if (!isFinite(yy) || yy < 0) yy = 0;
-            /* v115：连“出屏才夹回”也删了 —— 页高一量小就会把组件拽上去，
-               看起来就是“它自己跑了”。位置一律只认存档。 */
+            /* v120：先定好位置再插进 DOM。以前是先 append 再设 left/top，
+               浏览器把这当成一次变化，组件会从 (0,0) 花 0.2s“飞”到存档位置，
+               每次重绘/回前台都能看到它窜一下，也会让自检量到半路坐标。 */
             wrap.style.left = Math.round(xx) + 'px';
             wrap.style.top = Math.round(yy) + 'px';
+            g2.appendChild(wrap);
             bindDrag(wrap, 'wg', w.id);
         }
         var gs = pagesEl.querySelectorAll('.lq-grid');
@@ -10076,9 +10675,20 @@
                 var kk = a2.getAttribute('data-lq');
                 var r2 = kk ? desk.app[kk] : null;
                 if (!r2) continue;
-                var col = Math.max(0, Math.min(3, Math.round(Number(r2.l) || 0)));
-                var yy2 = Math.max(0, Math.round((Number(r2.y) || 0) / 96) * 96);
-                var sk = (Math.round(Number(r2.p) || 0)) + ':' + col + ':' + (yy2 / 96);
+                /* v120：老存档没有 l 字段，以前这里按 l=0 算，把图标硬锁到第一列
+                   （就是“notice 自己跑到 0% 压到组件下面”的根因）。没有 l 就按 x 反推 */
+                var _cwL = cellW() || 90;
+                var col;
+                if (typeof r2.l === 'number' && isFinite(r2.l)) col = Math.round(r2.l);
+                else {
+                    var _rxL = Number(r2.x) || 0;
+                    col = (_rxL >= 0 && _rxL <= 3) ? Math.round(_rxL) : Math.round(_rxL / _cwL);
+                }
+                col = Math.max(0, Math.min(3, col));
+                /* v120：按存档的像素位置锁，不再四舍五入到 96 网格。
+                   以前这里会把不是整行的 y 悄悄吸到行上，看起来就是“图标自己动了一下” */
+                var yy2 = Math.max(0, Math.round(Number(r2.y) || 0));
+                var sk = (Math.round(Number(r2.p) || 0)) + ':' + col + ':' + Math.round(yy2 / 96);
                 /* 存档里两个图标本来就同名同格时，留给渲染层顺延显示，别硬掰回来重合 */
                 if (seen[sk]) continue;
                 seen[sk] = 1;
@@ -10151,6 +10761,145 @@
         return moved;
     }
     window.lqTidyPage = lqTidyPage;
+
+    /* v120：按存档里的组件坐标算占位盒。
+       组件刚渲染时有 left/top 的 0.2s 过渡，量 offsetLeft/offsetTop
+       会量到动画中间值（比如 0），把第一排图标误判成“被压住”就挪走了。
+       位置一律以存档为准，只从 DOM 借宽高（宽高不受 left/top 过渡影响）。 */
+    function lqWgBoxesStored(g, p) {
+        var out = [];
+        if (!g) return out;
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            if (!w || Math.round(Number(w.p) || 0) !== p) continue;
+            var el = g.querySelector('.lq-wg-wrap[data-wgid="' + w.id + '"]');
+            var isHalf = SIZE[w.type] === 'half';
+            var wx0, wml = 0;
+            if (isHalf) {
+                try { if (el) wml = parseFloat(getComputedStyle(el).marginLeft) || 0; } catch (eM) {}
+                wx0 = Math.max(0, Number(w.x) || 0) + wml;
+            } else {
+                /* 全宽组件的 CSS 是 left/right:10px !important，存档 x 不生效，
+                   占位盒跟着真实值走，别凭空右移 10px */
+                wx0 = (el && el.offsetLeft) || 10;
+            }
+            var ww = (el && el.offsetWidth) || (isHalf ? Math.round(lqPageW(g) / 2 - 12) : lqPageW(g));
+            var wh = (el && el.offsetHeight) || 180;
+            out.push({
+                x: wx0,
+                y: Math.max(0, Number(w.y) || 0),
+                w: ww, h: wh
+            });
+        }
+        return out;
+    }
+    /* v120：一次性把旧存档里“被组件压住 / 叠在一起 / 掉到屏幕外”的图标
+       挪到同一页的空位。只动这些出问题的图标，绝不碰组件、绝不换页。
+       做完打一个标记，以后不再自动动任何位置。 */
+    function lqRepairV120() {
+        try {
+            var KEY = 'q2_desk_fix_v120';
+            if (window.__lqRepairDone || readJSON(KEY, 0)) { window.__lqRepairDone = 1; return; }
+            function retryLater(ms) {
+                if (window.__lqRepairTimer) return;
+                window.__lqRepairTimer = setTimeout(function () {
+                    window.__lqRepairTimer = null;
+                    try { lqRepairV120(); } catch (eR) {}
+                }, ms);
+            }
+            if (window.__lqDragging) {
+                window.__lqRepairTry = (window.__lqRepairTry || 0) + 1;
+                if (window.__lqRepairTry < 12) retryLater(600);
+                return;
+            }
+            var pn0 = pageNode(0), g0 = pageGrid(0);
+            if (!pn0 || !g0 || pn0.clientHeight < 200) {
+                window.__lqRepairTry = (window.__lqRepairTry || 0) + 1;
+                if (window.__lqRepairTry < 10) retryLater(500);
+                return;
+            }
+            var fontsReady = true;
+            try {
+                if (document.fonts && document.fonts.status && document.fonts.status !== 'loaded') fontsReady = false;
+            } catch (eF) {}
+            var changed = false, moved = 0;
+            for (var p = 0; p < desk.pages; p++) {
+                var g = pageGrid(p);
+                if (!g) continue;
+                var cw = (g.clientWidth || 0) / 4;
+                if (!(cw > 20)) cw = cellW() || 82;
+                var pH = lqPageH(g);
+                var wgs = lqWgBoxesStored(g, p);
+                var maxRow = Math.max(0, Math.floor((pH - 98) / ROW_H));
+                var apps = [], i, m;
+                for (i = 0; i < g.children.length; i++) {
+                    var c = g.children[i];
+                    if (c.classList && c.classList.contains('lq-app')) apps.push(c);
+                }
+                var taken = {}, bad = [], infos = [];
+                for (i = 0; i < apps.length; i++) {
+                    var a = apps[i];
+                    var key = a.getAttribute('data-lq') || '';
+                    var rec = key ? desk.app[key] : null;
+                    if (!rec) continue;
+                    /* 用存档坐标判断（刚启动时图标还在 0.2s 过渡动画里，
+                       量 offsetTop 会量到中间值，写回去就把你摆好的位置带歪了） */
+                    var col = (typeof rec.l === 'number' && isFinite(rec.l))
+                        ? lqClamp(Math.round(rec.l), 0, 3)
+                        : lqClamp(Math.round((Number(rec.x) || 0) / cw), 0, 3);
+                    var topPx = Math.max(0, Math.round(Number(rec.y) || 0));
+                    var row = Math.max(0, Math.round(topPx / ROW_H));
+                    var box = { x: col * cw, y: topPx, w: cw, h: a.offsetHeight || ROW_H };
+                    infos.push({
+                        el: a, key: key, col: col, row: row,
+                        under: lqBoxHitsList(box, wgs, 2),
+                        out: row > maxRow,
+                        dup: false
+                    });
+                }
+                /* 先把“位置没问题”的图标全部占住，再动有问题的
+                   —— 以前边判断边挪，后面的图标还没占位，
+                   被压住的图标就会挪到别人头上，下一次检查又把它挪走，越修越乱 */
+                for (i = 0; i < infos.length; i++) {
+                    var f = infos[i];
+                    var ck = f.row + ':' + f.col;
+                    if (!f.under && !f.out && !taken[ck]) taken[ck] = 1;
+                    else f.dup = !!taken[ck];
+                }
+                for (i = 0; i < infos.length; i++) {
+                    var f2 = infos[i];
+                    if (f2.under || f2.out || f2.dup) bad.push(f2);
+                }
+                for (m = 0; m < bad.length; m++) {
+                    var b = bad[m];
+                    var spot = lqFindCellIn(taken, wgs, b.col, b.row, maxRow, cw, b.el.offsetHeight || ROW_H);
+                    if (!spot) continue;
+                    taken[spot[1] + ':' + spot[0]] = 1;
+                    b.el.style.left = (spot[0] * 25) + '%';
+                    b.el.style.top = (spot[1] * ROW_H) + 'px';
+                    if (b.key && desk.app[b.key]) {
+                        desk.app[b.key].p = p;
+                        desk.app[b.key].l = spot[0];
+                        desk.app[b.key].x = Math.round(spot[0] * cw);
+                        desk.app[b.key].y = spot[1] * ROW_H;
+                    }
+                    changed = true; moved++;
+                }
+            }
+            if (changed) { try { writeJSON(PKEY, desk); } catch (e2) {} }
+            if (fontsReady) {
+                try { localStorage.setItem(KEY, '1'); } catch (e3) {}
+                window.__lqRepairDone = 1;
+            } else {
+                window.__lqRepairTry = (window.__lqRepairTry || 0) + 1;
+                if (window.__lqRepairTry < 15) retryLater(700);
+            }
+            if (moved) {
+                try { loveqToast('已把压在组件下面的 ' + moved + ' 个图标挪到空位'); } catch (e4) {}
+            }
+        } catch (e) {}
+    }
+    window.lqRepairV120 = lqRepairV120;
 
     /* v116：位置自检面板（长按“当前版本”那一行，或长按底部页码点） */
     function lqSelfCheck() {
@@ -10535,9 +11284,89 @@
     }
 
     /* ---------------- 拖动（支持拖到边缘翻页） ---------------- */
-    var LONG_PRESS = 380, TOL = 9;
+    /* v120：长按 300ms 就抓起来；手指按住时抖十几像素不再把长按判定掐死
+       （以前超过 9px 就取消，真机上十次有八次抓不起来，才会觉得“不跟手”） */
+    var LONG_PRESS = 300, ROW_H = 96;
     window.__lqDragEnd = 0;
     var draggingEl = null;
+
+    /* ---------- v120：落位几何（只用真实像素，落哪存哪） ---------- */
+    function lqClamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+    function lqPageW(g) {
+        var pn = g && g.parentNode;
+        return (g && g.clientWidth) || (pn && pn.clientWidth) ||
+               (pagesEl && pagesEl.clientWidth) || (window.innerWidth || 360);
+    }
+    function lqPageH(g) {
+        var pn = g && g.parentNode;
+        var h = Math.max((g && g.clientHeight) || 0, (pn && pn.clientHeight) || 0);
+        if (!(h > 120)) h = Math.max(240, Math.round((window.innerHeight || 640) * 0.62));
+        return h;
+    }
+    function lqBox(el) {
+        return { x: el.offsetLeft || 0, y: el.offsetTop || 0,
+                 w: el.offsetWidth || 0, h: el.offsetHeight || 0 };
+    }
+    /* 两个矩形是否真的压在一起（m 是允许贴边的余量） */
+    function lqHit(a, b, m) {
+        m = (m == null) ? 3 : m;
+        return a.x < b.x + b.w - m && a.x + a.w > b.x + m &&
+               a.y < b.y + b.h - m && a.y + a.h > b.y + m;
+    }
+    function lqBoxHitsList(box, list, m) {
+        for (var i = 0; i < list.length; i++) if (lqHit(box, list[i], m)) return true;
+        return false;
+    }
+    function lqAppBoxes(g, skip) {
+        var out = [];
+        if (!g) return out;
+        for (var i = 0; i < g.children.length; i++) {
+            var c = g.children[i];
+            if (c === skip) continue;
+            if (!c.classList || !c.classList.contains('lq-app')) continue;
+            out.push(lqBox(c));
+        }
+        return out;
+    }
+    function lqWgBoxes(g, skip) {
+        var out = [];
+        if (!g) return out;
+        for (var i = 0; i < g.children.length; i++) {
+            var c = g.children[i];
+            if (c === skip) continue;
+            if (!c.classList || !c.classList.contains('lq-wg-wrap')) continue;
+            out.push(lqBox(c));
+        }
+        return out;
+    }
+    /* 在给定的占位表里找离 (col,row) 最近的空格 */
+    function lqFindCellIn(taken, wgs, col, row, maxRow, cw, cellH) {
+        var best = null, bd = 1e9;
+        for (var r = 0; r <= maxRow; r++) {
+            for (var q = 0; q < 4; q++) {
+                if (taken[r + ':' + q]) continue;
+                var box = { x: q * cw, y: r * ROW_H, w: cw, h: cellH || ROW_H };
+                if (lqBoxHitsList(box, wgs, 2)) continue;
+                var d = Math.abs(q - col) * 1.25 + Math.abs(r - row);
+                if (d < bd) { bd = d; best = [q, r]; }
+            }
+        }
+        return best;
+    }
+    /* 按当前画面里的图标位置找空位（拖动松手时用） */
+    function lqFindCell(g, col, row, maxRow, skipEl, wgs, cw, cellH) {
+        var taken = {};
+        if (g) {
+            for (var i = 0; i < g.children.length; i++) {
+                var c = g.children[i];
+                if (c === skipEl || !c.classList || !c.classList.contains('lq-app')) continue;
+                var cc = Math.round((c.offsetLeft || 0) / (cw || 1));
+                var rr = Math.round((c.offsetTop || 0) / ROW_H);
+                taken[rr + ':' + cc] = 1;
+            }
+        }
+        return lqFindCellIn(taken, wgs, col, row, maxRow, cw, cellH);
+    }
 
     function savePos(kind, id, p, x, y) {
         if (kind === 'wg') {
@@ -10560,9 +11389,12 @@
         el.__lqDragBound = true;
         var timer = null, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, pid = null;
         var lastX = 0, lastY = 0, edgeDir = 0, edgeT = 0, tickT = null, edgeLock = false;
+        var edgeHinted = 0, turned = false;
         var intX = 0, maxXC = 0;   /* intX：手指想让组件去的位置（没被边界夹过） */
         var boundX = 0, boundY = 0; /* v119：拖起来时量一次边界，拖动中不再读布局 */
         var sw0 = 0, swipe = false;
+        /* v120：拖动前的位置（放不下时原样退回），半宽组件有 margin，坐标统一按 style 算 */
+        var startG = null, startP = 0, startX = 0, startY = 0, ml = 0, mt = 0;
 
         function start() {
             dragging = true;
@@ -10576,18 +11408,23 @@
                这里在加 .lq-drag（会 scale 1.12）之前量，避免被缩放值带偏 */
             var _pr0 = el.parentNode ? el.parentNode.getBoundingClientRect() : null;
             var _er0 = el.getBoundingClientRect();
-            ox = _pr0 ? Math.round(_er0.left - _pr0.left) : (el.offsetLeft || 0);
-            oy = _pr0 ? Math.round(_er0.top - _pr0.top) : (el.offsetTop || 0);
+            try {
+                var _cs0 = window.getComputedStyle(el);
+                ml = parseFloat(_cs0.marginLeft) || 0;
+                mt = parseFloat(_cs0.marginTop) || 0;
+            } catch (e0) { ml = 0; mt = 0; }
+            /* 半宽组件自带 margin-left:6px；style.left 是“margin 边”，要减掉才和视觉位置对齐 */
+            ox = _pr0 ? Math.round(_er0.left - _pr0.left - ml) : (el.offsetLeft || 0);
+            oy = _pr0 ? Math.round(_er0.top - _pr0.top - mt) : (el.offsetTop || 0);
             if (!isFinite(ox) || ox < 0) ox = el.offsetLeft || 0;
             if (!isFinite(oy) || oy < 0) oy = el.offsetTop || 0;
+            startG = el.parentNode;
+            startP = pageIndexOf(startG);
+            startX = ox; startY = oy;
             /* 边界一次量好，拖动过程中不再反复读 clientHeight（读一次就是一次强制排版） */
             var _par0 = el.parentNode;
-            var _gw0 = (_par0 && _par0.clientWidth) || (cellW() * 4) || 360;
-            boundX = Math.max(0, _gw0 - (el.offsetWidth || cellW()));
-            var _pgH0 = (_par0 && _par0.parentNode && _par0.parentNode.clientHeight) || 0;
-            var _gH0 = (_par0 && _par0.clientHeight) || 0;
-            boundY = Math.max(_gH0, _pgH0, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 90) - 10;
-            if (!isFinite(boundY) || boundY < 60) boundY = 99999;
+            boundX = Math.max(0, lqPageW(_par0) - (el.offsetWidth || cellW()) - ml);
+            boundY = Math.max(0, lqPageH(_par0) - (el.offsetHeight || 90) - mt - 6);
             el.style.left = ox + 'px';
             el.style.top = oy + 'px';
             sx = lastX; sy = lastY;
@@ -10603,20 +11440,35 @@
         }
         function tick() {
             if (!dragging) { clearInterval(tickT); tickT = null; return; }
-            /* v113：边缘热区收窄到 12%（最少 26px），手指停在边上 480ms 才翻页；
-               翻完一次后必须先把手指挪回中间，才允许下一次翻页
-               —— 之前就是这里一边往左拖一边右边判定又触发，才会 2↔3 页来回跳 */
+            /* v122：图标仍然只认贴边 22px + 700ms（防止摆图标时误翻页）；
+               小组件放宽到 46px + 520ms，并在刚进入热区时提示一句，
+               手机上不用再把手指死死贴在屏幕最边上 */
             var gEl = el.parentNode;
             var fr = (gEl && gEl.getBoundingClientRect) ? gEl.getBoundingClientRect() : layer.getBoundingClientRect();
-            var zone = Math.max(26, fr.width * 0.12);
+            var isWg = kind === 'wg';
+            var zone = isWg ? 46 : 22;
+            var need = isWg ? 520 : 700;
             var leftEdge = fr.left + zone, rightEdge = fr.right - zone, dir = 0;
             if (lastX <= leftEdge) dir = -1;
             else if (lastX >= rightEdge) dir = 1;
-            if (!dir) { edgeLock = false; edgeT = 0; edgeDir = 0; return; }
+            if (!dir) { edgeLock = false; edgeT = 0; edgeDir = 0; edgeHinted = 0; return; }
+            /* 只有手指确实朝这个边缘挪过，才算想翻页。
+               否则只是抓着组件靠边的位置停一下，也会被误翻 */
+            var toward = dir > 0 ? (lastX - sx >= 10) : (sx - lastX >= 10);
+            if (!toward) { edgeLock = false; edgeT = 0; edgeDir = 0; edgeHinted = 0; return; }
             if (edgeLock) return;
-            if (dir !== edgeDir) { edgeDir = dir; edgeT = 0; }
+            if (dir !== edgeDir) { edgeDir = dir; edgeT = 0; edgeHinted = 0; }
+            var curT = curPage();
+            var canTurn = dir < 0 ? curT > 0 : (curT < desk.pages - 1 || desk.pages < 8);
+            if (isWg && !edgeHinted) {
+                edgeHinted = 1;
+                if (canTurn) {
+                    try { loveqToast('停一下，翻到第 ' + (curT + dir + 1) + ' 页'); } catch (eH) {}
+                }
+            }
+            if (!canTurn) { edgeT = 0; return; }
             edgeT += 160;
-            if (edgeT >= 480) { edgeT = 0; edgeLock = true; turn(dir); }
+            if (edgeT >= need) { edgeT = 0; edgeLock = true; turn(dir); }
         }
         function turn(dir) {
             var cur = curPage(), nx = cur + dir;
@@ -10630,17 +11482,17 @@
             if (nx < 0 || nx >= desk.pages) return;
             var g = pageGrid(nx);
             if (!g) return;
+            turned = true;
             g.appendChild(el);
             /* v113：落点按新页真实宽度算（以前整屏宽的卡片被塞到 cw*3，
                下一帧就判定“拖出右边界”，于是又翻回去 → 2、3 页来回跳） */
-            var gw = g.clientWidth || cellW() * 4;
-            var maxL = Math.max(0, gw - (el.offsetWidth || 0));
+            var gw = lqPageW(g);
+            var maxL = Math.max(0, gw - (el.offsetWidth || 0) - ml);
             boundX = maxL;
-            var _pg2 = g.parentNode ? (g.parentNode.clientHeight || 0) : 0;
-            boundY = Math.max(g.clientHeight || 0, _pg2, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 90) - 10;
-            if (!isFinite(boundY) || boundY < 60) boundY = 99999;
+            var _pgH2 = lqPageH(g);
+            boundY = Math.max(0, _pgH2 - (el.offsetHeight || 90) - mt - 6);
             var nl = dir > 0 ? 0 : maxL;
-            var ny = parseFloat(el.style.top) || 0;
+            var ny = lqClamp(parseFloat(el.style.top) || 0, 0, boundY);
             el.style.left = nl + 'px';
             el.style.top = ny + 'px';
             ox = nl; maxXC = maxL;
@@ -10656,13 +11508,10 @@
             lastX = e.clientX; lastY = e.clientY;
             var dx = e.clientX - sx, dy = e.clientY - sy;
             if (!dragging) {
-                /* v70：横着走一大段才算滑动（手指轻微抖一下别把长按拖拽掐死），
-                   翻页本体交给 pagesEl 的手势 */
-                if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.9) {
-                    if (timer) { clearTimeout(timer); timer = null; }
-                    return;
-                }
-                if (Math.abs(dx) > TOL || Math.abs(dy) > TOL) {
+                /* v120：只有“明显是在横着翻页”才让路。
+                   以前横竖抖动超过 9px 就取消长按，真机上手一按就抖，
+                   结果抓不起来、页面反而滑走 —— 这就是“不跟手”的主因 */
+                if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.4) {
                     if (timer) { clearTimeout(timer); timer = null; }
                 }
                 return;
@@ -10708,138 +11557,129 @@
             dragging = false; draggingEl = null; pid = null;
             window.__lqDragging = 0;
             el.classList.remove('lq-drag');
+            /* v122：小组件拖到屏幕边缘直接松手也翻页（手机上不用精确停住）。
+               这一趟已经翻过页就不再翻，避免松手连翻两页 */
+            if (kind === 'wg' && !turned) {
+                var gEdge = el.parentNode;
+                if (gEdge && gEdge.getBoundingClientRect) {
+                    var frE = gEdge.getBoundingClientRect();
+                    var dE = lastX <= frE.left + 26 ? -1 : (lastX >= frE.right - 26 ? 1 : 0);
+                    var movedE = dE > 0 ? (lastX - sx >= 14) : (sx - lastX >= 14);
+                    if (dE && movedE) {
+                        var curE = pageIndexOf(gEdge);
+                        var canE = dE < 0 ? curE > 0 : (curE < desk.pages - 1 || desk.pages < 8);
+                        if (canE) turn(dE);
+                    }
+                }
+            }
             var p = 0;
             var ps = pagesEl.querySelectorAll('.lq-grid');
             for (var i = 0; i < ps.length; i++) if (ps[i] === el.parentNode) p = i;
             var cw = cellW() || 90, rowH = 96;
             var gEl2 = el.parentNode || null;
-            var gw2 = gEl2 ? (gEl2.clientWidth || cw * 4) : cw * 4;
-            var pg2 = gEl2 ? gEl2.parentNode : null;
-            var _g2H = gEl2 ? (gEl2.clientHeight || 0) : 0;
-            var _p2H = pg2 ? (pg2.clientHeight || 0) : 0;
-            var maxY2 = Math.max(_g2H, _p2H, (window.innerHeight || 600) * 0.55) - (el.offsetHeight || 96) - 10;
-            if (!isFinite(maxY2) || maxY2 < 60) maxY2 = 99999;
 
             if (kind === 'wg') {
-                /* v113：位置一律以元素自己的 style 为准（offsetTop 在刚翻页/重建时会是 0，
-                   以前就是这样把组件“吸”到顶上去了） */
-                var x = parseFloat(el.style.left);
-                if (!isFinite(x)) x = el.offsetLeft || 0;
-                var y = parseFloat(el.style.top);
-                if (!isFinite(y)) y = el.offsetTop || 14;
-                if (el.classList.contains('lq-half')) {
-                    var q1 = Math.round(gw2 / 4), q2 = Math.round(gw2 / 2);
-                    var cands = [0, q1, q2], best = 0, bd = 1e9;
-                    for (var ci = 0; ci < cands.length; ci++) {
-                        var dd = Math.abs(x - cands[ci]);
-                        if (dd < bd) { bd = dd; best = cands[ci]; }
-                    }
-                    x = best;
-                } else {
-                    x = 0;
-                }
-                y = Math.round(y / rowH) * rowH;
-                if (y < 14) y = 14;
-                if (y > maxY2) y = Math.max(0, Math.floor(maxY2 / rowH) * rowH);
-                /* 不压图标、不压别的组件：原位能站就站，站不下就往下找一行空位 */
+                /* v120：手指停在哪就定在哪。先夹进屏幕，再看有没有压到图标/别的组件；
+                   压到了只在同一页上下找最近空位；整页放不下就退回拖动前。
+                   不再吸 96 网格、不再自动换页、不再出现“视觉在A/存档在B”。 */
                 var ww = el.offsetWidth || 300, wh = el.offsetHeight || 180;
-                var boxes = [];
-                if (gEl2) {
-                    for (var k = 0; k < gEl2.children.length; k++) {
-                        var c0 = gEl2.children[k];
-                        if (c0 === el) continue;
-                        if (c0.classList && (c0.classList.contains('lq-app') || c0.classList.contains('lq-wg-wrap'))) {
-                            boxes.push([c0.offsetLeft, c0.offsetTop, c0.offsetWidth || cw, c0.offsetHeight || rowH]);
-                        }
-                    }
-                }
-                var free = function (px, py) {
-                    for (var z = 0; z < boxes.length; z++) {
-                        var q = boxes[z];
-                        if (px < q[0] + q[2] - 4 && px + ww - 4 > q[0] && py < q[1] + q[3] - 4 && py + wh - 4 > q[1]) return false;
-                    }
-                    return true;
+                var maxX2 = Math.max(0, lqPageW(gEl2) - ww - ml);
+                var maxY3 = Math.max(0, lqPageH(gEl2) - wh - mt - 4);
+                var wx = parseFloat(el.style.left);
+                if (!isFinite(wx)) wx = (el.offsetLeft || 0) - ml;
+                var wy = parseFloat(el.style.top);
+                if (!isFinite(wy)) wy = (el.offsetTop || 0) - mt;
+                wx = Math.round(lqClamp(wx, 0, maxX2));
+                wy = Math.round(lqClamp(wy, 0, maxY3));
+                var wy0 = wy;
+                var wgs3 = lqWgBoxes(gEl2, el);
+                var apps3 = lqAppBoxes(gEl2, null);
+                var freeWg = function (px, py) {
+                    var bb = { x: px + ml, y: py + mt, w: ww, h: wh };
+                    return !lqBoxHitsList(bb, wgs3, 3) && !lqBoxHitsList(bb, apps3, 3);
                 };
-                var okp = free(x, y);
-                if (!okp) {
-                    var yEnd = Math.max(14, maxY2);
-                    for (var yy = y; yy <= yEnd; yy += rowH) { if (free(x, yy)) { y = yy; okp = true; break; } }
-                }
-                if (!okp) {
-                    for (var yy2 = 14; yy2 < y; yy2 += rowH) { if (free(x, yy2)) { y = yy2; okp = true; break; } }
-                }
-                /* 这一页真的挤不下（整页被图标占满）→ 搬到最近一页的空行，不压任何图标 */
-                if (!okp) {
-                    var order = [];
-                    for (var np = p + 1; np < desk.pages; np++) order.push(np);
-                    for (var np2 = p - 1; np2 >= 0; np2--) order.push(np2);
-                    for (var oi = 0; oi < order.length && !okp; oi++) {
-                        var gp = pageGrid(order[oi]);
-                        if (!gp) continue;
-                        var bx = [];
-                        for (var q3 = 0; q3 < gp.children.length; q3++) {
-                            var c3 = gp.children[q3];
-                            if (c3.classList && (c3.classList.contains('lq-app') || c3.classList.contains('lq-wg-wrap'))) {
-                                bx.push([c3.offsetLeft, c3.offsetTop, c3.offsetWidth || cw, c3.offsetHeight || rowH]);
-                            }
-                        }
-                        for (var py3 = 14; py3 <= Math.max(14, maxY2); py3 += rowH) {
-                            var clear = true;
-                            for (var z3 = 0; z3 < bx.length; z3++) {
-                                var b3 = bx[z3];
-                                if (x < b3[0] + b3[2] - 4 && x + ww - 4 > b3[0] && py3 < b3[1] + b3[3] - 4 && py3 + wh - 4 > b3[1]) { clear = false; break; }
-                            }
-                            if (clear) {
-                                var gNew = gp;
-                                gNew.appendChild(el);
-                                el.style.left = x + 'px';
-                                el.style.top = py3 + 'px';
-                                savePos(kind, id, order[oi], x, py3);
-                                try { loveqToast('这一页挤满了，帮你放到第 ' + (order[oi] + 1) + ' 页了'); } catch (e) {}
-                                oi = order.length; okp = true; y = py3; p = order[oi - 1];
-                                try { ensureHeight(gNew); } catch (e) {}
-                                break;
-                            }
-                        }
+                var wgOK = freeWg(wx, wy);
+                if (!wgOK) {
+                    var span = Math.max(wy, maxY3 - wy);
+                    for (var d3 = 8; d3 <= span + 8 && !wgOK; d3 += 8) {
+                        var ty3a = wy + d3, ty3b = wy - d3;
+                        if (ty3a <= maxY3 && freeWg(wx, ty3a)) { wy = ty3a; wgOK = true; break; }
+                        if (ty3b >= 0 && freeWg(wx, ty3b)) { wy = ty3b; wgOK = true; break; }
                     }
                 }
-                if (!okp) {
-                    el.style.left = x + 'px';
-                    el.style.top = y + 'px';
-                    savePos(kind, id, p, x, y);
+                if (!wgOK) {
+                    /* 整页真没位置：回到拖动前那一页、那个位置，绝不自己换页 */
+                    if (startG && el.parentNode !== startG) startG.appendChild(el);
+                    el.style.left = startX + 'px';
+                    el.style.top = startY + 'px';
+                    savePos(kind, id, startP, startX, startY);
+                    try { ensureHeight(startG); } catch (e1) {}
+                    if (p !== startP) { try { scrollToPage(startP, false); } catch (e2) {} }
+                    try { loveqToast('这一页放不下，组件先回到原位了'); } catch (e3) {}
+                } else {
+                    el.style.left = wx + 'px';
+                    el.style.top = wy + 'px';
+                    savePos(kind, id, p, wx, wy);
+                    try { ensureHeight(gEl2); } catch (e4) {}
+                    if (wy !== wy0) {
+                        try { loveqToast('这里被图标占着，' + (wy > wy0 ? '往下' : '往上') + '让了一点'); } catch (e5) {}
+                    }
                 }
             } else {
+                /* v120：图标只落在空格；目标格有人就互换；目标格被组件压着/互换会把
+                   对方送进组件下面，就找同页最近的空格；实在没地方退回原位。
+                   全程不换页、不往组件底下塞。 */
+                var iconH = el.offsetHeight || rowH;
                 var ax = parseFloat(el.style.left);
                 if (!isFinite(ax)) ax = el.offsetLeft || 0;
                 var ay = parseFloat(el.style.top);
                 if (!isFinite(ay)) ay = el.offsetTop || 0;
-                var col = Math.max(0, Math.min(3, Math.round(ax / cw)));
-                var row = Math.max(0, Math.round(ay / rowH));
-                if (row * rowH > maxY2) row = Math.max(0, Math.floor(maxY2 / rowH));
-                /* 目标格已经有人 → 两个图标互换（按存起来的格子号判定，不会叠一起） */
-                var hitKey = '', hitL = -1, hitR = -1;
-                for (var k3 in desk.app) {
-                    if (!desk.app.hasOwnProperty(k3)) continue;
-                    if (k3 === id) continue;
-                    var rec3 = desk.app[k3];
-                    if (!rec3 || (rec3.p || 0) !== p) continue;
-                    var rc3 = (typeof rec3.l === 'number') ? Math.round(rec3.l) : Math.round((rec3.x || 0) / cw);
-                    var rr3 = Math.round((rec3.y || 0) / rowH);
-                    if (rc3 === col && rr3 === row) { hitKey = k3; hitL = rc3; hitR = rr3; break; }
+                var maxRow2 = Math.max(0, Math.floor((lqPageH(gEl2) - iconH - 2) / rowH));
+                var col = lqClamp(Math.round(ax / cw), 0, 3);
+                var row = lqClamp(Math.round(ay / rowH), 0, maxRow2);
+                var fromCol = lqClamp(Math.round(ox / cw), 0, 3);
+                var fromRow = lqClamp(Math.round(oy / rowH), 0, maxRow2);
+                var wgs4 = lqWgBoxes(gEl2, null);
+                var iconBox = { x: col * cw, y: row * rowH, w: cw, h: iconH };
+                var underWg = lqBoxHitsList(iconBox, wgs4, 2);
+                var occ = null, thirdAtFrom = false;
+                for (var ai = 0; ai < gEl2.children.length; ai++) {
+                    var ac = gEl2.children[ai];
+                    if (ac === el || !ac.classList || !ac.classList.contains('lq-app')) continue;
+                    var aCol = Math.round((ac.offsetLeft || 0) / cw);
+                    var aRow = Math.round((ac.offsetTop || 0) / rowH);
+                    if (aCol === col && aRow === row) occ = ac;
+                    if (aCol === fromCol && aRow === fromRow) thirdAtFrom = true;
                 }
-                var fromL = Math.max(0, Math.min(3, Math.round(ox / cw)));
-                var fromR = Math.max(0, Math.round(oy / rowH));
-                if (hitKey) {
-                    var hEl = gEl2 ? gEl2.querySelector('.lq-app[data-lq="' + hitKey + '"]') : null;
-                    if (hEl) {
-                        hEl.style.left = (fromL * 25) + '%';
-                        hEl.style.top = (fromR * rowH) + 'px';
+                var fromBox = { x: fromCol * cw, y: fromRow * rowH, w: cw, h: iconH };
+                var placed = false;
+                if (!underWg && occ && p === startP && !thirdAtFrom && !lqBoxHitsList(fromBox, wgs4, 2)) {
+                    /* 目标格有人，且原格空着也没被组件压 → 两个图标互换 */
+                    var occKey = occ.getAttribute('data-lq') || '';
+                    occ.style.left = (fromCol * 25) + '%';
+                    occ.style.top = (fromRow * rowH) + 'px';
+                    if (occKey) savePos('app', occKey, p, fromCol * cw, fromRow * rowH);
+                    placed = true;
+                } else if (!underWg && !occ) {
+                    placed = true;
+                }
+                if (!placed) {
+                    var spot2 = lqFindCell(gEl2, col, row, maxRow2, el, wgs4, cw, iconH);
+                    if (spot2) {
+                        col = spot2[0]; row = spot2[1];
+                        placed = true;
+                        try { loveqToast('这个位置被占着，图标放到最近的空位了'); } catch (e6) {}
                     }
-                    savePos('app', hitKey, p, fromL * cw, fromR * rowH);
+                }
+                if (!placed) {
+                    if (startG && el.parentNode !== startG) startG.appendChild(el);
+                    col = fromCol; row = fromRow;
+                    if (p !== startP) { try { scrollToPage(startP, false); } catch (e7) {} }
+                    try { loveqToast('这一页放不下，图标先回到原位了'); } catch (e8) {}
                 }
                 el.style.left = (col * 25) + '%';
                 el.style.top = (row * rowH) + 'px';
-                savePos('app', id, p, col * cw, row * rowH);
+                savePos('app', id, placed ? p : startP, col * cw, row * rowH);
             }
             ensureHeight(el.parentNode);
             window.__lqDragEnd = Date.now();
@@ -11765,7 +12605,8 @@
         if (s) s.classList.remove('on');
         if (m) m.classList.remove('on');
     }
-    function newWidget(type) {
+    function newWidget(type, opts) {
+        opts = opts || {};
         var t = TPL[type] || TPL.mood;
         var here = curPage();
         /* 放到最后一页，尽量不动你现在这一页的布局 */
@@ -11813,7 +12654,7 @@
         widgets.push(w);
         writeJSON(WKEY, widgets);
         renderAll();
-        setTimeout(function () {
+        if (!opts.silent) setTimeout(function () {
             try { scrollToPage(w.p, false); } catch (e1) {}
             try {
                 var tt = document.getElementById('lqToast');
@@ -11945,6 +12786,17 @@
     } catch (e) {}
 
     renderAll();
+    /* v120：旧布局一次性纠正（只挪被组件压住 / 叠住 / 掉出屏幕的图标，
+       做完打标记，以后绝不再自动动任何位置） */
+    setTimeout(function () { try { lqRepairV120(); } catch (e) {} }, 1200);
+    setTimeout(function () { try { lqRepairV120(); } catch (e) {} }, 2800);
+    try {
+        if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+            document.fonts.ready.then(function () {
+                setTimeout(function () { try { lqRepairV120(); } catch (e) {} }, 160);
+            });
+        }
+    } catch (e) {}
     renderList();
     /* 支持 index.html?open=cards 这种直接进某个功能 */
     var m = location.search.match(/[?&]open=([a-z]+)/);
@@ -12162,7 +13014,7 @@
                 <button id="session-manager-btn" class="action-btn" title="会话管理"><i class="fas fa-comments"></i></button>
                 <button id="group-chat-btn" class="action-btn" title="群聊设置"><i class="fas fa-users"></i></button>
                 <button id="daily-greeting-btn" class="action-btn" title="今日公告" onclick="reopenDailyGreeting()"><i class="fas fa-newspaper"></i></button>
-                <button id="theme-toggle" class="action-btn" title="切换主题"><i class="fas fa-moon"></i></button>
+                <button id="theme-toggle" class="action-btn" title="主题美化"><i class="fas fa-palette"></i></button>
                 <button id="settings-btn" class="action-btn" title="设置"><i class="fas fa-cog"></i></button>
             </div>
              <div class="user-info">
@@ -13074,6 +13926,19 @@
                         <div class="setting-pill-row" id="typing-indicator-toggle">
                             <span class="setting-pill-icon"><i class="fas fa-keyboard"></i></span>
                             <span class="setting-pill-label">正在输入</span>
+                            <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        </div>
+                    </div>
+
+                    <p class="cs-group-label" style="margin-top:4px;">红包与转账</p>
+                    <div class="cs-card">
+                        <div style="padding:10px 12px 4px;">
+                            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:7px;">对方收下后的回复（一行一句，随机使用）</div>
+                            <textarea id="money-thanks-input" rows="3" placeholder="收下了，谢谢。&#10;收到了。" style="width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);font-size:12.5px;line-height:1.7;padding:9px 11px;outline:none;resize:vertical;font-family:var(--font-family);"></textarea>
+                        </div>
+                        <div class="setting-pill-row" id="money-random-toggle">
+                            <span class="setting-pill-icon"><i class="fas fa-gift"></i></span>
+                            <span class="setting-pill-label">对方会随机给我发红包/转账</span>
                             <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
                         </div>
                     </div>
@@ -14294,7 +15159,7 @@
 
         var menuItems = [
             ['daily-greeting-btn', '今日公告'],
-            ['theme-toggle', '切换主题'],
+            ['theme-toggle', '主题美化'],
             ['settings-btn', '设置']
         ];
         menuItems.forEach(function (it) {
@@ -14450,22 +15315,35 @@
 <div class="lq-fmask" id="lq2SvMask">
   <div class="lq-form">
     <h4>发一个小问卷</h4>
+    <div class="lq2-sv-tabs">
+      <button type="button" class="lq2-sv-tab on" data-svtab="yn">问是否</button>
+      <button type="button" class="lq2-sv-tab" data-svtab="custom">自定义选项</button>
+    </div>
     <label>问题</label>
     <input id="lq2SvQ" type="text" placeholder="在这里写你的问题">
-    <label>选项（想加几个都行）</label>
-    <div id="lq2SvOpts"></div>
-    <button type="button" id="lq2SvAdd" class="lq2-sv-add">＋ 加一个选项</button>
-    <div class="lq2-sv-toggle">
-      <span>允许多选</span>
-      <input type="checkbox" id="lq2SvMulti">
+    <div id="lq2SvYnArea">
+      <div class="lq2-sv-ynbox">
+        <div class="lq2-sv-ynbtn yes"><i class="fas fa-check"></i><span>是</span></div>
+        <div class="lq2-sv-ynbtn no"><i class="fas fa-times"></i><span>否</span></div>
+      </div>
+      <div class="lq2-set-tip">只问一句心里话，对方直接选「是」或「否」。</div>
     </div>
-    <div class="lq2-sv-toggle">
-      <span>用存过的问卷</span>
-      <select id="lq2SvTpl"></select>
-    </div>
-    <div class="lq2-sv-toggle">
-      <span>存为常用问卷</span>
-      <input type="checkbox" id="lq2SvSave">
+    <div id="lq2SvCustomArea" style="display:none;">
+      <label>选项（想加几个都行）</label>
+      <div id="lq2SvOpts"></div>
+      <button type="button" id="lq2SvAdd" class="lq2-sv-add">＋ 加一个选项</button>
+      <div class="lq2-sv-toggle">
+        <span>允许多选</span>
+        <input type="checkbox" id="lq2SvMulti">
+      </div>
+      <div class="lq2-sv-toggle">
+        <span>用存过的问卷</span>
+        <select id="lq2SvTpl"></select>
+      </div>
+      <div class="lq2-sv-toggle">
+        <span>存为常用问卷</span>
+        <input type="checkbox" id="lq2SvSave">
+      </div>
     </div>
     <div class="lq-form-btns">
       <button type="button" id="lq2SvCancel">取消</button>
@@ -14492,42 +15370,151 @@
     var mic = document.createElement('button');
     mic.id = 'lq2Mic';
     mic.type = 'button';
-    mic.setAttribute('aria-label', '语音转文字');
-    mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
-        '<circle cx="12" cy="12" r="9.1"/>' +
-        '<path d="M14.8 8.2a5.2 5.2 0 0 1 0 7.6"/>' +
-        '<path d="M11.6 9.7a3.1 3.1 0 0 1 0 4.6"/>' +
-        '<circle cx="8.9" cy="12" r="1" fill="currentColor" stroke="none"/></svg>';
+    mic.setAttribute('aria-label', '发语音');
+    mic.title = '发语音';
+    mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="3.2" cy="12" r="1.25" fill="currentColor" stroke="none"/>' +
+        '<path d="M6.4 9.3a8 8 0 0 1 0 5.4"/>' +
+        '<path d="M9.8 7.1a11.4 11.4 0 0 1 0 9.8"/>' +
+        '<path d="M13.2 4.9a14.8 14.8 0 0 1 0 14.2"/></svg>';
     if (area) area.insertBefore(mic, area.firstChild);
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var rec = null, recOn = false;
-    mic.onclick = function (e) {
-        e.stopPropagation();
-        if (!SR) { toast('这个浏览器不给用麦克风，点输入框用输入法上的话筒更快'); return; }
-        if (recOn) { try { rec.stop(); } catch (err) {} return; }
-        try {
-            rec = new SR();
-            rec.lang = 'zh-CN';
-            rec.interimResults = true;
-            rec.continuous = false;
-            var base = mi ? mi.value : '';
-            rec.onstart = function () { recOn = true; mic.classList.add('on'); };
-            rec.onresult = function (ev) {
-                var txt = '';
-                for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
-                if (!mi) return;
-                mi.value = base + txt;
-                mi.dispatchEvent(new Event('input', { bubbles: true }));
-            };
-            rec.onerror = function () { recOn = false; mic.classList.remove('on'); toast('没听清，再说一次'); };
-            rec.onend = function () { recOn = false; mic.classList.remove('on'); };
-            rec.start();
-        } catch (err) {
+    var mediaRec = null, mediaStream = null, mediaChunks = [], recStartAt = 0, recTimer = null;
+    var recPill = null;
+
+    function recPillEl() {
+        if (recPill && document.body.contains(recPill)) return recPill;
+        recPill = document.createElement('div');
+        recPill.id = 'lq2RecPill';
+        recPill.innerHTML = '<i></i><span>正在录音 0"</span><em>点话筒结束</em>';
+        document.body.appendChild(recPill);
+        return recPill;
+    }
+    function recPillShow(on) {
+        var el = recPillEl();
+        if (on) {
+            var sec = Math.max(0, Math.round((Date.now() - recStartAt) / 1000));
+            var sp = el.querySelector('span');
+            if (sp) sp.textContent = '正在录音 ' + sec + '"';
+            el.classList.add('on');
+        } else {
+            el.classList.remove('on');
+        }
+    }
+    function recDropStream() {
+        try { if (mediaStream) mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        mediaStream = null;
+    }
+    function recFinish() {
+        var dur = Math.max(1, Math.round((Date.now() - recStartAt) / 1000));
+        var blob = null;
+        try { blob = new Blob(mediaChunks, { type: (mediaRec && mediaRec.mimeType) || 'audio/webm' }); } catch (e) {}
+        mediaChunks = [];
+        recDropStream();
+        if (!blob || !blob.size) { toast('这次没录上，再试一次'); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+            pushMsg({
+                id: Date.now() + Math.random(),
+                sender: 'user',
+                text: '[语音]',
+                timestamp: new Date(),
+                status: 'sent',
+                type: 'lq-voice',
+                voiceData: String(reader.result || ''),
+                voiceDur: Math.min(dur, 60),
+                favorited: false,
+                note: null
+            });
+            toast('语音已发出');
+            try {
+                var s2 = S();
+                var mn = Math.max(0, Number(s2.replyDelayMin) || 3000);
+                var mx = Math.max(mn, Number(s2.replyDelayMax) || 7000);
+                setTimeout(function () { if (typeof window.simulateReply === 'function') window.simulateReply(); }, mn + Math.random() * Math.max(0, mx - mn));
+            } catch (e) {}
+        };
+        reader.readAsDataURL(blob);
+    }
+    function mediaStop() {
+        if (recTimer) { clearInterval(recTimer); recTimer = null; }
+        recOn = false;
+        mic.classList.remove('on');
+        recPillShow(false);
+        try { if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop(); } catch (e) {}
+    }
+    function mediaStart() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+            toast('这个环境不支持录音，点输入框用输入法上的话筒吧');
+            return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            mediaStream = stream;
+            mediaChunks = [];
+            var mime = '';
+            try {
+                var cand = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+                for (var i = 0; i < cand.length; i++) {
+                    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cand[i])) { mime = cand[i]; break; }
+                }
+            } catch (e) {}
+            try {
+                mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+            } catch (e2) {
+                try { mediaRec = new MediaRecorder(stream); } catch (e3) { recDropStream(); toast('录音打不开，换浏览器试试'); return; }
+            }
+            mediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) mediaChunks.push(ev.data); };
+            mediaRec.onstop = recFinish;
+            recStartAt = Date.now();
+            try { mediaRec.start(); } catch (e4) { recDropStream(); toast('录音打不开'); return; }
+            recOn = true;
+            mic.classList.add('on');
+            recPillShow(true);
+            recTimer = setInterval(function () {
+                recPillShow(true);
+                if (Date.now() - recStartAt > 60000) { toast('最长录 60 秒'); mediaStop(); }
+            }, 400);
+        }).catch(function () {
             recOn = false;
             mic.classList.remove('on');
-            toast('语音打不开，用输入法的话筒吧');
+            toast('麦克风没开成，去系统设置里允许录音');
+        });
+    }
+
+    mic.onclick = function (e) {
+        e.stopPropagation();
+        if (recOn) {
+            if (mediaRec) { mediaStop(); return; }
+            try { rec.stop(); } catch (err) {}
+            return;
         }
+        if (SR) {
+            try {
+                rec = new SR();
+                rec.lang = 'zh-CN';
+                rec.interimResults = true;
+                rec.continuous = false;
+                var base = mi ? mi.value : '';
+                rec.onstart = function () { recOn = true; mic.classList.add('on'); };
+                rec.onresult = function (ev) {
+                    var txt = '';
+                    for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+                    if (!mi) return;
+                    mi.value = base + txt;
+                    mi.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+                rec.onerror = function () { recOn = false; mic.classList.remove('on'); toast('没听清，再说一次'); };
+                rec.onend = function () { recOn = false; mic.classList.remove('on'); };
+                rec.start();
+                return;
+            } catch (err) {
+                recOn = false;
+                mic.classList.remove('on');
+            }
+        }
+        mediaStart();
     };
 
     /* ---------- 通用小表单（转账 / 红包） ---------- */
@@ -14615,6 +15602,12 @@
         '那我就收下咯。'
     ];
 
+    function lqMoneyThanksList() {
+        var t = (S() && typeof S().moneyThanksText === 'string') ? S().moneyThanksText : '';
+        var arr = t.split(/\n|\|/).map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+        return arr.length ? arr : LQ_MONEY_THANKS;
+    }
+
     function lqMoneyFind(id) {
         try {
             if (!Array.isArray(messages)) return -1;
@@ -14639,10 +15632,11 @@
         } catch (e) {}
 
         var nm = (S() && S().partnerName) ? S().partnerName : 'TA';
+        var thanksList = lqMoneyThanksList();
         pushMsg({
             id: Date.now() + Math.random(),
             sender: 'partner',
-            text: LQ_MONEY_THANKS[Math.floor(Math.random() * LQ_MONEY_THANKS.length)],
+            text: thanksList[Math.floor(Math.random() * thanksList.length)],
             timestamp: new Date(),
             status: 'read',
             type: 'normal'
@@ -14689,6 +15683,57 @@
         } catch (e) {}
     }, 4500);
 
+    /* ---------- 对方随机给我发红包 / 转账（看对方意愿） ---------- */
+    var lqMoneyRandomTimer = null;
+    var lqMoneyRandomStarted = false;
+
+    function lqPartnerSendMoney() {
+        if (S() && S().moneyRandomEnabled === false) return;
+        try {
+            if (typeof messages !== 'undefined' && Array.isArray(messages)) {
+                var last = messages[messages.length - 1];
+                if (last && last.sender === 'partner' && last.type === 'lq-money' && !last.moneyTaken) return;
+            }
+        } catch (e) {}
+        var isRP = Math.random() < 0.66;
+        var amt = isRP
+            ? (Math.random() < 0.55 ? (2 + Math.random() * 18) : (0.66 + Math.random() * 4))
+            : (10 + Math.random() * 90);
+        pushMsg({
+            id: Date.now() + Math.random(),
+            sender: 'partner',
+            text: isRP ? '[红包]' : '[转账]',
+            timestamp: new Date(),
+            status: 'read',
+            type: 'lq-money',
+            moneyKind: isRP ? 'redpacket' : 'transfer',
+            moneyAmount: amt.toFixed(2),
+            moneyNote: isRP ? '给你个小红包。' : '',
+            moneyTaken: false,
+            favorited: false,
+            note: null
+        });
+        if (typeof showNotification === 'function') {
+            showNotification(isRP ? '对方给你发了个红包' : '对方给你转了一笔钱', 'info', 3000);
+        }
+    }
+
+    function lqSchedulePartnerMoney() {
+        if (lqMoneyRandomTimer) clearTimeout(lqMoneyRandomTimer);
+        var wait = (25 + Math.random() * 55) * 60000;
+        lqMoneyRandomTimer = setTimeout(function () {
+            try {
+                if (!document.hidden && Math.random() < 0.35) lqPartnerSendMoney();
+            } catch (e) {}
+            lqSchedulePartnerMoney();
+        }, wait);
+    }
+
+    if (!lqMoneyRandomStarted) {
+        lqMoneyRandomStarted = true;
+        lqMoneyRandomTimer = setTimeout(lqSchedulePartnerMoney, 1500);
+    }
+    window.lqPartnerSendMoney = lqPartnerSendMoney;
 
     /* ---------- 问卷 ---------- */
     var TPL_KEY = 'q2_survey_templates';
@@ -14708,6 +15753,19 @@
 
     var svMask = pick('lq2SvMask');
     var svOpts = pick('lq2SvOpts');
+    var svTabMode = 'yn';
+
+    function svSetTabMode(t) {
+        svTabMode = (t === 'custom') ? 'custom' : 'yn';
+        var tabs = document.querySelectorAll('#lq2SvMask .lq2-sv-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.toggle('on', tabs[i].getAttribute('data-svtab') === svTabMode);
+        }
+        var ynArea = pick('lq2SvYnArea');
+        var ctArea = pick('lq2SvCustomArea');
+        if (ynArea) ynArea.style.display = svTabMode === 'yn' ? '' : 'none';
+        if (ctArea) ctArea.style.display = svTabMode === 'custom' ? '' : 'none';
+    }
 
     function addOptRow(val) {
         if (!svOpts) return;
@@ -14743,8 +15801,13 @@
         addOptRow('');
         addOptRow('');
         renderTplSelect();
+        svSetTabMode(svTabMode);
         svMask.classList.add('on');
     }
+
+    document.querySelectorAll('#lq2SvMask .lq2-sv-tab').forEach(function (b) {
+        b.addEventListener('click', function () { svSetTabMode(this.getAttribute('data-svtab')); });
+    });
 
     if (pick('lq2SvAdd')) pick('lq2SvAdd').onclick = function () { addOptRow(''); };
     if (pick('lq2SvCancel')) pick('lq2SvCancel').onclick = function () { svMask.classList.remove('on'); };
@@ -14806,6 +15869,7 @@
                 surveyQuestion: q,
                 surveyOptions: opts,
                 surveyMulti: !!multi,
+                surveyYesNo: Array.isArray(opts) && opts.length === 2 && opts[0] === '是' && opts[1] === '否',
                 surveyPicked: [],
                 surveyAnswer: [],
                 surveyDueAt: Date.now() + due,
@@ -14862,15 +15926,21 @@
 
     if (pick('lq2SvOk')) pick('lq2SvOk').onclick = function () {
         var q = (pick('lq2SvQ').value || '').trim();
+        var isYn = svTabMode !== 'custom';
         var opts = [];
-        svOpts.querySelectorAll('input').forEach(function (ip) {
-            var v = (ip.value || '').trim();
-            if (v) opts.push(v);
-        });
+        var multi = false;
+        if (isYn) {
+            opts = ['是', '否'];
+        } else {
+            svOpts.querySelectorAll('input').forEach(function (ip) {
+                var v = (ip.value || '').trim();
+                if (v) opts.push(v);
+            });
+            multi = pick('lq2SvMulti').checked;
+        }
         if (!q) { toast('问题还没写'); return; }
         if (opts.length < 2) { toast('至少填两个选项'); return; }
-        var multi = pick('lq2SvMulti').checked;
-        if (pick('lq2SvSave').checked) {
+        if (!isYn && pick('lq2SvSave').checked) {
             var list = loadTpl().filter(function (t) { return t.q !== q; });
             list.unshift({ q: q, opts: opts, multi: multi });
             saveTpl(list);
@@ -14889,6 +15959,7 @@
             surveyQuestion: q,
             surveyOptions: opts,
             surveyMulti: multi,
+            surveyYesNo: isYn,
             surveyPicked: [],
             surveyAnswer: [],
             surveyDueAt: Date.now() + due,
@@ -15124,7 +16195,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v120 · 12-30 12:40';
+        var K = 'lqLastBuild', cur = 'v124 · 12-30 11:52';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15140,7 +16211,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v120';
+    var MY = 'v124';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
@@ -15665,47 +16736,6 @@
     } else { setTimeout(watchAll, 600); }
     setTimeout(watchAll, 2500);
     setTimeout(watchAll, 6000);
-})();
-</script>
-
-<script>
-/* v120：聊天背景兜底——从本地存档里把照片找出来套到聊天页上 */
-(function () {
-  function pickBg() {
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i) || '';
-        if (/chatBackground$/.test(k)) {
-          var v = localStorage.getItem(k);
-          if (!v) continue;
-          v = String(v).trim();
-          if (v.charAt(0) === '"') { try { v = JSON.parse(v); } catch (e) {} }
-          if (typeof v === 'string' && v.length > 8) return v;
-        }
-      }
-    } catch (e) {}
-    return '';
-  }
-  function toCss(v) {
-    if (!v) return '';
-    if (v.indexOf('url(') === 0) return v;
-    if (v.indexOf('data:') === 0 || v.indexOf('blob:') === 0) return 'url(' + v + ')';
-    return v;
-  }
-  function apply() {
-    var v = pickBg();
-    if (!v) return;
-    var css = toCss(v);
-    if (!css) return;
-    document.documentElement.style.setProperty('--chat-bg-image', css);
-    document.body.classList.add('with-background');
-  }
-  window.lqApplyChatBg = apply;
-  apply();
-  [200, 800, 2000, 4000].forEach(function (t) { setTimeout(apply, t); });
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) setTimeout(apply, 90);
-  });
 })();
 </script>
 </body>
