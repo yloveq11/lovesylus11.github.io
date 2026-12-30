@@ -87,6 +87,13 @@ html[data-lq-skin="wechat"] .message-avatar,
 html[data-lq-skin="wechat"] .message-avatar img {
   border-radius: 8px !important;
 }
+/* 语音 / 转账头像也统一成同款小圆角，和普通消息对齐 */
+html[data-lq-skin="wechat"] .lq-voice-avatar,
+html[data-lq-skin="wechat"] .lq-mcard-avatar,
+html[data-lq-skin="wechat"] .lq-voice-avatar img,
+html[data-lq-skin="wechat"] .lq-mcard-avatar img {
+  border-radius: 8px !important;
+}
 
 /* 通话记录气泡：同款毛玻璃卡片 */
 html[data-lq-skin="wechat"] .call-event-pill {

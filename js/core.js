@@ -165,7 +165,7 @@ function loadMoreHistory() {
                 cardMergeMax: 3,
                 inChatAvatarEnabled: true,
                 inChatAvatarSize: 36,
-                inChatAvatarPosition: 'center',
+                inChatAvatarPosition: 'top',
                 alwaysShowAvatar: false,
                 showPartnerNameInChat: false,
                 customFontUrl: "", 
@@ -197,7 +197,12 @@ autoSendInterval: 5,
         moneyThanksText: '',
         envReplyChance: 100,
         envReplyMinH: 10,
-        envReplyMaxH: 24
+        envReplyMaxH: 24,
+        stealLinesEnabled: true,
+        stealLinesChance: 20,
+        stealLinesCooldownMin: 20,
+        stealLines: [],
+        stealLinesMeta: { lastAt: 0 }
             };
         }
 
@@ -346,6 +351,15 @@ const loadData = async () => {
 
         if (savedSettings) Object.assign(settings, savedSettings);
 
+        /* v127：头像统一贴气泡顶部对齐；老版本默认的 center 只迁移一次 */
+        if (!settings._avatarAlignV127) {
+            if (!settings.inChatAvatarPosition || settings.inChatAvatarPosition === 'center') {
+                settings.inChatAvatarPosition = 'top';
+            }
+            settings._avatarAlignV127 = true;
+            try { localforage.setItem(getStorageKey('chatSettings'), settings); } catch (e) {}
+        }
+
         if (settings.showPartnerNameInChat !== undefined) {
             showPartnerNameInChat = settings.showPartnerNameInChat;
         } else if (savedShowNameConfig !== null) {
@@ -486,6 +500,7 @@ const LIBRARY_CONFIG = {
         title: "回复库管理",
         tabs: [
             { id: 'custom', name: '主字卡', mode: 'list' },
+            { id: 'stolen', name: '收藏', mode: 'list' },
             { id: 'emojis', name: 'Emoji', mode: 'grid' },
             { id: 'stickers', name: '表情库', mode: 'grid' }
         ]
@@ -881,7 +896,7 @@ function manageAutoSendTimer() {
 
             document.documentElement.style.setProperty('--in-chat-avatar-size', `${settings.inChatAvatarSize}px`);
             const _alignMap = { 'top': 'flex-start', 'center': 'center', 'bottom': 'flex-end', 'custom': 'flex-start' };
-            document.documentElement.style.setProperty('--avatar-align', _alignMap[settings.inChatAvatarPosition || 'center'] || 'center');
+            document.documentElement.style.setProperty('--avatar-align', _alignMap[settings.inChatAvatarPosition || 'top'] || 'flex-start');
             if (settings.inChatAvatarPosition === 'custom' && settings.inChatAvatarCustomOffset !== undefined) {
                 document.documentElement.style.setProperty('--avatar-custom-offset', settings.inChatAvatarCustomOffset + 'px');
             }
@@ -1069,6 +1084,10 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             const avBox = row.querySelector('.lq-voice-avatar');
             if (avBox && typeof applyAvatarFrame === 'function') applyAvatarFrame(avBox, av.frame);
         } catch (e) {}
+        try {
+            const vb = row.querySelector('.lq-voice-bubble');
+            if (vb && typeof window.lqDecorateMsgReactions === 'function') window.lqDecorateMsgReactions(msg, vb);
+        } catch (e) {}
         fragment.appendChild(row);
         lastSenderRef.current = 'system';
         return fragment;
@@ -1115,6 +1134,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         } catch (e) {}
 
         const cardEl = row.querySelector('.lq-mcard');
+        try {
+            if (cardEl && typeof window.lqDecorateMsgReactions === 'function') window.lqDecorateMsgReactions(msg, cardEl);
+        } catch (e) {}
         if (cardEl && !mine) {
             cardEl.onclick = function () {
                 if (msg.moneyTaken) return;
@@ -1198,6 +1220,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 if (typeof throttledSaveData === 'function') throttledSaveData();
             };
         });
+        try {
+            if (typeof window.lqDecorateMsgReactions === 'function') window.lqDecorateMsgReactions(msg, svDiv);
+        } catch (e) {}
         fragment.appendChild(svDiv);
         lastSenderRef.current = 'system';
         return fragment;
@@ -1305,6 +1330,15 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         messageDiv.className = `message message-${msg.sender === 'user' ? 'sent' : 'received'} ${settings.bubbleStyle}`;
     }
     messageDiv.innerHTML = messageHTML;
+    if (msg.stolenEcho) {
+        const echoTag = document.createElement('div');
+        echoTag.className = 'lq-stolen-echo';
+        echoTag.innerHTML = '<i class="fas fa-bookmark"></i><span>用上了你说过的话</span>';
+        messageDiv.appendChild(echoTag);
+    }
+    try {
+        if (typeof window.lqDecorateMsgReactions === 'function') window.lqDecorateMsgReactions(msg, messageDiv);
+    } catch (e) {}
 
     let actionsHTML = '';
     if (settings.replyEnabled) actionsHTML += `<button class="meta-action-btn reply-btn" title="回复"><i class="fas fa-reply"></i></button>`;
@@ -1352,13 +1386,6 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         if (!showTimestamp && !metaHTML.includes('timestamp')) {
             metaDiv.style.height = 'auto';
             metaDiv.style.marginTop = '2px';
-            if (settings.inChatAvatarPosition !== 'top') {
-                avatarDiv.style.marginBottom = '18px';
-            }
-        } else {
-            if (settings.inChatAvatarPosition !== 'top') {
-                avatarDiv.style.marginBottom = '26px';
-            }
         }
         metaDiv.innerHTML = metaHTML;
         contentWrapper.append(actionsDiv, messageDiv, metaDiv);
@@ -1460,8 +1487,6 @@ const addMessage = (message) => {
         if (message.sender === prevMsg.sender && message.type === 'normal' && prevMsg.type === 'normal' && (currentTs - prevTs < 60000)) {
             const metaEl = lastWrapper.querySelector('.message-meta');
             if (metaEl) metaEl.style.display = 'none';
-            const avatarEl = lastWrapper.querySelector('.message-avatar');
-            if (avatarEl) avatarEl.style.marginBottom = '';
         }
     }
     
@@ -1486,6 +1511,13 @@ const addMessage = (message) => {
     });
 
     throttledSaveData();
+
+    /* v127：对方偷藏我说过的话 */
+    try {
+        if (!message._lqNoSteal && typeof window.lqMaybeStealLine === 'function') {
+            window.lqMaybeStealLine(message);
+        }
+    } catch (e) {}
 };
 
         window._addCallEvent = (icon, label, detail, meta) => {
@@ -1899,7 +1931,12 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 _useMerge = !!settings.cardMergeEnabled && Math.random() < (_mChance / 100);
             } catch (e) { _useMerge = false; }
             const replyCount = _useMerge ? 1 : (Math.random() < 0.75 ? 1: (Math.random() < 0.95 ? 2: 3));
-            if (!customReplies || customReplies.length === 0) {
+            /* v127：对方偷藏下来的话也能拿来回复，不占用户自己的字卡库 */
+            let stolenPoolOnce = [];
+            try {
+                if (typeof window.lqStolenPool === 'function') stolenPoolOnce = window.lqStolenPool();
+            } catch (e) { stolenPoolOnce = []; }
+            if ((!customReplies || customReplies.length === 0) && stolenPoolOnce.length === 0) {
                 showNotification('回复库为空，请先到「自定义回复」中添加内容', 'info', 3500);
                 return;
             }
@@ -1917,7 +1954,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 .filter(r => !disabledItemsOnce.has(r) && !disabledGroupItemsOnce.has(r))
                 .map(r => String(r || '').trim())
                 .filter(Boolean);
-            if (!replyPoolOnce.length) {
+            if (!replyPoolOnce.length && !stolenPoolOnce.length) {
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
                 return;
             }
@@ -1942,11 +1979,28 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     const replyPool = replyPoolOnce;
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
                     let replyText = '';
-                    for (let t = 0; t < 6; t++) {
-                        const picked = replyPool[Math.floor(Math.random() * replyPool.length)];
-                        if (picked && String(picked).trim()) {
-                            replyText = String(picked).trim();
-                            break;
+                    let usedStolen = null;
+                    if (stolenPoolOnce.length && Math.random() < 0.38) {
+                        const _st = stolenPoolOnce[Math.floor(Math.random() * stolenPoolOnce.length)];
+                        if (_st && String(_st.text || '').trim()) {
+                            replyText = String(_st.text).trim();
+                            usedStolen = _st;
+                        }
+                    }
+                    if (!replyText) {
+                        for (let t = 0; t < 6; t++) {
+                            const picked = replyPool[Math.floor(Math.random() * replyPool.length)];
+                            if (picked && String(picked).trim()) {
+                                replyText = String(picked).trim();
+                                break;
+                            }
+                        }
+                    }
+                    if (!replyText && stolenPoolOnce.length) {
+                        const _st2 = stolenPoolOnce[Math.floor(Math.random() * stolenPoolOnce.length)];
+                        if (_st2 && String(_st2.text || '').trim()) {
+                            replyText = String(_st2.text).trim();
+                            usedStolen = _st2;
                         }
                     }
                     if (!replyText && i === replyCount - 1) {
@@ -1964,7 +2018,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
 
                     let finalText = replyText;
                     /* 拼字卡：把字卡里几句拼成一条 */
-                    if (_useMerge) {
+                    if (_useMerge && !usedStolen) {
                         try {
                             const _mn = Math.max(2, parseInt(settings.cardMergeMin, 10) || 2);
                             const _mx = Math.max(_mn, parseInt(settings.cardMergeMax, 10) || 3);
@@ -1987,7 +2041,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         } catch (e) {}
                     }
                     let separateEmoji = null;
-                    if (customEmojis && customEmojis.length > 0 && Math.random() < 0.2) {
+                    if (!usedStolen && customEmojis && customEmojis.length > 0 && Math.random() < 0.2) {
                         const emoji = customEmojis[Math.floor(Math.random() * customEmojis.length)];
                         if (settings.emojiMixEnabled !== false) {
                             finalText = Math.random() < 0.5
@@ -2006,11 +2060,17 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         status: 'received',
                         favorited: false,
                         note: null,
-                        replyTo: (i === 0 && recentUserMsgs.length > 0 && Math.random() < 0.3)
+                        stolenEcho: !!usedStolen,
+                        replyTo: (!usedStolen && i === 0 && recentUserMsgs.length > 0 && Math.random() < 0.3)
                             ? (function(){ const m = recentUserMsgs[Math.floor(Math.random() * recentUserMsgs.length)]; return { id: m.id, text: m.text, sender: m.sender }; })()
                             : null,
                         type: 'normal'
                     });
+                    if (usedStolen) {
+                        usedStolen.usedCount = (Number(usedStolen.usedCount) || 0) + 1;
+                        usedStolen.lastUsedAt = Date.now();
+                        try { throttledSaveData(); } catch (e) {}
+                    }
                     if (typeof window._sendPartnerNotification === 'function') {
                         window._sendPartnerNotification(settings.partnerName || '对方', finalText);
                     }

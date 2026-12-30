@@ -824,9 +824,19 @@ function renderFavorites() {
             month: '2-digit', day: '2-digit',
             hour: '2-digit', minute: '2-digit'
         }) : '';
-        const content = msg.text
+        let content = msg.text
             ? msg.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')
             : (msg.image ? `<img src="${msg.image}" style="max-width:100%;max-height:180px;border-radius:8px;display:block;margin-top:4px;cursor:pointer;" onclick="if(typeof viewImage==='function')viewImage('${msg.image.replace(/'/g,'\\\'')}')" loading="lazy">` : '');
+        if (!content) {
+            const fallbackLabel = msg.type === 'lq-voice'
+                ? ('[语音] ' + Math.max(1, Math.round(Number(msg.voiceDur) || 0)) + '"')
+                : msg.type === 'lq-money'
+                    ? (msg.moneyKind === 'redpacket' ? ('[红包] ' + (msg.moneyNote || '恭喜发财，大吉大利')) : ('[转账] ¥' + (msg.moneyAmount || '0.00')))
+                    : msg.type === 'lq-survey'
+                        ? ('[问卷] ' + (msg.surveyQuestion || ''))
+                        : '[消息]';
+            content = `<span style="color:var(--text-secondary);font-size:12px;">${fallbackLabel.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+        }
         const avatarEl = isUser
             ? (typeof DOMElements !== 'undefined' ? DOMElements.me.avatar : null)
             : (typeof DOMElements !== 'undefined' ? DOMElements.partner.avatar : null);
@@ -1329,6 +1339,20 @@ function initComboMenu() {
         }
         const grid = document.createElement('div');
         grid.className = 'sticker-grid-view';
+
+        const copyBar = document.createElement('div');
+        copyBar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:0 2px 8px;padding:8px 10px;border-radius:11px;background:linear-gradient(135deg,rgba(149,236,105,.16),rgba(149,236,105,.05));border:1px solid rgba(60,60,67,.08);';
+        copyBar.innerHTML = '<span style="flex:1;min-width:0;font-size:11px;line-height:1.4;color:var(--text-secondary);">全部搬到我的表情</span>' +
+            '<button type="button" style="flex:0 0 auto;padding:6px 12px;border:none;border-radius:999px;background:var(--accent-color);color:#fff;font:600 11.5px/1 var(--font-family);cursor:pointer;">一键复制</button>';
+        copyBar.querySelector('button').onclick = (e) => {
+            e.stopPropagation();
+            const n = (typeof window.lqCopyPartnerStickersToMine === 'function')
+                ? window.lqCopyPartnerStickersToMine()
+                : 0;
+            if (n > 0) renderPartnerStickerLibrary();
+        };
+        contentArea.appendChild(copyBar);
+
         stickerLibrary.forEach(src => {
             const item = makeStickerItem(src, () => {
                 addMessage({ id: Date.now(), sender: 'user', text: '', timestamp: new Date(), image: src, status: 'sent', type: 'normal' });

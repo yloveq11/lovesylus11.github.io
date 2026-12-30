@@ -190,6 +190,7 @@ const ICONS = {
 function _renderListContentOnly() {
     const list = document.getElementById('custom-replies-list');
     if (!list) return;
+    if (currentMajorTab === 'reply' && currentSubTab === 'stolen') { _renderStolenTab(list); return; }
 
     const toolbar = document.getElementById('batch-ops-toolbar');
     Array.from(list.children).forEach(child => {
@@ -287,6 +288,11 @@ function renderReplyLibrary() {
 
     _renderModernToolbar();
 
+    if (currentMajorTab === 'reply' && currentSubTab === 'stolen') {
+        _renderStolenTab(list);
+        return;
+    }
+
     let itemsToRender = [];
     let renderType = 'text';
 
@@ -329,6 +335,10 @@ function renderReplyLibrary() {
 
 function _renderModernToolbar() {
     let toolbar = document.getElementById('batch-ops-toolbar');
+    if (currentMajorTab === 'reply' && currentSubTab === 'stolen') {
+        if (toolbar) toolbar.style.display = 'none';
+        return;
+    }
     const isMainCustom = currentMajorTab === 'reply' && currentSubTab === 'custom';
     const isStickersTab = currentMajorTab === 'reply' && currentSubTab === 'stickers';
     const hasGroupSupport = _tabHasGroups();
@@ -931,7 +941,206 @@ function _renderEmojiTab(list, itemsToRender) {
     }
 }
 
+/* 对方表情库 → 我的表情：一键去重搬过来 */
+function _copyPartnerStickersToMine() {
+    if (!stickerLibrary || stickerLibrary.length === 0) {
+        showNotification('对方表情库还是空的', 'warning');
+        return 0;
+    }
+    if (!myStickerLibrary) myStickerLibrary = [];
+    const set = new Set(myStickerLibrary);
+    let added = 0;
+    for (let i = 0; i < stickerLibrary.length; i++) {
+        const src = stickerLibrary[i];
+        if (src && !set.has(src)) { set.add(src); myStickerLibrary.push(src); added++; }
+    }
+    if (!added) { showNotification('我的表情里已经全都有了', 'info'); return 0; }
+    try { localforage.setItem(getStorageKey('myStickerLibrary'), myStickerLibrary); } catch (e) {}
+    if (typeof throttledSaveData === 'function') throttledSaveData();
+    showNotification(`✓ 已复制 ${added} 张到我的表情`, 'success');
+    return added;
+}
+window.lqCopyPartnerStickersToMine = _copyPartnerStickersToMine;
+
+function _renderPartnerStickerCopyBar(list) {
+    if (!stickerLibrary || stickerLibrary.length === 0) return;
+    const bar = document.createElement('div');
+    bar.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(149,236,105,.16),rgba(149,236,105,.05));border:1px solid rgba(60,60,67,.08);';
+    bar.innerHTML = '<span style="font-size:11.5px;line-height:1.45;color:var(--text-secondary);flex:1;">把对方表情库一次性搬到「我的表情」，不用重传</span>' +
+        '<button type="button" style="flex:0 0 auto;padding:8px 14px;border-radius:999px;border:none;background:var(--accent-color);color:#fff;font:600 12px/1 var(--font-family);cursor:pointer;">一键复制</button>';
+    bar.querySelector('button').onclick = function (e) {
+        e.stopPropagation();
+        _copyPartnerStickersToMine();
+    };
+    list.appendChild(bar);
+}
+
+/* ---------- v127：字卡库收藏（对方偷藏你说过的话） ---------- */
+function _stEsc(v) {
+    return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function _stTime(ts) {
+    try {
+        const d = new Date(Number(ts) || ts);
+        if (isNaN(d.getTime())) return '';
+        const p = n => (n < 10 ? '0' : '') + n;
+        return (p(d.getMonth() + 1) + '-' + p(d.getDate())) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return ''; }
+}
+
+function _renderStolenTab(list) {
+    const toolbar = document.getElementById('batch-ops-toolbar');
+    if (toolbar) toolbar.style.display = 'none';
+    list.classList.add('list-mode');
+    list.innerHTML = '';
+
+    const all = (typeof window.lqStolenList === 'function') ? (window.lqStolenList() || []) : [];
+    const valid = [];
+    for (let i = 0; i < all.length; i++) {
+        if (all[i] && String(all[i].text || '').trim()) valid.push({ item: all[i], idx: i });
+    }
+
+    if (!valid.length) {
+        list.innerHTML = `
+            <div class="lq-stolen-empty">
+                <div class="lq-stolen-empty-ic"><i class="fas fa-bookmark"></i></div>
+                <div class="lq-stolen-empty-t">还没有被 TA 收藏的话</div>
+                <div class="lq-stolen-empty-d">你发消息时，TA 偶尔会悄悄记住一句，<br>之后拿来回复你。偷藏概率和冷却可以在设置里调。</div>
+            </div>`;
+        return;
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'lq-stolen-wrap';
+
+    const head = document.createElement('div');
+    head.className = 'lq-stolen-head';
+    head.innerHTML = '<div class="lq-stolen-count"><b>' + valid.length + '</b> 句被 TA 偷偷收进了字卡库</div>'
+        + '<div class="lq-stolen-sub">这些是你亲口说过的话，TA 会挑着拿来回复你</div>';
+    wrap.appendChild(head);
+
+    for (let k = valid.length - 1; k >= 0; k--) {
+        const entry = valid[k];
+        const it = entry.item;
+        const idx = entry.idx;
+        const used = Number(it.usedCount) || 0;
+        const card = document.createElement('div');
+        card.className = 'lq-stolen-card';
+        card.dataset.idx = String(idx);
+        card.innerHTML = '<div class="lq-stolen-top">'
+            + '<span class="lq-stolen-badge"><i class="fas fa-bookmark"></i> 你说过</span>'
+            + '<span class="lq-stolen-time">' + _stEsc(_stTime(it.at)) + '</span>'
+            + '</div>'
+            + '<div class="lq-stolen-text">' + _stEsc(it.text) + '</div>'
+            + '<div class="lq-stolen-foot">'
+            + '<span class="lq-stolen-used">' + (used > 0 ? ('TA 已用过 ' + used + ' 次') : 'TA 还没用过') + '</span>'
+            + '<span class="lq-stolen-actions">'
+            + '<button type="button" class="lq-stolen-btn" data-st-edit="' + idx + '"><i class="fas fa-pen"></i> 编辑</button>'
+            + '<button type="button" class="lq-stolen-btn danger" data-st-del="' + idx + '"><i class="fas fa-trash-alt"></i> 删除</button>'
+            + '</span></div>';
+        wrap.appendChild(card);
+    }
+
+    list.appendChild(wrap);
+
+    if (!list.__lqStolenBound) {
+        list.__lqStolenBound = true;
+        list.addEventListener('click', function (e) {
+            const editBtn = e.target.closest ? e.target.closest('[data-st-edit]') : null;
+            if (editBtn) {
+                const card = editBtn.closest('.lq-stolen-card');
+                const idx = parseInt(editBtn.dataset.stEdit, 10);
+                _stBeginEdit(card, idx);
+                return;
+            }
+            const delBtn = e.target.closest ? e.target.closest('[data-st-del]') : null;
+            if (delBtn) {
+                const idx = parseInt(delBtn.dataset.stDel, 10);
+                const arr = (typeof window.lqStolenList === 'function') ? window.lqStolenList() : [];
+                if (!arr[idx]) return;
+                if (delBtn.dataset.armed === '1') {
+                    arr.splice(idx, 1);
+                    if (typeof throttledSaveData === 'function') throttledSaveData();
+                    if (typeof showNotification === 'function') showNotification('已从收藏里删除', 'success', 1600);
+                    renderReplyLibrary();
+                    return;
+                }
+                delBtn.dataset.armed = '1';
+                delBtn.classList.add('armed');
+                delBtn.innerHTML = '<i class="fas fa-exclamation-circle"></i> 确认删除';
+                setTimeout(function () {
+                    if (!delBtn.isConnected) return;
+                    delBtn.dataset.armed = '';
+                    delBtn.classList.remove('armed');
+                    delBtn.innerHTML = '<i class="fas fa-trash-alt"></i> 删除';
+                }, 2600);
+            }
+        });
+    }
+}
+
+function _stBeginEdit(card, idx) {
+    if (!card || card.querySelector('.lq-stolen-editor')) return;
+    const arr = (typeof window.lqStolenList === 'function') ? window.lqStolenList() : [];
+    const entry = arr[idx];
+    if (!entry) return;
+    const textEl = card.querySelector('.lq-stolen-text');
+    const foot = card.querySelector('.lq-stolen-foot');
+    const oldText = String(entry.text || '');
+    if (textEl) textEl.style.display = 'none';
+    if (foot) foot.style.display = 'none';
+
+    const ed = document.createElement('div');
+    ed.className = 'lq-stolen-editor';
+    const ta = document.createElement('textarea');
+    ta.className = 'lq-stolen-ta';
+    ta.rows = 3;
+    ta.maxLength = 300;
+    ta.value = oldText;
+    const bar = document.createElement('div');
+    bar.className = 'lq-stolen-edbar';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'lq-stolen-save';
+    saveBtn.textContent = '保存';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'lq-stolen-cancel';
+    cancelBtn.textContent = '取消';
+    bar.appendChild(cancelBtn);
+    bar.appendChild(saveBtn);
+    ed.appendChild(ta);
+    ed.appendChild(bar);
+    card.appendChild(ed);
+    try { ta.focus(); ta.setSelectionRange(oldText.length, oldText.length); } catch (e) {}
+
+    function closeEdit() {
+        if (ed.parentNode) ed.parentNode.removeChild(ed);
+        if (textEl) textEl.style.display = '';
+        if (foot) foot.style.display = '';
+    }
+    cancelBtn.addEventListener('click', closeEdit);
+    saveBtn.addEventListener('click', function () {
+        const val = ta.value.replace(/\s+/g, ' ').trim();
+        if (!val) {
+            if (typeof showNotification === 'function') showNotification('这句话不能是空的', 'warning', 1600);
+            return;
+        }
+        entry.text = val;
+        if (typeof throttledSaveData === 'function') throttledSaveData();
+        if (typeof showNotification === 'function') showNotification('已保存修改', 'success', 1600);
+        renderReplyLibrary();
+    });
+    ta.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeEdit();
+    });
+}
+
 function _renderStickerTab(list, itemsToRender) {
+    if (itemsToRender.length > 0) _renderPartnerStickerCopyBar(list);
     const disabledSet = _getDisabledStickerItemsSet();
     itemsToRender.forEach((item, index) => {
         const div = document.createElement('div');
@@ -1543,6 +1752,8 @@ function _showExportUI() {
         { id: '_re_mottos',   icon: ICONS.quote,     label: '顶部格言',      count: customMottos.length,                      key: 'customMottos' },
         { id: '_re_intros',   icon: ICONS.play,      label: '开场动画',      count: customIntros.length,                      key: 'customIntros' },
         { id: '_re_emojis',   icon: ICONS.smile,     label: 'Emoji 库',      count: customEmojis.length,                      key: 'customEmojis' },
+        { id: '_re_mystk',    icon: ICONS.sticker,   label: '我的表情',      count: (myStickerLibrary||[]).length,             key: 'myStickerLibrary' },
+        { id: '_re_pstk',     icon: ICONS.sticker,   label: '对方表情库',    count: (stickerLibrary||[]).length,               key: 'stickerLibrary' },
         { id: '_re_ann',      icon: ICONS.folderBig, label: '今日公告配置',  count: _annTotalCount,                           key: 'announcementConfig' },
         { id: '_re_groups',   icon: ICONS.folderBig, label: '字卡分组',      count: (customReplyGroups||[]).length,            key: 'customReplyGroups',  extra: true },
         { id: '_re_pokg',     icon: ICONS.folderBig, label: '拍一拍分组',    count: (window.customPokeGroups||[]).length,     key: 'customPokeGroups',   extra: true },
@@ -1662,6 +1873,8 @@ function _doExport(selectedModules) {
         else if (m.key === 'customMottos')     { libraryData.customMottos       = customMottos;                   libraryData.modules.push('mottos'); }
         else if (m.key === 'customIntros')     { libraryData.customIntros       = customIntros;                   libraryData.modules.push('intros'); }
         else if (m.key === 'customEmojis')     { libraryData.customEmojis       = customEmojis;                   libraryData.modules.push('emojis'); }
+        else if (m.key === 'myStickerLibrary') { libraryData.myStickerLibrary   = myStickerLibrary || [];         libraryData.modules.push('myStickers'); }
+        else if (m.key === 'stickerLibrary')   { libraryData.stickerLibrary     = stickerLibrary || [];           libraryData.modules.push('partnerStickers'); }
         else if (m.key === 'customReplyGroups')  { libraryData.customReplyGroups  = window.customReplyGroups  || []; libraryData.modules.push('groups'); }
         else if (m.key === 'customPokeGroups')   { libraryData.customPokeGroups   = window.customPokeGroups   || []; libraryData.modules.push('pokeGroups'); }
         else if (m.key === 'customStatusGroups') { libraryData.customStatusGroups = window.customStatusGroups || []; libraryData.modules.push('statusGroups'); }
@@ -1852,7 +2065,7 @@ function _normalizeImportData(data) {
     if (!data || typeof data !== 'object') return data;
     const knownKeys = ['customReplies','customPokes','customStatuses','customMottos','customIntros','customEmojis',
                        'customReplyGroups','customPokeGroups','customStatusGroups','disabledDefaultReplies',
-                       'announcementConfig','announcementText','announcementStatusPool'];
+                       'announcementConfig','announcementText','announcementStatusPool','myStickerLibrary','stickerLibrary'];
     const hasNewFormat = knownKeys.some(k => data[k] !== undefined && data[k] !== null);
     if (hasNewFormat) return data;
     if (Array.isArray(data)) {
@@ -1864,7 +2077,7 @@ function _normalizeImportData(data) {
 function _showImportUI(data) {
     const knownFields = ['customReplies','customPokes','customStatuses','customMottos','customIntros','customEmojis',
                          'customReplyGroups','customPokeGroups','customStatusGroups',
-                         'announcementConfig','announcementText','announcementStatusPool'];
+                         'announcementConfig','announcementText','announcementStatusPool','myStickerLibrary','stickerLibrary'];
     const hasValid = knownFields.some(f => data[f] !== undefined && data[f] !== null);
     if (!hasValid) { showNotification('无效的字卡备份文件', 'error'); return; }
 
@@ -1885,6 +2098,8 @@ function _showImportUI(data) {
         { id: '_ri_mottos',   icon: ICONS.quote,     label: '顶部格言',      data: data.customMottos,        key: 'customMottos' },
         { id: '_ri_intros',   icon: ICONS.play,      label: '开场动画',      data: data.customIntros,        key: 'customIntros' },
         { id: '_ri_emojis',   icon: ICONS.smile,     label: 'Emoji 库',      data: data.customEmojis,        key: 'customEmojis' },
+        { id: '_ri_mystk',    icon: ICONS.sticker,   label: '我的表情',      data: data.myStickerLibrary,    key: 'myStickerLibrary' },
+        { id: '_ri_pstk',     icon: ICONS.sticker,   label: '对方表情库',    data: data.stickerLibrary,      key: 'stickerLibrary' },
         { id: '_ri_ann',      icon: ICONS.folderBig, label: '今日公告配置',  data: [_annCfg],                key: 'announcementConfig',    displayCount: _annCfgCount },
         { id: '_ri_anntext',  icon: ICONS.comment,   label: '公告文案',      data: [_annText],               key: 'announcementText',      displayCount: _annTextCount },
         { id: '_ri_annpool',  icon: ICONS.dot,       label: '状态随机库',    data: _annPool,                 key: 'announcementStatusPool', displayCount: _annPoolCount },
@@ -1906,6 +2121,8 @@ function _showImportUI(data) {
                     else if (m.key === 'customMottos')     { customMottos                = data.customMottos;        totalAdded += data.customMottos.length; }
                     else if (m.key === 'customIntros')     { customIntros                = data.customIntros;        totalAdded += data.customIntros.length; }
                     else if (m.key === 'customEmojis')     { customEmojis                = data.customEmojis; }
+                    else if (m.key === 'myStickerLibrary') { myStickerLibrary            = data.myStickerLibrary; totalAdded += data.myStickerLibrary.length; }
+                    else if (m.key === 'stickerLibrary')   { stickerLibrary              = data.stickerLibrary;   totalAdded += data.stickerLibrary.length; }
                     else if (m.key === 'customReplyGroups')  { window.customReplyGroups  = data.customReplyGroups; }
                     else if (m.key === 'customPokeGroups')   { window.customPokeGroups   = data.customPokeGroups; }
                     else if (m.key === 'customStatusGroups') { window.customStatusGroups = data.customStatusGroups; }
@@ -1946,6 +2163,16 @@ function _showImportUI(data) {
                         totalAdded += customIntros.length - before;
                     } else if (m.key === 'customEmojis') {
                         customEmojis = [...new Set([...customEmojis, ...data.customEmojis])];
+                    } else if (m.key === 'myStickerLibrary') {
+                        if (!myStickerLibrary) myStickerLibrary = [];
+                        const before = myStickerLibrary.length;
+                        myStickerLibrary = [...new Set([...myStickerLibrary, ...data.myStickerLibrary])];
+                        totalAdded += myStickerLibrary.length - before;
+                    } else if (m.key === 'stickerLibrary') {
+                        if (!stickerLibrary) stickerLibrary = [];
+                        const before = stickerLibrary.length;
+                        stickerLibrary = [...new Set([...stickerLibrary, ...data.stickerLibrary])];
+                        totalAdded += stickerLibrary.length - before;
                     } else if (m.key === 'customReplyGroups') {
                         if (!window.customReplyGroups) window.customReplyGroups = [];
                         data.customReplyGroups.forEach(dg => {

@@ -64,8 +64,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/skin-paper.css?v=72">
-    <link rel="stylesheet" href="css/theme-wechat.css?v=2">
+    <link rel="stylesheet" href="css/skin-paper.css?v=73">
+    <link rel="stylesheet" href="css/theme-wechat.css?v=3">
     <script>
     /* 主题皮肤：尽早应用，避免先闪一下默认样式 */
     (function () {
@@ -1591,15 +1591,15 @@
         /* 底部按钮跟着内容走，不再悬空 */
         #lqAvBody #custom-replies-modal .modal-buttons{ display:none !important; }
 
-        /* ===== v67：字卡库自己滚 + 分组标题吸顶 + 滑动更顺 ===== */
+        /* ===== v127：托管页只让外层 App 页滚动，避免里外两层抢手势卡住 ===== */
         #lqAvBody #custom-replies-modal .content-list-area{
-            max-height:calc(100vh - 236px) !important;
-            max-height:calc(100dvh - 236px) !important;
-            overflow-y:auto !important; overflow-x:hidden !important;
-            -webkit-overflow-scrolling:touch !important;
-            overscroll-behavior:contain !important;
+            height:auto !important; min-height:0 !important; max-height:none !important;
+            flex:0 0 auto !important;
+            overflow:visible !important; overflow-x:visible !important;
+            overscroll-behavior:auto !important;
             touch-action:pan-y !important;
-            padding:0 0 16px !important;
+            contain:none !important;
+            padding:0 0 14px !important;
         }
         #lqAvBody #custom-replies-modal .rl-group-header{
             position:sticky !important; top:0 !important; z-index:8 !important;
@@ -1612,7 +1612,7 @@
             margin-bottom:10px !important;
         }
         #lqAvBody #custom-replies-modal .rl-card{ will-change:auto !important; }
-        #lqAvBody.lq-av-hosted{ padding-bottom:78px !important; }
+        #lqAvBody.lq-av-hosted{ padding-bottom:30px !important; }
         /* 新加的组件闪一下，眼能找到 */
         #loveq-desk-layer .lq-wg-wrap.lq-new{
             box-shadow:0 0 0 2px rgba(154,166,188,.9), 0 10px 30px rgba(111,120,136,.28) !important;
@@ -6394,9 +6394,25 @@
         try { if (!history.state) history.pushState({ lq: 1 }, ''); } catch (e) {}
     }
 
+    /* v127：记住字卡库上次的页签 / 分组 / 滚动位置，再进来直接回到原处 */
+    function lqCardsSaveState() {
+        try {
+            var st = window.__lqCardsState || (window.__lqCardsState = {});
+            st.major = (typeof currentMajorTab !== 'undefined') ? currentMajorTab : 'reply';
+            st.sub = (typeof currentSubTab !== 'undefined') ? currentSubTab : 'custom';
+            st.group = (typeof _activeGroupFilter !== 'undefined') ? _activeGroupFilter : null;
+            st.outerScroll = APV_BODY ? (APV_BODY.scrollTop || 0) : 0;
+            var listEl = document.getElementById('custom-replies-list');
+            st.listScroll = listEl ? (listEl.scrollTop || 0) : 0;
+            var annEl = document.getElementById('announcement-panel');
+            st.annScroll = annEl ? (annEl.scrollTop || 0) : 0;
+        } catch (e) {}
+    }
+
     function lqClosePage() {
         var v = document.getElementById('lqAppView');
         if (!v) return;
+        if (APV_KEY === 'cards') lqCardsSaveState();
         lqDateFormOpen = false;
         clearTimeout(window.__lqAppOpenT);
         var _ph1 = layer.querySelector('.lq-phone');
@@ -6461,6 +6477,7 @@
     function lqOpenPage(key) {
         var v = document.getElementById('lqAppView');
         if (!v) return;
+        if (APV_KEY === 'cards' && key !== 'cards') lqCardsSaveState();
         APV = v;
         APV_BODY = document.getElementById('lqAvBody');
         APV_TITLE = document.getElementById('lqAvTitle');
@@ -6492,16 +6509,22 @@
                 var ab = document.getElementById('add-custom-reply');
                 if (ab) ab.click();
             };
-            /* 每次进来都回到「回复库 → 自定义」，并真正渲染一次，
-               否则装进来的只是一个空壳（列表/工具条都没有） */
+            /* 回到上次停留的页签/分组；没有记录时回到「回复库 → 主字卡」，
+               渲染一次，否则装进来的只是一个空壳（列表/工具条都没有） */
+            var _cst = window.__lqCardsState || null;
             try {
-                currentMajorTab = 'reply';
-                currentSubTab = 'custom';
+                var _maj = (_cst && (_cst.major === 'reply' || _cst.major === 'atmosphere' || _cst.major === 'announcement')) ? _cst.major : 'reply';
+                var _cfg = LIBRARY_CONFIG[_maj === 'announcement' ? 'reply' : _maj] || LIBRARY_CONFIG.reply;
+                var _sub = (_cst && _cst.sub) ? _cst.sub : _cfg.tabs[0].id;
+                var _subOk = false;
+                for (var _ti = 0; _ti < _cfg.tabs.length; _ti++) { if (_cfg.tabs[_ti].id === _sub) { _subOk = true; break; } }
+                currentMajorTab = (_maj === 'announcement') ? 'reply' : _maj;
+                currentSubTab = _subOk ? _sub : _cfg.tabs[0].id;
                 _batchModeActive = false;
                 _batchSelectedIndices.clear();
                 _searchVisible = false;
                 _searchQuery = '';
-                _activeGroupFilter = null;
+                _activeGroupFilter = (_cst && _cst.group) ? _cst.group : null;
                 var annPanel0 = document.getElementById('announcement-panel');
                 if (annPanel0) annPanel0.style.display = 'none';
                 var list0 = document.getElementById('custom-replies-list');
@@ -6512,13 +6535,40 @@
                 if (crTb0) crTb0.style.display = '';
                 var sbBtns = document.querySelectorAll('#custom-replies-modal .sidebar-btn');
                 for (var sbi = 0; sbi < sbBtns.length; sbi++) {
-                    sbBtns[sbi].classList.toggle('active', sbBtns[sbi].dataset.major === 'reply');
+                    sbBtns[sbi].classList.toggle('active', sbBtns[sbi].dataset.major === _maj);
                 }
-            } catch (e) {}
+            } catch (e) {
+                currentMajorTab = 'reply';
+                currentSubTab = 'custom';
+                _activeGroupFilter = null;
+            }
             if (!lqHostModal('cards')) {
                 APV_BODY.innerHTML = '<div class="dt-empty">字卡库暂时打不开</div>';
             } else {
                 try { renderReplyLibrary(); } catch (e) {}
+                if (_cst && _cst.major === 'announcement') {
+                    try { if (typeof window.switchToAnnouncementPanel === 'function') window.switchToAnnouncementPanel(); } catch (e) {}
+                    currentMajorTab = 'announcement';
+                }
+                /* 等布局稳定后再还原滚动位置（图片/分组高度都要算进去） */
+                (function () {
+                    var st = window.__lqCardsState || {};
+                    var outer = st.outerScroll || 0;
+                    var inner = st.listScroll || 0;
+                    var ann = st.annScroll || 0;
+                    function applyScroll() {
+                        if (APV_KEY !== 'cards') return;
+                        var body = document.getElementById('lqAvBody');
+                        var listEl = document.getElementById('custom-replies-list');
+                        var annEl = document.getElementById('announcement-panel');
+                        if (body) body.scrollTop = outer;
+                        if (listEl && inner) listEl.scrollTop = inner;
+                        if (annEl && ann) annEl.scrollTop = ann;
+                    }
+                    requestAnimationFrame(applyScroll);
+                    setTimeout(applyScroll, 120);
+                    setTimeout(applyScroll, 360);
+                })();
             }
         } else if (key === 'mood') {
             APV_TITLE.textContent = '心情';
@@ -7836,6 +7886,7 @@
         mail: '<svg viewBox="0 0 24 24"><rect x="2.6" y="5.6" width="18.8" height="13" rx="2.6"/><path d="M3.4 7.4l8.6 6.1 8.6-6.1"/></svg>',
         app: '<svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.4"/></svg>',
         look: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="rgba(255,255,255,.5)" stroke="none"/></svg>',
+        book: '<svg viewBox="0 0 24 24"><path d="M6.6 4.4h10.8v15.2l-5.4-3.6-5.4 3.6z"/></svg>',
         more: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4l1.5 2.1 2.5-.5.6 2.5 2.3 1.1-1 2.3 1 2.3-2.3 1.1-.6 2.5-2.5-.5L12 20.6l-1.5-2.1-2.5.5-.6-2.5-2.3-1.1 1-2.3-1-2.3 2.3-1.1.6-2.5 2.5.5z"/></svg>'
     };
 
@@ -7855,6 +7906,7 @@
         }
         if (fmt === 'pct') return Math.round(v) + '%';
         if (fmt === 'int') return Math.round(v) + '句';
+        if (fmt === 'min') return Math.round(v) + ' 分钟';
         return String(v);
     }
 
@@ -7895,7 +7947,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v126 · 12-30 13:38';
+    var LQ_BUILD = 'v127 · 12-30 16:17';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -7903,7 +7955,8 @@
         ['传 讯 · 字 卡', [
             ['chat', '常用 · 传讯', '回复速度、不回复概率、聊天字号'],
             ['env', '信封投递', '对方回信概率、回信时间'],
-            ['survey', '问卷 · 拼字卡', '问卷等待时间、拼字卡句数']
+            ['survey', '问卷 · 拼字卡', '问卷等待时间、拼字卡句数'],
+            ['steal', '字卡收藏', 'TA 偷藏你的话 · 概率与冷却']
         ]],
         ['界 面 · 声 音', [
             ['lock', '锁屏密码', '进入前要输四位密码'],
@@ -7922,6 +7975,7 @@
         chat: ['常用 · 传讯', '聊天里最常用的几个数值'],
         env: ['信封投递', '寄信之后对方怎么回'],
         survey: ['问卷 · 拼字卡', '问卷等你多久、字卡怎么拼'],
+        steal: ['字卡收藏', '对方偷藏你的话，概率与冷却'],
         lock: ['锁屏密码', '进入 Amour 前，要不要先解锁'],
         boot: ['启动 · 开屏', '进来时那一段月出，要不要看、看多久'],
         chatp: ['聊天设置', '显示与节奏相关的开关'],
@@ -7998,6 +8052,7 @@
                     else if (kk === 'env') ico = LQST_ICONS.mail;
                     else if (kk === 'look' || kk === 'show') ico = LQST_ICONS.look;
                     else if (kk === 'survey' || kk === 'sound') ico = LQST_ICONS.app;
+                    else if (kk === 'steal') ico = LQST_ICONS.book;
                     h += lqstMod(ico, items[k][1], items[k][2], kk);
                 }
                 h += '</div>';
@@ -8110,6 +8165,19 @@
                 lqstSlideS('lqstMergeMin', 'cardMergeMin', '最少几句', '', 2, 6, 1, 'int') +
                 lqstSlideS('lqstMergeMax', 'cardMergeMax', '最多几句', '', 2, 8, 1, 'int') +
                 '</div>';
+        } else if (LQST_PAGE === 'steal') {
+            var _stArr = (typeof window.lqStolenList === 'function') ? (window.lqStolenList() || []) : [];
+            var _stCount = 0;
+            for (var _stI = 0; _stI < _stArr.length; _stI++) {
+                if (_stArr[_stI] && String(_stArr[_stI].text || '').trim()) _stCount++;
+            }
+            h += '<div class="lqst-group"><div class="lqst-hd">字 卡 收 藏</div>'
+                + lqstSwitchS('lqstStealOn', 'stealLinesEnabled', '让对方偷藏你的话', '你说完一句，TA 可能悄悄记下来，之后拿来回复你')
+                + lqstSlideS('lqstStealChance', 'stealLinesChance', '偷藏概率', '每发一句话被记下的概率', 5, 100, 5, 'pct')
+                + lqstSlideS('lqstStealCd', 'stealLinesCooldownMin', '最短冷却', '两次偷藏之间至少隔多久', 1, 240, 1, 'min')
+                + lqstRow(LQST_ICONS.book, '查看字卡收藏', '已经收藏 ' + _stCount + ' 句，可以编辑或删除', _stCount ? String(_stCount) : '', 'openstolen')
+                + '</div>'
+                + '<div class="lqst-tip">收藏只存在本机，不会上传。关掉开关也不会删除已经收藏的句子。</div>';
         } else if (LQST_PAGE === 'show') {
             var _pn = '';
             var _mn = '';
@@ -8136,7 +8204,7 @@
 
         host.innerHTML = h;
         lqstBind();
-        if (LQST_PAGE !== 'chat' && LQST_PAGE !== 'env' && LQST_PAGE !== 'survey' && LQST_PAGE !== 'maint') {
+        if (LQST_PAGE !== 'chat' && LQST_PAGE !== 'env' && LQST_PAGE !== 'survey' && LQST_PAGE !== 'steal' && LQST_PAGE !== 'maint') {
             lqstMountPanels(LQST_PAGE);
         }
     }
@@ -8412,6 +8480,13 @@
             if (!row) return;
             var act = row.getAttribute('data-lqst');
             if (act === 'purge') { lqPurge(); return; }
+            if (act === 'openstolen') {
+                lqClosePage();
+                setTimeout(function () {
+                    try { if (window.lqOpenStolenLibrary) window.lqOpenStolenLibrary(); } catch (e7) {}
+                }, 180);
+                return;
+            }
             if (act.indexOf('adv:') === 0) {
                 var tid = act.slice(4);
                 lqClosePage();
@@ -15060,22 +15135,24 @@
     <script src="js/utils.js?v=25"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=35"></script>
+    <script src="js/core.js?v=36"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
     <script src="js/features/envelope.js"></script>
-    <script src="js/features/reply-library.js"></script>
+    <script src="js/features/reply-library.js?v=127"></script>
     <script src="js/features/theme-editor.js"></script>
     <script src="js/features/group-chat.js"></script>
     <script src="js/features/call.js?v=24"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=46"></script> 
+    <script src="js/games.js?v=47"></script> 
     <script src="js/features.js?v=24"></script> 
     <script src="js/data.js?v=24"></script>
     <script src="js/onboarding.js?v=24"></script> 
     <script src="js/listeners.js?v=24"></script>
+    <script src="js/features/message-sheet.js?v=1"></script>
+    <script src="js/features/stolen-lines.js?v=1"></script>
     <script src="js/app.js?v=24"></script>
 <button id="lqFab" type="button" aria-label="回到桌面">
     <svg viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6"/><path d="M6.4 9.8V19a1 1 0 0 0 1 1h9.2a1 1 0 0 0 1-1V9.8"/><path d="M10 20v-5.2h4V20"/></svg>
@@ -15376,8 +15453,8 @@
     var mic = document.createElement('button');
     mic.id = 'lq2Mic';
     mic.type = 'button';
-    mic.setAttribute('aria-label', '发语音');
-    mic.title = '发语音';
+    mic.setAttribute('aria-label', '点一下语音转文字，长按录音');
+    mic.title = '点一下语音转文字，长按录音';
     mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="3.2" cy="12" r="1.25" fill="currentColor" stroke="none"/>' +
         '<path d="M6.4 9.3a8 8 0 0 1 0 5.4"/>' +
@@ -15535,16 +15612,36 @@
         recSR = false;
         srStarting = false;
         recOn = false;
+        srDead = null;
         mic.classList.remove('on');
         if (recPill) recPill.classList.remove('on');
     }
 
-    function trySR() {
-        if (!SR) { toast('这里用不了语音转文字，点一下直接录语音发出去'); return; }
+    var srDead = null;
+    var srHeard = false, srErr = false;
+    function trySR(onDead) {
+        if (!SR) {
+            if (onDead) onDead();
+            else toast('这里用不了语音转文字，长按可以直接录音');
+            return;
+        }
+        srHeard = false; srErr = false;
         if (recOn || mediaStarting) return;
         recSR = true;
         srStarting = true;
+        srDead = onDead || null;
         recPillState('正在连接语音识别…', '请稍等');
+        var deadHandled = false;
+        function dead() {
+            if (deadHandled) return;
+            deadHandled = true;
+            var cb = srDead;
+            srDead = null;
+            try { if (rec) rec.abort(); } catch (e) {}
+            srResetUI();
+            if (cb) cb();
+            else toast('这里用不了语音转文字，长按可以直接录音');
+        }
         try {
             rec = new SR();
             rec.lang = 'zh-CN';
@@ -15561,57 +15658,87 @@
             rec.onresult = function (ev) {
                 var txt = '';
                 for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+                if (txt) srHeard = true;
                 if (!mi) return;
                 mi.value = base + txt;
                 mi.dispatchEvent(new Event('input', { bubbles: true }));
             };
-            rec.onerror = function () {
+            rec.onerror = function (ev) {
+                var code = (ev && ev.error) ? ev.error : '';
+                if (code === 'aborted') return;
+                srErr = true;
+                if (srStarting) { dead(); return; }
                 srResetUI();
-                toast('没听清，再试一次');
+                if (code === 'no-speech') toast('没听清，再说一次');
+                else if (code === 'not-allowed' || code === 'service-not-allowed') toast('麦克风权限没开，长按可以先录音');
+                else toast('语音识别没成功，再试一次或长按录音');
             };
-            rec.onend = function () { srResetUI(); };
+            rec.onend = function () {
+                if (srStarting) {
+                    /* 一直没真正开始听就结束了（别家 WebView 的异常路径），照旧走兜底 */
+                    if (srTimer) { clearTimeout(srTimer); srTimer = null; }
+                    dead();
+                    return;
+                }
+                var heard = srHeard, hadErr = srErr;
+                srResetUI();
+                /* 结束了却一个字都没听到，给个明确提示，别让这一下白点 */
+                if (!heard && !hadErr) toast('没听清，再说一次；长按可以直接录音');
+            };
             rec.start();
-            /* v126：有的 WebView 只是“有这个对象”，start() 永远没反应。
-               1.8 秒还没真正开始听，就当作不支持，给出明确提示，绝不再装死 */
+            /* 有的 WebView 只是“有这个对象”，start() 永远没反应：
+               1.6 秒还没真正开始听，就当作不支持，自动落到录音，绝不再装死 */
             srTimer = setTimeout(function () {
                 srTimer = null;
                 if (!srStarting) return;
-                try { rec.abort(); } catch (e) {}
-                srResetUI();
-                toast('这里用不了语音转文字，点一下直接录语音发出去');
-            }, 1800);
+                dead();
+            }, 1600);
         } catch (e) {
-            srResetUI();
-            toast('这里用不了语音转文字，点一下直接录语音发出去');
+            dead();
         }
     }
 
     function micTap() {
         if (recSR) {
+            if (srStarting) {
+                /* 还没真正开始听就再点一次 = 取消，不触发录音兜底 */
+                srDead = null;
+                srStarting = false;
+                recSR = false;
+                try { if (rec) rec.abort(); } catch (e) {}
+                srResetUI();
+                return;
+            }
             try { if (rec) rec.stop(); } catch (e) {}
-            srResetUI();
             return;
         }
         if (recOn) { mediaStop(); return; }
-        mediaStart();
+        if (mediaStarting) return;
+        /* 点一下 = 语音转文字；识别不可用时自动开始录音，保证这一下不白点 */
+        trySR(function () {
+            toast('语音识别用不了，先帮你录音，长按也能直接录音');
+            mediaStart();
+        });
     }
 
-    /* 点一下 = 开录/结束；按住 0.52 秒 = 语音转文字（不可用时明确提示） */
-    mic.addEventListener('touchstart', function () {
+    /* 点一下 = 语音转文字（不可用自动录音）；按住 0.48 秒 = 直接录音；录音中再点一下结束发送 */
+    mic.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
         suppressTap = false;
         if (recOn || recSR || mediaStarting) return;
         if (pressTimer) clearTimeout(pressTimer);
         pressTimer = setTimeout(function () {
             pressTimer = null;
             suppressTap = true;
-            setTimeout(function () { suppressTap = false; }, 700);
-            trySR();
-        }, 520);
-    }, { passive: true });
-    ['touchend', 'touchcancel'].forEach(function (ev) {
+            setTimeout(function () { suppressTap = false; }, 800);
+            try { if (navigator.vibrate) navigator.vibrate(12); } catch (e2) {}
+            mediaStart();
+        }, 480);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
         mic.addEventListener(ev, function () {
             if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
-        }, { passive: true });
+        });
     });
     mic.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -16472,7 +16599,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v126 · 12-30 13:38';
+        var K = 'lqLastBuild', cur = 'v127 · 12-30 16:17';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -16488,7 +16615,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v126';
+    var MY = 'v127';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
