@@ -563,6 +563,8 @@
             pointer-events:none;
             will-change:transform;
         }
+        /* v123：App 页盖住桌面时先不画桌面，滚动少一层毛玻璃更跟手 */
+        #loveq-desk-layer .lq-phone.lq-app-open .lq-home{ visibility:hidden; }
         #loveq-desk-layer .lq-appview.on{ transform:translateX(0); pointer-events:auto; }
         #loveq-desk-layer .lq-av-bar{
             flex:0 0 auto; display:flex; align-items:center; gap:8px;
@@ -709,6 +711,52 @@
         #loveq-desk-layer .dt-days i{ font-size:11px; font-style:normal; color:#8a8fa2; margin-left:2px; }
         #loveq-desk-layer .dt-empty{
             padding:56px 20px; text-align:center; color:#8a8fa2; font-size:13px; line-height:2;
+        }
+        #loveq-desk-layer .dt-hint{
+            padding:2px 6px 10px; font-size:11.5px; color:#8a8fa2; line-height:1.7;
+        }
+        #loveq-desk-layer .dt-row.on{
+            border-color:rgba(122,167,217,.55); background:rgba(238,245,255,.92);
+        }
+        #loveq-desk-layer .dt-go{
+            flex:0 0 auto; border:0; padding:7px 12px; border-radius:999px;
+            font-size:11.5px; font-weight:600; color:#5b6b8c;
+            background:rgba(122,167,217,.16); cursor:pointer; white-space:nowrap;
+        }
+        #loveq-desk-layer .dt-go.on{
+            background:rgba(122,167,217,.92); color:#fff; cursor:default;
+        }
+        #loveq-desk-layer .dt-form{
+            padding:15px 15px 13px; border-radius:16px; margin-bottom:10px;
+            background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.96);
+        }
+        #loveq-desk-layer .dt-form h4{ margin:0 0 11px; font-size:14px; color:#3d404d; }
+        #loveq-desk-layer .dt-f-lab{
+            display:block; font-size:11.5px; color:#8a8fa2; margin-bottom:9px;
+        }
+        #loveq-desk-layer .dt-f-lab input{
+            display:block; width:100%; box-sizing:border-box; margin-top:5px; height:36px;
+            border-radius:10px; border:1px solid rgba(140,148,168,.25);
+            background:rgba(246,248,252,.92); padding:0 10px; font-size:13px;
+            color:#3d404d; outline:none;
+        }
+        #loveq-desk-layer .dt-f-row{ display:flex; gap:8px; margin:2px 0 11px; }
+        #loveq-desk-layer .dt-f-row button{
+            flex:1; height:32px; border-radius:9px; border:1px solid rgba(140,148,168,.25);
+            background:rgba(246,248,252,.92); color:#6c7080; font-size:12px; cursor:pointer;
+        }
+        #loveq-desk-layer .dt-f-row button.on{
+            background:rgba(122,167,217,.92); border-color:transparent;
+            color:#fff; font-weight:600;
+        }
+        #loveq-desk-layer .dt-f-btns{ display:flex; gap:8px; }
+        #loveq-desk-layer .dt-f-btns button{
+            flex:1; height:36px; border-radius:11px; border:0;
+            font-size:13px; font-weight:600; cursor:pointer;
+        }
+        #loveq-desk-layer .dt-f-cancel{ background:rgba(120,126,146,.14); color:#5a5c6a; }
+        #loveq-desk-layer .dt-f-save{
+            background:linear-gradient(150deg,#8fb6e2,#6f9ed6); color:#fff;
         }
 
         /* ---- 自定义壁纸 ---- */
@@ -1801,6 +1849,7 @@
         .mow-item{
             display:flex; gap:10px; padding:14px 14px 12px;
             border-bottom:1px solid #f0f0f2;
+            content-visibility:auto; contain-intrinsic-size:auto 150px;
         }
         .mow-main{ flex:1 1 auto; min-width:0; }
         .mow-nm{
@@ -2828,6 +2877,7 @@
             background:#fff; border-radius:20px; padding:14px 14px 13px; margin:0 0 12px;
             box-shadow:0 8px 22px rgba(90,110,150,.10);
             border:1px solid rgba(233,239,247,.95);
+            content-visibility:auto; contain-intrinsic-size:auto 140px;
         }
         #lqAvBody .lqsv-hd{ display:flex; align-items:flex-start; gap:8px; }
         #lqAvBody .lqsv-hd b{
@@ -5497,7 +5547,58 @@
 #loveq-desk-layer .lq-anni2>.a2-bg,#loveq-desk-layer .lq-anni3>.a3-bg,
 #loveq-desk-layer .lq-duo>.duo-bg,#loveq-desk-layer .lq-winter>.wt-bg,
 #loveq-desk-layer .lq-annow>.annow-bg,#loveq-desk-layer .lq-pcard>.pcard-cover{opacity:var(--wg-op,1);}
-/* 文字：颜色、字号统一听 --wg-c / --wg-fs */
+/* 文字：颜色、字号统一听 --wg-c / --wg-fs（v123：所有组件文字都染，不再漏） */
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-quote,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-dash,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-pill,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-title,
+#loveq-desk-layer .lq-wg[data-c] .lq-wg-sub,
+#loveq-desk-layer .lq-wg[data-c] .anni-npill,
+#loveq-desk-layer .lq-wg[data-c] .anni-days,
+#loveq-desk-layer .lq-wg[data-c] .anni-foot,
+#loveq-desk-layer .lq-wg[data-c] .pcard-name,
+#loveq-desk-layer .lq-wg[data-c] .pcard-sub,
+#loveq-desk-layer .lq-wg[data-c] .pcard-line,
+#loveq-desk-layer .lq-wg[data-c] .pcard-loc,
+#loveq-desk-layer .lq-wg[data-c] .pol3-tag,
+#loveq-desk-layer .lq-wg[data-c] .pol3-title,
+#loveq-desk-layer .lq-wg[data-c] .pol3-meta span,
+#loveq-desk-layer .lq-wg[data-c] .cfc-time,
+#loveq-desk-layer .lq-wg[data-c] .cfc-bubble,
+#loveq-desk-layer .lq-wg[data-c] .cfc-pill em,
+#loveq-desk-layer .lq-wg[data-c] .cfc-pill b,
+#loveq-desk-layer .lq-wg[data-c] .cfc-pill i,
+#loveq-desk-layer .lq-wg[data-c] .cfc-date,
+#loveq-desk-layer .lq-wg[data-c] .annow-num,
+#loveq-desk-layer .lq-wg[data-c] .annow-unit,
+#loveq-desk-layer .lq-wg[data-c] .annow-words span,
+#loveq-desk-layer .lq-wg[data-c] .clockw-top,
+#loveq-desk-layer .lq-wg[data-c] .clockw-big,
+#loveq-desk-layer .lq-wg[data-c] .clockw-mon,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-name,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-pt,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-pt i,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-love,
+#loveq-desk-layer .lq-wg[data-c] .lq-rc-cs,
+#loveq-desk-layer .lq-wg[data-c] .lq-rcp-t,
+#loveq-desk-layer .lq-wg[data-c] .lq-rcp-s,
+#loveq-desk-layer .lq-wg[data-c] .lq-rcp-cs,
+#loveq-desk-layer .lq-wg[data-c] .lq-dav-t,
+#loveq-desk-layer .lq-wg[data-c] .mint-it,
+#loveq-desk-layer .lq-wg[data-c] .mint-big,
+#loveq-desk-layer .lq-wg[data-c] .mint-now,
+#loveq-desk-layer .lq-wg[data-c] .mint-pill,
+#loveq-desk-layer .lq-wg[data-c] .mint-pill b,
+#loveq-desk-layer .lq-wg[data-c] .wt-time,
+#loveq-desk-layer .lq-wg[data-c] .wt-line,
+#loveq-desk-layer .lq-wg[data-c] .wt-ids span,
+#loveq-desk-layer .lq-wg[data-c] .wt-date,
+#loveq-desk-layer .lq-wg[data-c] .pn-top,
+#loveq-desk-layer .lq-wg[data-c] .pn-top span,
+#loveq-desk-layer .lq-wg[data-c] .pn-time,
+#loveq-desk-layer .lq-wg[data-c] .pn-sub,
+#loveq-desk-layer .lq-wg[data-c] .pn-right b,
+#loveq-desk-layer .lq-wg[data-c] .pn-right i,
 #loveq-desk-layer .lq-wg[data-c] .a2-top i,
 #loveq-desk-layer .lq-wg[data-c] .a2-top b,
 #loveq-desk-layer .lq-wg[data-c] .a2-date,
@@ -5506,23 +5607,10 @@
 #loveq-desk-layer .lq-wg[data-c] .a3-num,
 #loveq-desk-layer .lq-wg[data-c] .a3-unit,
 #loveq-desk-layer .lq-wg[data-c] .a3-pill,
+#loveq-desk-layer .lq-wg[data-c] .duo-tip,
 #loveq-desk-layer .lq-wg[data-c] .duo-nm span,
 #loveq-desk-layer .lq-wg[data-c] .duo-ln,
-#loveq-desk-layer .lq-wg[data-c] .duo-loc,
-#loveq-desk-layer .lq-wg[data-c] .wt-time,
-#loveq-desk-layer .lq-wg[data-c] .wt-line,
-#loveq-desk-layer .lq-wg[data-c] .wt-ids span,
-#loveq-desk-layer .lq-wg[data-c] .wt-date,
-#loveq-desk-layer .lq-wg[data-c] .pn-top span,
-#loveq-desk-layer .lq-wg[data-c] .pn-time,
-#loveq-desk-layer .lq-wg[data-c] .pn-sub,
-#loveq-desk-layer .lq-wg[data-c] .annow-words span,
-#loveq-desk-layer .lq-wg[data-c] .annow-unit,
-#loveq-desk-layer .lq-wg[data-c] .anni-foot,
-#loveq-desk-layer .lq-wg[data-c] .anni-npill,
-#loveq-desk-layer .lq-wg[data-c] .pcard-sub,
-#loveq-desk-layer .lq-wg[data-c] .pcard-line,
-#loveq-desk-layer .lq-wg[data-c] .pcard-loc{color:var(--wg-c) !important;}
+#loveq-desk-layer .lq-wg[data-c] .duo-loc{color:var(--wg-c) !important;}
 #loveq-desk-layer .lq-wg .a2-top b,#loveq-desk-layer .lq-wg .a2-date,
 #loveq-desk-layer .lq-wg .a2-foot span:not(.a2-w),
 #loveq-desk-layer .lq-wg .a3-name,#loveq-desk-layer .lq-wg .a3-num,
@@ -6256,6 +6344,10 @@
     function lqClosePage() {
         var v = document.getElementById('lqAppView');
         if (!v) return;
+        lqDateFormOpen = false;
+        clearTimeout(window.__lqAppOpenT);
+        var _ph1 = layer.querySelector('.lq-phone');
+        if (_ph1) _ph1.classList.remove('lq-app-open');
         try { if (window.__lqAppPushed) { window.__lqAppPushed = 0; history.back(); } } catch (e) {}
         try { if (window.lqCbSheet) window.lqCbSheet(true); } catch (e) {}
         v.classList.remove('on');
@@ -6323,6 +6415,11 @@
         if (!APV_BODY) return;
         APV_KEY = key;
         APV_BODY.scrollTop = 0;
+        var _ph0 = layer.querySelector('.lq-phone');
+        if (_ph0) {
+            clearTimeout(window.__lqAppOpenT);
+            window.__lqAppOpenT = setTimeout(function () { _ph0.classList.add('lq-app-open'); }, 380);
+        }
         APV_ACT.classList.remove('on');
         APV_ACT.onclick = null;
         try { lqMoodOverlay(false); } catch (e) {}
@@ -6408,12 +6505,13 @@
             APV_ACT.textContent = '＋';
             APV_ACT.classList.add('on');
             APV_ACT.onclick = function () {
-                var w = newWidget('anni');
-                if (!w) w = widgets[widgets.length - 1];
-                lqClosePage();
-                if (w && w.id) {
-                    setTimeout(function () { openEditor(w.id); }, 300);
-                }
+                lqDateFormOpen = true;
+                lqDateNewType = 'anniversary';
+                renderDateApp();
+                setTimeout(function () {
+                    var el = document.getElementById('dtf-name');
+                    if (el) { try { el.focus(); } catch (e) {} }
+                }, 80);
             };
             renderDateApp();
         } else if (key === 'survey') {
@@ -7291,7 +7389,7 @@
             if (imgs.length) {
                 var cls = imgs.length === 1 ? ' one' : (imgs.length === 2 ? ' two' : '');
                 h += '<div class="mow-imgs' + cls + '">';
-                for (var g = 0; g < imgs.length; g++) h += '<img src="' + imgs[g] + '" alt="">';
+                for (var g = 0; g < imgs.length; g++) h += '<img src="' + imgs[g] + '" alt="" loading="lazy" decoding="async">';
                 h += '</div>';
             }
             h += '<div class="mow-foot"><span class="mow-time">' + moFmt(p.ts) + '</span>'
@@ -7734,7 +7832,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v122 · 12-29 20:45';
+    var LQ_BUILD = 'v123 · 12-30 10:41';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -8289,11 +8387,13 @@
         setInterval(tick, 5000);
     })();
 
-    /* ——— 设置页上下滑动的兜底：内层划不动时把手势交给整页，并且滑完不误触 ——— */
+    /* ——— 设置/心情等「搬进 App 的弹窗」上下滑动兜底。
+       v123：只在这种 lq-av-hosted 页面接管手势；问卷、朋友圈、来电这些原生页
+       交还给系统滚动，保留惯性，不再一卡一卡 ——— */
     (function () {
         var b = document.getElementById('lqAvBody');
         if (!b) return;
-        var sy = 0, startTop = 0, dragging = false, moved = 0, lastMove = 0;
+        var sy = 0, startTop = 0, dragging = false, moved = 0, lastMove = 0, limitEl = null;
 
         function innerScroller(el) {
             while (el && el !== b) {
@@ -8306,22 +8406,25 @@
         }
 
         b.addEventListener('touchstart', function (e) {
+            if (!b.classList.contains('lq-av-hosted')) { dragging = false; return; }
             if (e.touches.length !== 1) { dragging = false; return; }
             var t = e.target;
             if (t && t.closest && t.closest('input,select,textarea')) { dragging = false; return; }
             dragging = true; moved = 0;
+            limitEl = innerScroller(t);
             sy = e.touches[0].clientY;
             startTop = b.scrollTop;
         }, { passive: true });
 
         b.addEventListener('touchmove', function (e) {
-            if (!dragging || e.touches.length !== 1) return;
+            if (!dragging) return;
+            if (!b.classList.contains('lq-av-hosted') || e.touches.length !== 1) { dragging = false; return; }
             var y = e.touches[0].clientY;
             var dy = sy - y;
             if (Math.abs(dy) < 4) return;
             moved = Math.max(moved, Math.abs(dy));
             lastMove = Date.now();
-            var lim = innerScroller(e.target);
+            var lim = limitEl;
             if (lim) {
                 var atTop = lim.scrollTop <= 1;
                 var atBot = lim.scrollTop + lim.clientHeight >= lim.scrollHeight - 1;
@@ -8331,7 +8434,7 @@
             b.scrollTop = startTop + dy;
         }, { passive: false });
 
-        b.addEventListener('touchend', function () { dragging = false; }, { passive: true });
+        b.addEventListener('touchend', function () { dragging = false; limitEl = null; }, { passive: true });
 
         /* 刚滑过就抬手的那一下不算点击，避免误触下面的开关 */
         b.addEventListener('click', function (e) {
@@ -9017,7 +9120,8 @@
     }
 
     function renderCallApp() {
-        var all = window.messages || [];
+        /* v123：必须读全局 messages（loadData 只重赋值了它），window.messages 是旧引用会一直是空的 */
+        var all = (typeof messages !== 'undefined' && messages) ? messages : (window.messages || []);
         var list = [];
         for (var i = 0; i < all.length; i++) {
             if (all[i] && all[i].type === 'call-event') list.push(all[i]);
@@ -9080,39 +9184,239 @@
         return 0;
     }
 
-    function renderDateApp() {
-        var list = [];
+    /* v123：纪念日 App 改成「总列表 + 选一个放到桌面」 */
+    var LQ_ANN_PK = 'q2_ann_primary_v1';
+    var lqDateFormOpen = false;
+    var lqDateNewType = 'anniversary';
+
+    function lqAnnArr() {
+        return (typeof anniversaries !== 'undefined' && anniversaries) ? anniversaries : [];
+    }
+    function lqAnnFind(id) {
+        var arr = lqAnnArr(), k = String(id == null ? '' : id);
+        if (!k) return null;
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i] && String(arr[i].id) === k) return arr[i];
+        }
+        return null;
+    }
+    function lqAnnPrimaryId() {
+        try { return String(localStorage.getItem(LQ_ANN_PK) || ''); } catch (e) { return ''; }
+    }
+    function lqAnnSetPrimaryId(id) {
+        try { localStorage.setItem(LQ_ANN_PK, String(id)); } catch (e) {}
+    }
+    function lqAnnPrimaryWidget() {
+        var pid = lqAnnPrimaryId(), marked = null, linked = null;
         for (var i = 0; i < (widgets || []).length; i++) {
-            if (widgets[i] && widgets[i].type === 'anni') list.push(widgets[i]);
+            var w = widgets[i];
+            if (!w || w.type !== 'anni') continue;
+            if (w.annPrimary && !marked) marked = w;
+            if (pid && String(w.annId || '') === pid && !linked) linked = w;
         }
-        if (!list.length) {
-            APV_BODY.innerHTML = '<div class="dt-empty">还没有纪念日<br>点右上角的「＋」加一个</div>';
-            return;
+        return marked || linked;
+    }
+    function lqAnnDays(a) {
+        if (!a || !a.date) return 0;
+        var t = new Date(String(a.date) + 'T00:00:00').getTime();
+        if (isNaN(t)) return 0;
+        if (a.type === 'countdown') return Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+        return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+    }
+    function lqAnnFill(w, a) {
+        if (!w || !a) return false;
+        var changed = false;
+        var tag = a.partner || (a.type === 'countdown' ? '倒数日' : '纪念日');
+        var typ = a.type === 'countdown' ? 'countdown' : 'anniversary';
+        var dt = a.date || '';
+        var nm = a.name || '纪念日';
+        if (String(w.annId || '') !== String(a.id)) { w.annId = a.id; changed = true; }
+        if (w.annType !== typ) { w.annType = typ; changed = true; }
+        if (w.date !== dt) { w.date = dt; changed = true; }
+        if (w.title !== nm) { w.title = nm; changed = true; }
+        if (w.tag !== tag) { w.tag = tag; changed = true; }
+        return changed;
+    }
+    function lqAnnMigrate() {
+        var arr = lqAnnArr();
+        if (!arr || !(widgets && widgets.length)) return;
+        var changed = false, firstW = null;
+        for (var i = 0; i < widgets.length; i++) {
+            var w = widgets[i];
+            if (!w || w.type !== 'anni' || w.annId) continue;
+            var hit = null;
+            for (var j = 0; j < arr.length; j++) {
+                if (!arr[j]) continue;
+                if (String(arr[j].date || '') === String(w.date || '') &&
+                    String(arr[j].name || '') === String(w.title || '')) { hit = arr[j]; break; }
+            }
+            if (!hit) {
+                hit = {
+                    id: 'a' + (w.id || Date.now().toString(36)),
+                    name: w.title || w.tag || '纪念日',
+                    partner: w.title ? (w.tag || '') : '',
+                    date: w.date || '',
+                    type: 'anniversary'
+                };
+                arr.push(hit);
+            }
+            w.annId = hit.id;
+            if (!firstW) firstW = w;
+            changed = true;
         }
+        if (!changed) return;
+        if (!lqAnnFind(lqAnnPrimaryId())) {
+            for (var k = 0; k < widgets.length; k++) if (widgets[k] && widgets[k].type === 'anni') widgets[k].annPrimary = false;
+            if (firstW && firstW.annId) {
+                firstW.annPrimary = true;
+                lqAnnSetPrimaryId(firstW.annId);
+            }
+        }
+        try { writeJSON(WKEY, widgets); } catch (e) {}
+        try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e2) {}
+    }
+    function lqAnnApply(a) {
+        if (!a) return null;
+        var made = false;
+        var w = lqAnnPrimaryWidget();
+        if (!w) {
+            for (var i = 0; i < (widgets || []).length; i++) {
+                var c = widgets[i];
+                if (c && c.type === 'anni' && String(c.annId || '') === String(a.id)) { w = c; break; }
+            }
+        }
+        if (!w) {
+            w = newWidget('anni', { silent: true });
+            made = true;
+        }
+        if (!w) return null;
+        for (var k = 0; k < widgets.length; k++) {
+            if (widgets[k] && widgets[k] !== w) widgets[k].annPrimary = false;
+        }
+        w.annPrimary = true;
+        lqAnnFill(w, a);
+        lqAnnSetPrimaryId(a.id);
+        try { writeJSON(WKEY, widgets); } catch (e) {}
+        try { renderAll(); } catch (e2) {}
+        return { w: w, made: made };
+    }
+    function lqDateFormHTML() {
+        var d = new Date();
+        var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        return '<div class="dt-form">' +
+            '<h4>添加纪念日</h4>' +
+            '<label class="dt-f-lab">名称<input id="dtf-name" type="text" maxlength="20" placeholder="例如：在一起"></label>' +
+            '<label class="dt-f-lab">另一个名字（可选）<input id="dtf-partner" type="text" maxlength="12" placeholder="例如：TA 的名字"></label>' +
+            '<label class="dt-f-lab">日期<input id="dtf-date" type="date" value="' + ds + '"></label>' +
+            '<div class="dt-f-row">' +
+                '<button type="button" data-ann-type="anniversary" class="' + (lqDateNewType === 'anniversary' ? 'on' : '') + '">纪念日</button>' +
+                '<button type="button" data-ann-type="countdown" class="' + (lqDateNewType === 'countdown' ? 'on' : '') + '">倒数日</button>' +
+            '</div>' +
+            '<div class="dt-f-btns">' +
+                '<button type="button" class="dt-f-cancel" id="dtf-cancel">取消</button>' +
+                '<button type="button" class="dt-f-save" id="dtf-save">保存</button>' +
+            '</div>' +
+        '</div>';
+    }
+    function renderDateApp() {
+        lqAnnMigrate();
+        var arr = lqAnnArr();
+        var pw = lqAnnPrimaryWidget();
+        var pid = pw ? String(pw.annId || lqAnnPrimaryId() || '') : '';
+        var pa = lqAnnFind(pid);
+
+        /* 记录被删掉了：把桌面上的主标记撤掉，别让列表显示假的「已在桌面」 */
+        if (pw && !pa) {
+            for (var z = 0; z < widgets.length; z++) if (widgets[z]) widgets[z].annPrimary = false;
+            pid = ''; pa = null; pw = null;
+            try { localStorage.removeItem(LQ_ANN_PK); } catch (e) {}
+            try { writeJSON(WKEY, widgets); } catch (e2) {}
+        }
+        /* 记录改了名/日期：进 App 时把桌面组件同步过来 */
+        if (pw && pa) {
+            if (lqAnnFill(pw, pa)) {
+                try { writeJSON(WKEY, widgets); } catch (e3) {}
+                try { renderAll(); } catch (e4) {}
+            }
+        }
+
         var html = '';
-        for (var j = 0; j < list.length; j++) {
-            var w = list[j];
-            var nm = (w.a || w.n1 || '纪念日') + (w.b ? ' & ' + w.b : '');
-            var d = lqDaysOf(w);
-            html += '<div class="dt-row" data-dt="' + w.id + '">' +
-                '<span class="dt-dot"></span>' +
-                '<div class="dt-mid">' +
-                    '<div class="dt-nm">' + nm + '</div>' +
-                    '<div class="dt-sub">' + (w.date || '还没设日期') + (w.text ? ' · ' + w.text : '') + '</div>' +
-                '</div>' +
-                '<div class="dt-days">' + d + '<i>天</i></div>' +
-            '</div>';
+        if (lqDateFormOpen) html += lqDateFormHTML();
+        if (!arr.length) {
+            html += '<div class="dt-empty">还没有纪念日<br>点右上角的「＋」先添加一个</div>';
+        } else {
+            html += '<div class="dt-hint">这里是你所有的纪念日。点「放桌面」选一个显示到桌面组件，随时可以换。</div>';
+            for (var i = 0; i < arr.length; i++) {
+                var a = arr[i];
+                if (!a) continue;
+                var on = !!(pid && String(a.id) === pid);
+                var nm = (a.name || '纪念日') + (a.partner ? ' & ' + a.partner : '');
+                var sub = (a.date || '还没设日期') + ' · ' + (a.type === 'countdown' ? '倒数日' : '纪念日');
+                html += '<div class="dt-row' + (on ? ' on' : '') + '">' +
+                    '<span class="dt-dot"></span>' +
+                    '<div class="dt-mid">' +
+                        '<div class="dt-nm">' + esc(nm) + '</div>' +
+                        '<div class="dt-sub">' + esc(sub) + '</div>' +
+                    '</div>' +
+                    '<div class="dt-days">' + lqAnnDays(a) + '<i>天</i></div>' +
+                    '<button type="button" class="dt-go' + (on ? ' on' : '') + '" data-ann="' + esc(String(a.id)) + '">' +
+                        (on ? '已在桌面' : '放桌面') +
+                    '</button>' +
+                '</div>';
+            }
         }
         APV_BODY.innerHTML = html;
 
-        var rows = APV_BODY.querySelectorAll('[data-dt]');
-        for (var r = 0; r < rows.length; r++) {
-            rows[r].addEventListener('click', function () {
-                var id = this.getAttribute('data-dt');
-                lqClosePage();
-                setTimeout(function () { openEditor(id); }, 300);
+        var gos = APV_BODY.querySelectorAll('[data-ann]');
+        for (var g = 0; g < gos.length; g++) {
+            gos[g].addEventListener('click', function () {
+                if (this.classList.contains('on')) return;
+                var id = this.getAttribute('data-ann');
+                var a = lqAnnFind(id);
+                if (!a) { renderDateApp(); return; }
+                var r = lqAnnApply(a);
+                renderDateApp();
+                if (r) {
+                    loveqToast(r.made ? ('已放到桌面第 ' + (r.w.p + 1) + ' 页') : ('桌面组件已换成「' + (a.name || '纪念日') + '」'));
+                }
             });
         }
+        var tabs = APV_BODY.querySelectorAll('[data-ann-type]');
+        for (var t = 0; t < tabs.length; t++) {
+            tabs[t].addEventListener('click', function () {
+                lqDateNewType = this.getAttribute('data-ann-type') === 'countdown' ? 'countdown' : 'anniversary';
+                for (var q = 0; q < tabs.length; q++) tabs[q].classList.toggle('on', tabs[q] === this);
+            });
+        }
+        var save = document.getElementById('dtf-save');
+        if (save) save.addEventListener('click', function () {
+            var nmEl = document.getElementById('dtf-name');
+            var ptEl = document.getElementById('dtf-partner');
+            var dtEl = document.getElementById('dtf-date');
+            var nm = nmEl ? String(nmEl.value || '').trim() : '';
+            var pt = ptEl ? String(ptEl.value || '').trim() : '';
+            var dt = dtEl ? String(dtEl.value || '') : '';
+            if (!nm || !dt) { loveqToast('名称和日期都要填'); return; }
+            var arr2 = lqAnnArr();
+            if (!arr2 || typeof arr2.push !== 'function') { loveqToast('纪念日数据还没准备好'); return; }
+            arr2.push({
+                id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name: nm,
+                partner: pt,
+                date: dt,
+                type: lqDateNewType === 'countdown' ? 'countdown' : 'anniversary'
+            });
+            try { if (typeof throttledSaveData === 'function') throttledSaveData(); } catch (e) {}
+            lqDateFormOpen = false;
+            lqDateNewType = 'anniversary';
+            renderDateApp();
+            loveqToast('已加入纪念日列表');
+        });
+        var cancel = document.getElementById('dtf-cancel');
+        if (cancel) cancel.addEventListener('click', function () {
+            lqDateFormOpen = false;
+            renderDateApp();
+        });
     }
 
     /* ---------------- 自定义壁纸 ---------------- */
@@ -9514,6 +9818,14 @@
             if (isNaN(t)) return 0;
             return Math.max(0, Math.floor((Date.now() - t) / 86400000));
         }
+        /* v123：桌面纪念日组件也支持倒数日 */
+        function annDaysOf(w) {
+            if (w && w.annType === 'countdown' && w.date) {
+                var t = new Date(String(w.date) + 'T00:00:00').getTime();
+                if (!isNaN(t)) return Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+            }
+            return daysSince(w && w.date);
+        }
         function lqOp(w) {
             var v = (w && w.op != null && w.op !== '') ? Number(w.op) : 100;
             if (!isFinite(v)) v = 100;
@@ -9692,7 +10004,7 @@
                 return '<div class="lq-wg lq-frostcard lq-anni"' + cAttr(w) + '>'
                     + '<div class="anni-names"><span class="anni-npill">' + esc(w.title || '乖乖耶') + '</span>'
                     + '<span class="anni-npill">' + esc(w.tag || '呆呆') + '</span></div>'
-                    + '<div class="anni-days">' + daysSince(w.date) + '<span>天</span></div>'
+                    + '<div class="anni-days">' + annDaysOf(w) + '<span>天</span></div>'
                     + '<div class="anni-avs"><span class="anni-av"' + avBg(w, 1) + '></span>'
                     + '<span class="anni-av"' + avBg(w, 2) + '></span></div>'
                     + '<div class="anni-foot">' + esc(w.text || '₊⁺✕ About Us ✕₊⁺') + '</div></div>';
@@ -12051,7 +12363,8 @@
         if (s) s.classList.remove('on');
         if (m) m.classList.remove('on');
     }
-    function newWidget(type) {
+    function newWidget(type, opts) {
+        opts = opts || {};
         var t = TPL[type] || TPL.mood;
         var here = curPage();
         /* 放到最后一页，尽量不动你现在这一页的布局 */
@@ -12099,7 +12412,7 @@
         widgets.push(w);
         writeJSON(WKEY, widgets);
         renderAll();
-        setTimeout(function () {
+        if (!opts.silent) setTimeout(function () {
             try { scrollToPage(w.p, false); } catch (e1) {}
             try {
                 var tt = document.getElementById('lqToast');
@@ -15421,7 +15734,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v122 · 12-29 20:45';
+        var K = 'lqLastBuild', cur = 'v123 · 12-30 10:41';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -15437,7 +15750,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v122';
+    var MY = 'v123';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {
