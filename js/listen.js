@@ -30,6 +30,12 @@
         inviteSec: 30,
         veil: 48,
         floatSync: true,
+        /* v130：播放模式 order / shuffle / heart */
+        mode: 'order',
+        /* v130：TA 切歌 / 推歌 */
+        taAct: true,
+        cutChance: 8,
+        pushChance: 12,
         songs: [
             { n: '情非得已 (童声版)', a: '群星', id: '33894312', pic: '' }
         ]
@@ -53,8 +59,11 @@
         return (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
     }
     function hoursTxt(sec) {
-        var h = Math.floor((sec || 0) / 3600), m = Math.floor(((sec || 0) % 3600) / 60);
-        return h + ' 小时 ' + m + ' 分钟';
+        sec = Math.max(0, Math.floor(Number(sec) || 0));
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        if (h > 0) return h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+        if (m > 0) return m + ' 分 ' + s + ' 秒';
+        return s + ' 秒';
     }
     function toast(msg) {
         try {
@@ -78,6 +87,11 @@
     if (LS.inviteSec !== 60) LS.inviteSec = 30;
     if (!isFinite(Number(LS.veil))) LS.veil = DEF.veil;
     LS.veil = Math.max(0, Math.min(100, Math.round(Number(LS.veil))));
+    /* v130：旧数据没有 mode，统一补成顺序播放 */
+    if (LS.mode !== 'shuffle' && LS.mode !== 'heart') LS.mode = 'order';
+    if (typeof LS.taAct !== 'boolean') LS.taAct = true;
+    LS.cutChance = Math.max(0, Math.min(100, Math.round(Number(LS.cutChance) || 0)));
+    LS.pushChance = Math.max(0, Math.min(100, Math.round(Number(LS.pushChance) || 0)));
 
     var ACCT = readJSON(AKEY, null);
     if (!ACCT || typeof ACCT !== 'object') ACCT = {};
@@ -148,6 +162,7 @@
     var elInvName = byId('lqLsInvName');
     var elInvTime = byId('lqLsInvTime');
     var elInvBar = byId('lqLsInvBar');
+    var elModeBox = byId('lqLsModeBox');
 
     var elLyr = byId('lqLsLyric');
     var elLyrBody = byId('lqLsLyrBody');
@@ -523,19 +538,46 @@
     function playIdx(i, auto) {
         if (!LS.songs.length) return;
         LS.idx = ((i % LS.songs.length) + LS.songs.length) % LS.songs.length;
+        var s = LS.songs[LS.idx];
+        if (s) s.lastPlay = Date.now();
         save();
         load(true);
         paintSong();
         renderSongList();
     }
-    function next(auto) { playIdx(LS.idx + 1, auto); }
+    /* v130：按模式挑下一首：顺序 / 随机 / 心动（优先很久没听的） */
+    function pickNextIdx() {
+        var n = LS.songs.length;
+        if (n < 2) return LS.idx;
+        var mode = LS.mode || 'order';
+        if (mode === 'order') return (LS.idx + 1) % n;
+        if (mode === 'heart') {
+            var pool = [];
+            for (var i = 0; i < n; i++) { if (i !== LS.idx) pool.push(i); }
+            pool.sort(function (a, b) {
+                return (Number(LS.songs[a].lastPlay) || 0) - (Number(LS.songs[b].lastPlay) || 0);
+            });
+            var half = Math.max(1, Math.ceil(pool.length / 2));
+            return pool[Math.floor(Math.random() * half)];
+        }
+        var j = LS.idx;
+        while (j === LS.idx) j = Math.floor(Math.random() * n);
+        return j;
+    }
+    function next(auto) { playIdx(pickNextIdx(), auto); }
     function prev() { playIdx(LS.idx - 1); }
 
-    /* 只有在一起听、页面打开、正在播放时累计 */
+    /* v130：只要在一起听且正在播放就一直累计，退出一起听界面也不停 */
+    var _secLastAt = 0;
     timers.sec = setInterval(function () {
-        if (!LS.together) return;
-        if (!elL.classList.contains('on') || !playing) return;
-        LS.sec = (LS.sec || 0) + 1;
+        if (!LS.together || !playing) { _secLastAt = 0; return; }
+        var now = Date.now();
+        if (!_secLastAt) _secLastAt = now;
+        var dt = now - _secLastAt;
+        if (dt < 400) return;
+        _secLastAt = now;
+        /* 后台被节流时按真实时间补，单次最多补 10 秒，防止长时间冻结后暴加 */
+        LS.sec = (LS.sec || 0) + Math.max(1, Math.min(10, Math.round(dt / 1000)));
         if (LS.sec % 10 === 0) save();
         if (elTip) elTip.textContent = '你们在一起听了 ' + hoursTxt(LS.sec);
     }, 1000);
@@ -557,6 +599,7 @@
         closeDrawer();
         closeLyrics();
         closeChat();
+        closeModeBox();
     }
     window.lqOpenListen = openListen;
     window.lqCloseListen = closeListen;
@@ -818,13 +861,21 @@
         elChatBody.innerHTML = h;
         elChatBody.scrollTop = elChatBody.scrollHeight;
     }
+    var chatOpenLock = 0;
     function openChat() {
         if (!elChat) return;
+        var now = Date.now();
+        if (now - chatOpenLock < 350) return;
+        chatOpenLock = now;
         if (elChatTitle) elChatTitle.textContent = '和 ' + partnerName() + ' 聊天';
-        elChat.classList.add('on');
+        /* v130：先把内容排好再显示，避免面板滑入时内容重排造成闪动 */
         renderChat();
+        void elChat.offsetHeight;
+        elChat.classList.add('on');
         if (!chatMsgs.length) {
-            setTimeout(function () { if (!chatMsgs.length) taReply(); }, 700);
+            setTimeout(function () {
+                if (!chatMsgs.length && elChat.classList.contains('on')) taReply();
+            }, 700);
         }
     }
     function closeChat() { if (elChat) elChat.classList.remove('on'); }
@@ -1463,6 +1514,11 @@
             + '<div class="lq-ls-sw' + (LS.auto ? ' on' : '') + '" id="lqLsSwAuto"><span>' + esc(name) + ' 会主动邀请你</span><i></i></div>'
             + '<div class="lq-ls-field"><label>主动概率</label><input type="range" min="0" max="100" step="5" id="lqLsLuck" value="' + (LS.luck || 0) + '"><span id="lqLsLuckV" class="lq-ls-rangeval">' + (LS.luck || 0) + '%</span></div>'
             + '<p class="lq-ls-priv" id="lqLsLuckHint">' + lsLuckHint(LS.luck || 0) + '</p>'
+            + '<div class="lq-ls-h">TA 的主动动作</div>'
+            + '<div class="lq-ls-sw' + (LS.taAct ? ' on' : '') + '" id="lqLsSwTaAct"><span>' + esc(name) + ' 可以切歌 / 推歌</span><i></i></div>'
+            + '<div class="lq-ls-field"><label>切歌概率</label><input type="range" min="0" max="100" step="5" id="lqLsCutChance" value="' + (LS.cutChance || 0) + '"><span id="lqLsCutChanceV" class="lq-ls-rangeval">' + (LS.cutChance || 0) + '%</span></div>'
+            + '<div class="lq-ls-field"><label>推歌概率</label><input type="range" min="0" max="100" step="5" id="lqLsPushChance" value="' + (LS.pushChance || 0) + '"><span id="lqLsPushChanceV" class="lq-ls-rangeval">' + (LS.pushChance || 0) + '%</span></div>'
+            + '<p class="lq-ls-priv">开启后，' + esc(name) + ' 偶尔会切到别的歌，或把一首歌推给你，每次动作都会有小提示。概率越高动作越勤。</p>'
             + '<div class="lq-ls-h">邀请弹窗停留时间</div>'
             + '<div class="lq-ls-seg" id="lqLsSegInv">'
             + '<button type="button" data-sec="30" class="' + (LS.inviteSec !== 60 ? 'on' : '') + '">30 秒</button>'
@@ -1538,6 +1594,28 @@
             if (lkh) lkh.textContent = lsLuckHint(LS.luck);
             save();
         });
+
+        var swTaAct = byId('lqLsSwTaAct');
+        if (swTaAct) swTaAct.addEventListener('click', function () {
+            LS.taAct = !LS.taAct;
+            save();
+            swTaAct.classList.toggle('on', LS.taAct);
+        });
+        var cc = byId('lqLsCutChance');
+        var ccv = byId('lqLsCutChanceV');
+        if (cc) cc.addEventListener('input', function () {
+            LS.cutChance = Math.max(0, Math.min(100, parseInt(cc.value, 10) || 0));
+            if (ccv) ccv.textContent = LS.cutChance + '%';
+            save();
+        });
+        var pc = byId('lqLsPushChance');
+        var pcv = byId('lqLsPushChanceV');
+        if (pc) pc.addEventListener('input', function () {
+            LS.pushChance = Math.max(0, Math.min(100, parseInt(pc.value, 10) || 0));
+            if (pcv) pcv.textContent = LS.pushChance + '%';
+            save();
+        });
+
         var seg = byId('lqLsSegInv');
         if (seg) seg.addEventListener('click', function (e) {
             var b = e.target.closest('button[data-sec]');
@@ -1714,13 +1792,55 @@
     if (elNext) elNext.addEventListener('click', function () { next(); });
     var elPrev = byId('lqLsPrev');
     if (elPrev) elPrev.addEventListener('click', function () { prev(); });
+    /* v130：左下角按钮改成弹出播放模式选择，不再直接切歌 */
     var elShuffle = byId('lqLsShuffle');
-    if (elShuffle) elShuffle.addEventListener('click', function () {
-        if (LS.songs.length < 2) return;
-        var i = LS.idx;
-        while (i === LS.idx) i = Math.floor(Math.random() * LS.songs.length);
-        playIdx(i);
+    function paintModeIcon() {
+        if (!elShuffle) return;
+        var mode = LS.mode || 'order';
+        var html;
+        if (mode === 'shuffle') {
+            html = '<svg viewBox="0 0 24 24"><path d="M3 6h4l10 12h4"/><path d="M3 18h4L17 6h4"/><path d="M18 3.5l2.5 2.5L18 8.5"/><path d="M18 15.5l2.5 2.5L18 20.5"/></svg>';
+        } else if (mode === 'heart') {
+            html = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.2-4.6-9.2-9A5.2 5.2 0 0 1 12 6.8 5.2 5.2 0 0 1 21.2 11c-2 4.4-9.2 9-9.2 9z"/></svg>';
+        } else {
+            html = '<svg viewBox="0 0 24 24"><path d="M4 7h2.4M11 7h9"/><path d="M4 12h9M16 12h4"/><path d="M4 17h2.4M11 17h9"/></svg>';
+        }
+        elShuffle.innerHTML = html;
+        var label = mode === 'heart' ? '心动模式' : (mode === 'shuffle' ? '随机播放' : '顺序播放');
+        elShuffle.setAttribute('aria-label', label);
+        elShuffle.setAttribute('title', label);
+        if (elModeBox) {
+            var btns = elModeBox.querySelectorAll('button[data-mode]');
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.toggle('on', btns[i].getAttribute('data-mode') === mode);
+            }
+        }
+    }
+    function closeModeBox() { if (elModeBox) elModeBox.classList.remove('on'); }
+    if (elShuffle) elShuffle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (elModeBox) elModeBox.classList.toggle('on');
+        paintModeIcon();
     });
+    if (elModeBox) elModeBox.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-mode]');
+        if (!b) return;
+        e.stopPropagation();
+        var m = b.getAttribute('data-mode');
+        if (m !== 'shuffle' && m !== 'heart') m = 'order';
+        LS.mode = m;
+        save();
+        paintModeIcon();
+        closeModeBox();
+        toast(m === 'heart' ? '心动模式：优先放很久没听的歌'
+            : (m === 'shuffle' ? '随机播放已打开' : '顺序播放已打开'));
+    });
+    document.addEventListener('click', function (e) {
+        if (!elModeBox || !elModeBox.classList.contains('on')) return;
+        if (elModeBox.contains(e.target) || (elShuffle && elShuffle.contains(e.target))) return;
+        closeModeBox();
+    });
+    paintModeIcon();
     var elListBtn = byId('lqLsList');
     if (elListBtn) elListBtn.addEventListener('click', function () { openDrawer('list'); });
     var elMore = byId('lqLsMore');
@@ -1818,6 +1938,38 @@
     }
 
     setInterval(showPartnerInvite, 20000);
+
+    /* v130：TA 偶尔切歌 / 推歌，只在你们一起听且正在播放时动作，低概率 + 冷却 */
+    var taActAt = Number(LS.taActAt) || 0;
+    setInterval(function () {
+        if (!LS.taAct || !LS.together || !playing) return;
+        if (LS.songs.length < 2) return;
+        if (Date.now() - taActAt < 150000) return;
+        var cutP = Math.max(0, Math.min(100, Number(LS.cutChance) || 0));
+        var pushP = Math.max(0, Math.min(100, Number(LS.pushChance) || 0));
+        if (cutP + pushP <= 0) return;
+        var r = Math.random() * 100;
+        if (r >= cutP + pushP) return;
+        taActAt = Date.now();
+        LS.taActAt = taActAt;
+        save();
+        if (r < cutP) {
+            var i = LS.idx;
+            while (i === LS.idx) i = Math.floor(Math.random() * LS.songs.length);
+            playIdx(i, true);
+            toast(partnerName() + ' 切歌了，换到了《' + ((song() && song().n) || '另一首') + '》');
+        } else {
+            var j = LS.idx;
+            while (j === LS.idx) j = Math.floor(Math.random() * LS.songs.length);
+            var ps = LS.songs[j];
+            LS.songs.splice(j, 1);
+            if (LS.idx > j) LS.idx = LS.idx - 1;
+            LS.songs.splice(LS.idx + 1, 0, ps);
+            save();
+            playIdx(LS.idx + 1, true);
+            toast(partnerName() + ' 把《' + ((ps && ps.n) || '一首歌') + '》推给了你');
+        }
+    }, 45000);
 
     /* 给调试和外部调用留一个口子 */
     window.__lqListen = {

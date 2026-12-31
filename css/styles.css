@@ -7447,6 +7447,9 @@
     background-color: var(--primary-bg);
     height: 0; 
     -webkit-overflow-scrolling: touch; 
+    /* v130：滚到底别把外层也带着滚，手势只认纵向 */
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
         }
 
         .content-list-area.grid-mode {
@@ -7494,6 +7497,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    /* v130：滑动时别让每张卡都参与整页重排重绘 */
+    contain: layout style paint;
         }
 
         .sticker-item.sticker-disabled {
@@ -7524,7 +7529,7 @@
     font-weight: 800;
     opacity: 0;
     transform: scale(0.9);
-    transition: all 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.15s ease;
     pointer-events: none;
     z-index: 3;
         }
@@ -7541,10 +7546,16 @@
     display: block;
         }
 
+        /* v130：触屏滚动时浏览器会给手指下的元素加 hover，
+           位移 + 阴影会逼它重绘整卡；只给鼠标设备上浮动画，触屏只换描边 */
         .sticker-item:hover {
     border-color: var(--accent-color);
-    transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .sticker-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
         }
 
         .sticker-delete-btn {
@@ -7554,7 +7565,6 @@
     width: 24px;
     height: 24px;
     background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(2px);
     color: white;
     border-radius: 50%;
     display: flex;
@@ -7563,14 +7573,16 @@
     font-size: 12px;
     opacity: 0; 
     transform: scale(0.8);
-    transition: all 0.2s ease;
+    transition: opacity 0.18s ease, transform 0.18s ease;
     z-index: 2;
+    pointer-events: none;
         }
 
         .sticker-item:hover .sticker-delete-btn,
         .sticker-grid-item:hover .sticker-delete-btn {
     opacity: 1;
     transform: scale(1);
+    pointer-events: auto;
         }
 
         .sticker-delete-btn:hover {
@@ -7615,13 +7627,20 @@
     aspect-ratio: 1 / 1;
     cursor: pointer;
     border: 2px solid transparent;
-    transition: all 0.2s;
+    /* v130：只过渡真正会变的属性，别写 all（滑动时 all 会牵连一堆计算） */
+    transition: background-color 0.15s ease, border-color 0.15s ease;
     position: relative;
+    /* 不裁绘制：自定义表情右上角的小叉要露出来 */
+    contain: layout style;
         }
 
         .emoji-item:hover {
     background-color: var(--border-color);
-    transform: scale(1.1);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .emoji-item:hover {
+        transform: scale(1.1);
+            }
         }
 
         .emoji-item.disabled {

@@ -1146,6 +1146,20 @@ window.toggleImmersiveMode = function(force) {
     function getRight() { return parseInt(btn.style.right) || 20; }
     function getBottom() { return parseInt(btn.style.bottom) || 100; }
     
+    /* v130：document 上的 touchmove 只在按住按钮拖动期间挂，
+       平时不挂非 passive 的全局 touchmove，页面滚动才不会被 JS 挡住 */
+    function attachDoc() {
+        document.addEventListener('mousemove', onMove, {passive: false});
+        document.addEventListener('mouseup', onEnd);
+        document.addEventListener('touchmove', onMove, {passive: false});
+        document.addEventListener('touchend', onEnd);
+    }
+    function detachDoc() {
+        document.removeEventListener('mousemove', onMove, {passive: false});
+        document.removeEventListener('mouseup', onEnd);
+        document.removeEventListener('touchmove', onMove, {passive: false});
+        document.removeEventListener('touchend', onEnd);
+    }
     function onStart(e) {
         isDragging = true; hasMoved = false;
         btn.classList.add('dragging');
@@ -1154,6 +1168,7 @@ window.toggleImmersiveMode = function(force) {
         startY = touch.clientY;
         origRight = getRight();
         origBottom = getBottom();
+        attachDoc();
         e.preventDefault();
     }
     function onMove(e) {
@@ -1174,16 +1189,13 @@ window.toggleImmersiveMode = function(force) {
         if (!isDragging) return;
         isDragging = false;
         btn.classList.remove('dragging');
+        detachDoc();
         if (!hasMoved) {
             window.toggleImmersiveMode(false);
         }
     }
     btn.addEventListener('mousedown', onStart, {passive: false});
     btn.addEventListener('touchstart', onStart, {passive: false});
-    document.addEventListener('mousemove', onMove, {passive: false});
-    document.addEventListener('touchmove', onMove, {passive: false});
-    document.addEventListener('mouseup', onEnd);
-    document.addEventListener('touchend', onEnd);
     
     btn.removeAttribute('onclick');
 })();

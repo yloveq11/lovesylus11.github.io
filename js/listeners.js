@@ -1147,6 +1147,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                     // 如果清空了，同时清除可能存在的 base64
                     settings[settingsKey] = val;
                     throttledSaveData();
+                    // v130：换了链接立刻预热，下次响铃不用等加载
+                    if (val && window.lqWarmSound) window.lqWarmSound(val);
                 });
             };
 
@@ -1169,6 +1171,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                     reader.onload = (e) => {
                         const base64 = e.target.result;
                         settings[settingsKey] = base64;
+                        // v130：上传完立刻预热
+                        if (window.lqWarmSound) window.lqWarmSound(base64);
                         if (urlInput) urlInput.value = '[本地文件: ' + file.name + ']';
                         // 将 preset 切换到 custom（如果当前是 mute 则保持，否则不强制切换）
                         const sel = document.getElementById(presetSelectId);
@@ -3004,6 +3008,20 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
 
     function setupDrag() {
         let isDragging = false, startX, startY, initialLeft, initialTop, hasMoved = false;
+        /* v130：document 上的 touchmove 只在拖动期间挂，
+           平时挂着非 passive 全局 touchmove 会拖慢整页滚动 */
+        const attachDoc = () => {
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('mouseup', dragEnd);
+            document.addEventListener('touchmove', dragMove, { passive: false });
+            document.addEventListener('touchend', dragEnd);
+        };
+        const detachDoc = () => {
+            document.removeEventListener('mousemove', dragMove);
+            document.removeEventListener('mouseup', dragEnd);
+            document.removeEventListener('touchmove', dragMove, { passive: false });
+            document.removeEventListener('touchend', dragEnd);
+        };
         const dragStart = (e) => {
             if (e.target.closest('.btn') || e.target.closest('.progress-wrapper') || e.target.closest('.playlist-popup')) return;
             const event = e.type === 'touchstart' ? e.touches[0] : e;
@@ -3013,6 +3031,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
             initialLeft = rect.left; initialTop = rect.top;
             player.style.transition = 'none';
             playlist.style.transition = 'none';
+            attachDoc();
         };
         const dragMove = (e) => {
             if (!isDragging) return;
@@ -3037,13 +3056,10 @@ playlist.style.top = (rect.top + (player.classList.contains('collapsed') ? 65 : 
             isDragging = false;
             player.style.transition = '';
             playlist.style.transition = '';
+            detachDoc();
         };
         player.addEventListener('mousedown', dragStart);
-        document.addEventListener('mousemove', dragMove);
-        document.addEventListener('mouseup', dragEnd);
         player.addEventListener('touchstart', dragStart, { passive: false });
-        document.addEventListener('touchmove', dragMove, { passive: false });
-        document.addEventListener('touchend', dragEnd);
 
         miniView.addEventListener('click', () => {
             if (!hasMoved && player.classList.contains('collapsed')) {

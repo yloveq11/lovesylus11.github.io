@@ -6,6 +6,8 @@
     const KEY_SIZE     = 'callWindowSize';
     const KEY_PILL_POS = 'callPillPos';
     const BG_LF_KEY    = 'callBgImageData';
+    /* v130：进行中的通话落盘，页面被系统打断后下次启动补记 */
+    const KEY_ONGOING  = 'callOngoingV1';
 
     const S = {
         enabled:         localStorage.getItem(KEY_ENABLED) !== 'false',
@@ -29,6 +31,7 @@
         isPartnerCall:   false,
         startedAt:       null,
         incomingAt:      null,
+        ongoingSaveAt:   0,
     };
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -518,6 +521,21 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
     }
     function fillNm(id) { const e = document.getElementById(id); if (e) e.textContent = getName(); }
 
+    function saveOngoing() {
+        if (!S.startTime) return;
+        S.ongoingSaveAt = Date.now();
+        try {
+            localStorage.setItem(KEY_ONGOING, JSON.stringify({
+                startAt: S.startTime,
+                lastAt: S.ongoingSaveAt,
+                from: S.isPartnerCall ? 'partner' : 'me'
+            }));
+        } catch (e) {}
+    }
+    function clearOngoing() {
+        try { localStorage.removeItem(KEY_ONGOING); } catch (e) {}
+    }
+
     function tick() {
         if (!S.active || !S.startTime) return;
         S.elapsed = Date.now() - S.startTime;
@@ -526,6 +544,8 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
         const b = document.getElementById('call-mini-timer');
         if (a) a.textContent = t;
         if (b) b.textContent = t;
+        /* v130：每 5 秒把通话进度落盘，页面被系统杀掉后能补记 */
+        if (Date.now() - S.ongoingSaveAt > 5000) saveOngoing();
         S.timerRAF = requestAnimationFrame(tick);
     }
 
@@ -573,14 +593,23 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
         }
     }
 
-    function sendCallMsg(dur, startAt, isPartner) {
-        if (dur < 2000) return;
-        sendCallEvent('fa-video', '视频通话已结束', fmt(dur), {
-            startAt: startAt || (Date.now() - dur),
-            endAt: Date.now(),
-            from: isPartner ? 'partner' : 'me',
-            durSec: Math.round(dur / 1000)
-        });
+    function sendCallMsg(dur, startAt, isPartner, interrupted) {
+        /* v130：只要接通就记一条，不再因为短通话丢掉记录 */
+        var st = startAt || (Date.now() - (dur || 0));
+        var safeDur = Math.max(0, Number(dur) || 0);
+        sendCallEvent(
+            'fa-video',
+            interrupted ? '视频通话（后台中断）' : '视频通话已结束',
+            fmt(safeDur),
+            {
+                startAt: st,
+                endAt: st + safeDur,
+                from: isPartner ? 'partner' : 'me',
+                durSec: Math.round(safeDur / 1000),
+                connected: true,
+                interrupted: !!interrupted
+            }
+        );
     }
 
     function startCall(isPartner) {
@@ -628,7 +657,8 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                     startAt: S.startedAt || Date.now(),
                     endAt: Date.now(),
                     from: isPartner ? 'partner' : 'me',
-                    durSec: 0
+                    durSec: 0,
+                    connected: false
                 });
                 if (typeof showNotification === 'function')
                     showNotification(lbl, 'info', 3000);
@@ -637,6 +667,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
             S.connectingTimer = setTimeout(() => {
                 if (!S.active) return;
                 S.startTime = Date.now();
+                saveOngoing();
                 if (conn) conn.classList.remove('visible');
                 if (body) body.style.display = '';
                 tick();
@@ -646,10 +677,15 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
 
     function endCall() {
         if (!S.active) return;
-        const dur = S.elapsed;
-        const startAt = S.startTime || (Date.now() - dur);
+        const connected = !!S.startTime;
+        const endNow = Date.now();
+        /* v130：按真实时间算通话时长，页面在后台时 rAF 停住也不会算成 0 */
+        const dur = connected ? Math.max(0, endNow - S.startTime) : 0;
+        const startAt = S.startTime || S.startedAt || endNow;
         const wasPartnerCall = S.isPartnerCall;
         S.active = false; S.startTime = null;
+        S.elapsed = dur;
+        clearOngoing();
         cancelAnimationFrame(S.timerRAF);
         clearTimeout(S.connectingTimer); clearTimeout(S.incomingTimer);
 
@@ -667,7 +703,18 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
 
         localStorage.setItem(KEY_POS,  JSON.stringify(S.pos));
         localStorage.setItem(KEY_SIZE, JSON.stringify(S.size));
-        sendCallMsg(dur, startAt, wasPartnerCall);
+        if (connected) {
+            sendCallMsg(dur, startAt, wasPartnerCall);
+        } else {
+            /* 还没接通就挂断：也留一条，保证每次拨过都有记录 */
+            sendCallEvent('fa-phone-slash', '通话未接通', null, {
+                startAt: startAt,
+                endAt: endNow,
+                from: wasPartnerCall ? 'partner' : 'me',
+                durSec: 0,
+                connected: false
+            });
+        }
         if (typeof showNotification === 'function' && dur > 1500)
             showNotification(`通话结束 · ${fmt(dur)}`, 'info', 3000);
         else if (typeof showNotification === 'function' && dur <= 1500 && dur > 0)
@@ -702,7 +749,8 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                     startAt: S.incomingAt || Date.now(),
                     endAt: Date.now(),
                     from: 'partner',
-                    durSec: 0
+                    durSec: 0,
+                    connected: false
                 });
             }, rejectDelay);
         } else {
@@ -714,7 +762,8 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                     startAt: S.incomingAt || Date.now(),
                     endAt: Date.now(),
                     from: 'partner',
-                    durSec: 0
+                    durSec: 0,
+                    connected: false
                 });
             }, 22000);
         }
@@ -861,7 +910,8 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                 startAt: S.incomingAt || Date.now(),
                 endAt: Date.now(),
                 from: 'partner',
-                durSec: 0
+                durSec: 0,
+                connected: false
             });
         });
         document.getElementById('call-inc-accept')?.addEventListener('click', () => {
@@ -925,11 +975,34 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
 
     window.callFeature = { startCall, endCall, showIncomingCall, restoreWindow, minimizeWindow };
 
+    /* v130：上次通话如果在后台被打断（页面被系统杀掉），这次启动补一条记录 */
+    function recoverOngoingCall() {
+        let raw = '';
+        try { raw = localStorage.getItem(KEY_ONGOING) || ''; } catch (e) { return; }
+        if (!raw) return;
+        clearOngoing();
+        let o;
+        try { o = JSON.parse(raw); } catch (e) { return; }
+        const startAt = Number(o && o.startAt) || 0;
+        if (!startAt || startAt > Date.now()) return;
+        const lastAt = Math.max(startAt, Math.min(Date.now(), Number(o.lastAt) || startAt));
+        let dur = Math.max(0, lastAt - startAt);
+        if (dur > 24 * 3600 * 1000) dur = 24 * 3600 * 1000;
+        sendCallMsg(dur, startAt, o.from === 'partner', true);
+    }
+
     function init() {
         injectCSS();
         injectHTML();
         bindEvents();
         loadBg();
+        recoverOngoingCall();
+
+        /* 页面被切后台 / 关闭前，把通话进度再落一次盘 */
+        window.addEventListener('pagehide', () => { if (S.active) saveOngoing(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && S.active) saveOngoing();
+        });
 
         const late = () => {
             injectToolbarBtn();

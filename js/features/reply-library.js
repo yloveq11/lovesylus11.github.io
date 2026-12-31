@@ -88,8 +88,9 @@ const ICONS = {
             transition:border-color .15s ease;
             position:relative;overflow:hidden;
             box-shadow:0 1px 2px rgba(45,48,55,.035);
-            content-visibility:auto;
-            contain-intrinsic-size:auto 58px;
+            /* v130：content-visibility 滚动时进出视口会反复量高、补画，反而一顿一顿；
+               改成布局/绘制隔离，卡片绘制不互相拖累，滚动更顺 */
+            contain:layout style paint;
         }
         .rl-card::before {
             content:'';position:absolute;left:0;top:11px;bottom:11px;width:3px;

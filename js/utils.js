@@ -117,6 +117,64 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
         let _currentAudioContext = null;
         let _currentAudio = null;
 
+        /* v130：自定义音效缓存。以前每次 new Audio(url) 都要现加载，
+           发消息后 2-3 秒才响；现在同一个 URL 只建一次，提前把缓冲备好 */
+        const _soundUrlCache = Object.create(null);
+
+        const _soundCacheKey = (u) => {
+            if (u.length <= 200) return u;
+            let h = 5381;
+            for (let i = 0; i < u.length; i++) h = ((h << 5) + h + u.charCodeAt(i)) | 0;
+            return 'h' + (h >>> 0) + '_' + u.length;
+        };
+
+        const soundCacheGet = (url) => {
+            if (!url) return null;
+            const key = _soundCacheKey(url);
+            let a = _soundUrlCache[key];
+            if (!a) {
+                try {
+                    a = new Audio();
+                    a.preload = 'auto';
+                    a.src = url;
+                    try { a.load(); } catch (e) {}
+                    a.addEventListener('ended', () => {
+                        if (_currentAudio === a) _currentAudio = null;
+                    });
+                    _soundUrlCache[key] = a;
+                } catch (e) { return null; }
+            }
+            return a;
+        };
+
+        const lqWarmSound = (url) => {
+            if (!url || typeof url !== 'string') return;
+            const u = url.trim();
+            if (!/^(https?:|data:|blob:)/i.test(u)) return;
+            soundCacheGet(u);
+        };
+        window.lqWarmSound = lqWarmSound;
+
+        const lqWarmAllSounds = () => {
+            try {
+                ['mySendCustomSoundUrl', 'partnerMessageCustomSoundUrl',
+                 'myPokeCustomSoundUrl', 'partnerPokeCustomSoundUrl', 'customSoundUrl'
+                ].forEach((k) => {
+                    const u = settings && settings[k];
+                    if (typeof u === 'string' && u) lqWarmSound(u);
+                });
+                ['mySendSoundPreset', 'partnerMessageSoundPreset', 'myPokeSoundPreset', 'partnerPokeSoundPreset']
+                    .forEach((k) => {
+                        if (settings && settings[k] === 'kakaotalk') lqWarmSound('https://image.uglycat.cc/jl5xf9.mp3');
+                    });
+            } catch (e) {}
+        };
+        window.lqWarmAllSounds = lqWarmAllSounds;
+        try {
+            if (document.readyState === 'complete') setTimeout(lqWarmAllSounds, 1200);
+            else window.addEventListener('load', () => setTimeout(lqWarmAllSounds, 1200));
+        } catch (e) {}
+
         const stopCurrentSound = () => {
             try {
                 if (_currentAudio) {
@@ -180,13 +238,18 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
                 // kakaoTalk 作为"固定预设"，选择它就播放对应音频
                 let resolvedCustomUrl = (presetId === 'kakaotalk') ? KAKAO_TALK_URL : resolvedCustomUrlBase;
 
-                // 自定义 URL：只要填了就直接播放（不区分内置/预设）
+                // 自定义 URL：只要填了就直接播放（复用缓存好的 Audio，点了就响）
                 if (resolvedCustomUrl) {
-                    const audio = new Audio(resolvedCustomUrl);
+                    const cached = soundCacheGet(resolvedCustomUrl);
+                    const audio = cached || new Audio(resolvedCustomUrl);
+                    try { audio.pause(); } catch (e) {}
+                    try { audio.currentTime = 0; } catch (e) {}
                     audio.volume = Math.min(1, Math.max(0, settings.soundVolume || 0.15));
                     _currentAudio = audio;
-                    audio.play().catch(() => {});
-                    audio.addEventListener('ended', () => { _currentAudio = null; });
+                    try {
+                        const pr = audio.play();
+                        if (pr && pr.catch) pr.catch(() => {});
+                    } catch (e) {}
                     return;
                 }
 

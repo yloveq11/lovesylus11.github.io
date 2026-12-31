@@ -1598,6 +1598,8 @@ const addMessage = (message) => {
                 callEndAt: m.endAt || Date.now(),
                 callFrom: m.from || '',
                 callDurSec: (typeof m.durSec === 'number') ? m.durSec : null,
+                callConnected: (typeof m.connected === 'boolean') ? m.connected : null,
+                callInterrupted: !!m.interrupted,
                 favorited: false,
                 note: null,
             });
