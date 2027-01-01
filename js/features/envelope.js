@@ -51,12 +51,17 @@ async function checkEnvelopeStatus() {
     if (changed) {
         saveEnvelopeData();
         if (newReplyLetter) showEnvelopeReplyPopup(newReplyLetter);
+        try { if (typeof window.lqLetterRefresh === 'function') window.lqLetterRefresh(); } catch (e) {}
     }
 }
 
 function showEnvelopeReplyPopup(letter) {
     const existing = document.getElementById('envelope-reply-popup');
     if (existing) existing.remove();
+    const isPro = !!(letter && letter.proactive);
+    const openFn = (typeof window.lqLetterOpenDetail === 'function')
+        ? `lqLetterOpenDetail('inbox','${letter.id}')`
+        : `openEnvelopeAndViewReply('${letter.id}')`;
     const popup = document.createElement('div');
     popup.id = 'envelope-reply-popup';
     popup.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--secondary-bg);border:1px solid var(--border-color);border-radius:20px;padding:18px 20px;z-index:8000;max-width:320px;width:88%;box-shadow:0 8px 32px rgba(0,0,0,0.18);display:flex;flex-direction:column;gap:12px;animation:slideUpNotif 0.4s cubic-bezier(0.22,1,0.36,1);';
@@ -65,13 +70,13 @@ function showEnvelopeReplyPopup(letter) {
         <div style="display:flex;align-items:center;gap:10px;">
             <span style="font-size:26px;">💌</span>
             <div>
-                <div style="font-size:14px;font-weight:700;color:var(--text-primary);">收到了一封回信</div>
-                <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;opacity:0.8;">Ta 给你写了回信，快去看看吧~</div>
+                <div style="font-size:14px;font-weight:700;color:var(--text-primary);">${isPro ? '收到一封来信' : '收到了一封回信'}</div>
+                <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;opacity:0.8;">${isPro ? 'Ta 主动写给你的，快去看看吧~' : 'Ta 给你写了回信，快去看看吧~'}</div>
             </div>
         </div>
         <div style="display:flex;gap:8px;">
             <button onclick="document.getElementById('envelope-reply-popup').remove();" style="flex:1;padding:8px 0;border-radius:12px;border:1px solid var(--border-color);background:var(--primary-bg);color:var(--text-secondary);font-size:13px;cursor:pointer;">稍后查看</button>
-            <button onclick="openEnvelopeAndViewReply('${letter.id}');" style="flex:2;padding:8px 0;border-radius:12px;border:none;background:var(--accent-color);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">立即阅读 ✉</button>
+            <button onclick="${openFn};document.getElementById('envelope-reply-popup')&&document.getElementById('envelope-reply-popup').remove();" style="flex:2;padding:8px 0;border-radius:12px;border:none;background:var(--accent-color);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">立即阅读 ✉</button>
         </div>`;
     document.body.appendChild(popup);
     setTimeout(() => { if (popup.parentNode) popup.remove(); }, 8000);
@@ -127,17 +132,108 @@ window.openEnvelopeAndViewReply = function(replyId) {
     }, 200);
 };
 
+/* v131：字卡库取句子。以前这里只认 customReplies，库是对象格式时会拼出 undefined */
+function letterCardPool() {
+    let src = null;
+    try { if (typeof customReplies !== 'undefined' && customReplies && customReplies.length) src = customReplies; } catch (e) {}
+    if (!src && window._customReplies && window._customReplies.length) src = window._customReplies;
+    if (!Array.isArray(src)) return [];
+    const out = [];
+    for (let i = 0; i < src.length; i++) {
+        const v = src[i];
+        if (typeof v === 'string') { const t = v.trim(); if (t) out.push(t); }
+        else if (v && typeof v.text === 'string' && v.text.trim()) out.push(v.text.trim());
+        else if (v && typeof v.content === 'string' && v.content.trim()) out.push(v.content.trim());
+    }
+    return out;
+}
+
+/* v131：回信抽几句，跟着设置里的上下限（3–50，默认 8–12） */
+function letterLineRange() {
+    const cfg = (typeof settings !== 'undefined' && settings) ? settings : {};
+    let mn = Number(cfg.envLinesMin); if (!isFinite(mn)) mn = 8;
+    let mx = Number(cfg.envLinesMax); if (!isFinite(mx)) mx = 12;
+    mn = Math.max(1, Math.min(50, Math.round(mn)));
+    mx = Math.max(mn, Math.min(50, Math.round(mx)));
+    return [mn, mx];
+}
+
 function generateEnvelopeReplyText() {
-    const sourcePool = [...customReplies];
-    const sentenceCount = Math.floor(Math.random() * (12 - 8 + 1)) + 8;
+    const pool = letterCardPool();
+    const range = letterLineRange();
+    const sentenceCount = Math.floor(Math.random() * (range[1] - range[0] + 1)) + range[0];
+    if (!pool.length) {
+        return '展信安。字卡库里还空着，我先写几句心里话。最近还好吗？要好好吃饭，好好睡觉。想你。';
+    }
     let replyContent = "";
+    let last = "";
     for (let i = 0; i < sentenceCount; i++) {
-        const randomSentence = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+        let s = pool[Math.floor(Math.random() * pool.length)];
+        let guard = 0;
+        while (pool.length > 1 && s === last && guard < 6) { s = pool[Math.floor(Math.random() * pool.length)]; guard++; }
+        last = s;
         const punctuation = Math.random() < 0.2 ? "！" : (Math.random() < 0.2 ? "..." : "。");
-        replyContent += randomSentence + punctuation;
+        replyContent += s + punctuation;
     }
     return replyContent;
 }
+
+/* ===== v131：TA 主动来信 ===== */
+const PRO_KEY = 'q2_letter_proactive_v1';
+
+function proCfg() {
+    const cfg = (typeof settings !== 'undefined' && settings) ? settings : {};
+    let chance = Number(cfg.envProactiveChance); if (!isFinite(chance)) chance = 30;
+    let gapH = Number(cfg.envProactiveGapH); if (!isFinite(gapH) || gapH < 1) gapH = 6;
+    return {
+        on: cfg.envProactive !== false,
+        chance: Math.max(0, Math.min(100, chance)),
+        gapMs: Math.max(1, Math.min(720, gapH)) * 3600 * 1000
+    };
+}
+
+async function maybeProactiveLetter(force) {
+    const c = proCfg();
+    if (!c.on) return null;
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem(PRO_KEY) || '{}') || {}; } catch (e) { st = {}; }
+    const now = Date.now();
+    const last = Number(st.lastAt) || 0;
+    if (!force && now - last < c.gapMs) return null;
+    if (!force) {
+        /* 到点只掷一次；掷不中也重新计时，免得每两分钟反复掷把概率掷成必中 */
+        st.lastAt = now;
+        try { localStorage.setItem(PRO_KEY, JSON.stringify(st)); } catch (e) {}
+        if (Math.random() * 100 >= c.chance) return null;
+    }
+    const letter = {
+        id: 'pro_' + now + '_' + Math.random().toString(36).substr(2, 4),
+        content: generateEnvelopeReplyText(),
+        receivedTime: now,
+        isNew: true,
+        proactive: true
+    };
+    envelopeData.inbox.push(letter);
+    saveEnvelopeData();
+    try { playSound('message'); } catch (e) {}
+    showEnvelopeReplyPopup(letter);
+    return letter;
+}
+
+/* 后台定时：补回信 + 掷主动来信。纯本地，不连任何接口 */
+async function lqLetterTick() {
+    try {
+        await loadEnvelopeData();
+        await checkEnvelopeStatus();
+        const got = await maybeProactiveLetter(false);
+        if (got) {
+            try { if (typeof window.lqLetterRefresh === 'function') window.lqLetterRefresh(); } catch (e) {}
+        }
+    } catch (e) {}
+}
+window.lqLetterTick = lqLetterTick;
+setInterval(lqLetterTick, 120000);
+setTimeout(lqLetterTick, 18000);
 
 
 window.switchEnvTab = function(tab) {
@@ -230,7 +326,8 @@ function renderInboxList() {
             <div class="env-letter-header">
                 <div class="env-letter-header-from">
                     <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
-                    收到 · ${date}
+                    ${letter.proactive ? '主动来信' : '收到'} · ${date}
+                    ${letter.proactive ? '<span style="background:rgba(255,255,255,0.3);color:#fff;font-size:9px;padding:1px 5px;border-radius:6px;margin-left:6px;">TA 主动写给你</span>' : ''}
                     ${isNew ? '<span style="background:rgba(255,255,255,0.3);color:#fff;font-size:9px;padding:1px 5px;border-radius:6px;margin-left:6px;">新</span>' : ''}
                 </div>
                 <div class="env-stamp">

@@ -72,66 +72,68 @@
     };
 }
 
+/* v131：翻旧消息改成一截一截往上面接
+   原来每次先隐藏再整段重绘，翻快了会白一下、像重新进页面；现在只补新露出来的那 20 条 */
+let __lqLastHistLoadAt = 0;
+
 function loadMoreHistory() {
     const historyLoader = document.getElementById('history-loader');
     const container = DOMElements && DOMElements.chatContainer;
-    const currentOldestMsgIndex = messages.length - displayedMessageCount;
 
     if (!container) return;
     if (isLoadingHistory) return;
 
-    if (currentOldestMsgIndex <= 0) {
+    const startIndex = Math.max(0, messages.length - displayedMessageCount);
+    if (startIndex <= 0) {
         if (historyLoader) historyLoader.style.display = 'none';
         return;
     }
 
+    /* 手指还在快速滑的时候别一帧接一帧地拼接，给一点喘息 */
+    const now = Date.now();
+    if (now - __lqLastHistLoadAt < 160) return;
+    __lqLastHistLoadAt = now;
+
     isLoadingHistory = true;
     if (historyLoader) historyLoader.style.display = 'flex';
 
-    const visibleWrappers = Array.from(container.querySelectorAll('.message-wrapper'));
-    const firstVisible = visibleWrappers.find(function(el) {
-        return el.offsetTop + el.offsetHeight >= container.scrollTop;
-    }) || visibleWrappers[0] || null;
+    const newCount = Math.min(messages.length, displayedMessageCount + HISTORY_BATCH_SIZE);
+    const newStart = Math.max(0, messages.length - newCount);
 
-    const anchorId = firstVisible ? firstVisible.dataset.msgId : null;
-    const anchorTop = firstVisible ? firstVisible.getBoundingClientRect().top : 0;
+    /* 找到现在最上面那条真正渲染出来的节点（spacer 后面第一个），把它当作锚点 */
+    const spacer = container.querySelector('div[style*="flex: 1"]');
+    const anchorEl = spacer ? spacer.nextElementSibling : container.firstElementChild;
 
-    const prevVisibility = container.style.visibility;
-    const prevOverflow = container.style.overflow;
-    const prevScrollBehavior = container.style.scrollBehavior;
-    const prevOpacity = container.style.opacity;
-
-    container.style.opacity = '0.015';
-    container.style.visibility = 'hidden';
-    container.style.overflow = 'hidden';
+    const beforeTop = anchorEl ? anchorEl.getBoundingClientRect().top : 0;
+    const prevScrollTop = container.scrollTop;
+    const prevBehavior = container.style.scrollBehavior;
     container.style.scrollBehavior = 'auto';
 
-    setTimeout(() => {
-        displayedMessageCount = Math.min(messages.length, displayedMessageCount + HISTORY_BATCH_SIZE);
-        renderMessages(true);
+    const frag = document.createDocumentFragment();
+    const lastSenderRef = { current: null };
+    for (let i = newStart; i < startIndex; i++) {
+        const prevMsg = i > 0 ? messages[i - 1] : null;
+        const nextMsg = i + 1 < messages.length ? messages[i + 1] : null;
+        frag.appendChild(createMessageFragment(messages[i], prevMsg, nextMsg, lastSenderRef));
+    }
 
-        requestAnimationFrame(() => {
-            if (anchorId) {
-                const newAnchor = container.querySelector('[data-msg-id="' + anchorId + '"]');
-                if (newAnchor) {
-                    const newTop = newAnchor.getBoundingClientRect().top;
-                    container.scrollTop += (newTop - anchorTop);
-                }
-            }
+    if (anchorEl) container.insertBefore(frag, anchorEl);
+    else container.appendChild(frag);
 
-            requestAnimationFrame(() => {
-                container.style.opacity = prevOpacity || '';
-                container.style.visibility = prevVisibility || '';
-                container.style.overflow = prevOverflow || '';
-                container.style.scrollBehavior = prevScrollBehavior || '';
+    displayedMessageCount = newCount;
 
-                if (historyLoader) {
-                    historyLoader.style.display = (messages.length > displayedMessageCount) ? 'flex' : 'none';
-                }
-                isLoadingHistory = false;
-            });
-        });
-    }, 120);
+    if (anchorEl) {
+        const afterTop = anchorEl.getBoundingClientRect().top;
+        container.scrollTop = prevScrollTop + (afterTop - beforeTop);
+    }
+
+    requestAnimationFrame(() => {
+        container.style.scrollBehavior = prevBehavior || '';
+        if (historyLoader) {
+            historyLoader.style.display = (messages.length > displayedMessageCount) ? 'flex' : 'none';
+        }
+        isLoadingHistory = false;
+    });
 }
 
 
@@ -198,6 +200,12 @@ autoSendInterval: 5,
         envReplyChance: 100,
         envReplyMinH: 10,
         envReplyMaxH: 24,
+        /* v131：回信抽句数 + TA 主动来信 */
+        envLinesMin: 8,
+        envLinesMax: 12,
+        envProactive: true,
+        envProactiveChance: 30,
+        envProactiveGapH: 6,
         stealLinesEnabled: true,
         stealLinesChance: 20,
         stealLinesCooldownMin: 20,
@@ -1533,6 +1541,10 @@ const addMessage = (message) => {
     const container = DOMElements.chatContainer;
     const wasEmpty = messages.length === 0;
 
+    /* v131：发消息前先看人在不在底部。翻旧记录时 TA 来消息，不再把页面一把拽下来 */
+    const _nearBottom = wasEmpty || (container.scrollHeight - container.scrollTop - container.clientHeight) < 180;
+    const _forceBottom = wasEmpty || message.sender === 'user' || message.type === 'call-event';
+
     const prevMsg = messages.length > 0 ? messages[messages.length - 1] : null;
     messages.push(message);
     
@@ -1569,9 +1581,11 @@ const addMessage = (message) => {
         container.appendChild(newMsgFragment);
     }
 
-    requestAnimationFrame(() => {
-        container.scrollTop = container.scrollHeight;
-    });
+    if (_nearBottom || _forceBottom) {
+        requestAnimationFrame(() => {
+            container.scrollTop = container.scrollHeight;
+        });
+    }
 
     throttledSaveData();
 
@@ -1954,7 +1968,11 @@ if (!isBatchMode && type === 'normal') {
                     const partnerImg = DOMElements.partner.avatar.querySelector('img');
                     tiAvatar.innerHTML = partnerImg ? `<img src="${partnerImg.src}">` : '<i class="fas fa-user"></i>';
                 }
-                DOMElements.chatContainer.scrollTop = DOMElements.chatContainer.scrollHeight;
+                /* v131：正在翻旧记录就別把人拽回底部，等他自己决定回不回去 */
+                const _tiC = DOMElements.chatContainer;
+                if (_tiC && (_tiC.scrollHeight - _tiC.scrollTop - _tiC.clientHeight) < 180) {
+                    _tiC.scrollTop = _tiC.scrollHeight;
+                }
             }
 
             let changed = false;

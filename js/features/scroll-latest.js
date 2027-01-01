@@ -63,11 +63,35 @@
         try { requestAnimationFrame(update); } catch (e) { update(); }
     }
 
+    /* v131：翻到最上面还接着往下拽时，把手势按住，别让浏览器触发下拉刷新
+       （原来翻记录翻快了，一拽就整页重新进，消息也白翻了） */
+    var pullY = 0, pulling = false;
+    function bindPullGuard() {
+        if (!container || container.__lqPullGuard) return;
+        container.__lqPullGuard = true;
+        container.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches.length === 1) {
+                pullY = e.touches[0].clientY;
+                pulling = container.scrollTop <= 0;
+            }
+        }, { passive: true });
+        container.addEventListener('touchmove', function (e) {
+            if (!pulling || !e.touches || e.touches.length !== 1) return;
+            var dy = e.touches[0].clientY - pullY;
+            if (dy > 6 && container.scrollTop <= 0 && e.cancelable) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        container.addEventListener('touchend', function () { pulling = false; }, { passive: true });
+        container.addEventListener('touchcancel', function () { pulling = false; }, { passive: true });
+    }
+
     function init() {
         ensure();
         if (!container) { setTimeout(init, 700); return; }
         container.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll);
+        bindPullGuard();
         /* 重绘消息后高度会变，补一次检查 */
         try {
             var mo = new MutationObserver(function () { onScroll(); });

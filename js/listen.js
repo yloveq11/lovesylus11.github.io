@@ -36,6 +36,10 @@
         taAct: true,
         cutChance: 8,
         pushChance: 12,
+        /* v131：歌曲点赞 */
+        likes: {},
+        likeChance: 35,
+        taLikeAt: 0,
         songs: [
             { n: '情非得已 (童声版)', a: '群星', id: '33894312', pic: '' }
         ]
@@ -92,6 +96,9 @@
     if (typeof LS.taAct !== 'boolean') LS.taAct = true;
     LS.cutChance = Math.max(0, Math.min(100, Math.round(Number(LS.cutChance) || 0)));
     LS.pushChance = Math.max(0, Math.min(100, Math.round(Number(LS.pushChance) || 0)));
+    /* v131：点赞 */
+    if (!LS.likes || typeof LS.likes !== 'object' || Array.isArray(LS.likes)) LS.likes = {};
+    LS.likeChance = Math.max(0, Math.min(100, Math.round(Number(LS.likeChance) || 0)));
 
     var ACCT = readJSON(AKEY, null);
     if (!ACCT || typeof ACCT !== 'object') ACCT = {};
@@ -163,6 +170,9 @@
     var elInvTime = byId('lqLsInvTime');
     var elInvBar = byId('lqLsInvBar');
     var elModeBox = byId('lqLsModeBox');
+    var elLike = byId('lqLsLike');
+    var elLikeTxt = byId('lqLsLikeTxt');
+    var elLikeTa = byId('lqLsLikeTa');
 
     var elLyr = byId('lqLsLyric');
     var elLyrBody = byId('lqLsLyrBody');
@@ -195,6 +205,80 @@
     function song() {
         return LS.songs[LS.idx] || LS.songs[0] || { n: '还没开始', a: '', id: '' };
     }
+
+    /* v131：点赞 —— 按歌曲存，我和 TA 各一颗心，只记「喜欢过」这个事实 */
+    function likeKey(s) {
+        s = s || {};
+        var k = String(s.id || '').trim();
+        if (k) return 'id:' + k;
+        var n = String(s.n || '').trim();
+        return n ? ('nm:' + n + '|' + String(s.a || '').trim()) : '';
+    }
+    function likeMap() {
+        if (!LS.likes || typeof LS.likes !== 'object' || Array.isArray(LS.likes)) LS.likes = {};
+        return LS.likes;
+    }
+    function likeOf(s) {
+        var k = likeKey(s);
+        var v = k ? likeMap()[k] : null;
+        return (v && typeof v === 'object') ? v : {};
+    }
+    function setLike(s, who, on) {
+        var k = likeKey(s);
+        if (!k) return;
+        var m = likeMap();
+        var v = m[k];
+        if (!v || typeof v !== 'object') v = m[k] = {};
+        if (on) v[who] = Date.now(); else delete v[who];
+        if (s && s.n) v.n = s.n;
+        if (s && s.a) v.a = s.a;
+        v.at = Date.now();
+        if (!v.me && !v.ta) {
+            delete m[k];
+        } else {
+            /* 只留最近 300 条，别把本地存撑爆 */
+            var ks = Object.keys(m);
+            if (ks.length > 300) {
+                ks.sort(function (a, b) { return (Number(m[b].at) || 0) - (Number(m[a].at) || 0); });
+                for (var i = 300; i < ks.length; i++) delete m[ks[i]];
+            }
+        }
+        save();
+    }
+    function taLikedSongs(limit) {
+        var m = likeMap(), out = [];
+        for (var k in m) {
+            if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
+            var v = m[k];
+            if (v && typeof v === 'object' && v.ta) out.push({ k: k, n: v.n || '未命名', a: v.a || '', at: Number(v.at) || 0 });
+        }
+        out.sort(function (a, b) { return b.at - a.at; });
+        return out.slice(0, limit || 8);
+    }
+    function paintLike() {
+        if (!elLike) return;
+        var s = song() || {};
+        var v = likeOf(s);
+        var mine = !!v.me, theirs = !!v.ta;
+        elLike.classList.toggle('on', mine);
+        var label = mine ? '已喜欢' : '喜欢';
+        if (elLikeTxt && elLikeTxt.textContent !== label) elLikeTxt.textContent = label;
+        if (elLikeTa) {
+            var nm = esc(partnerName());
+            var html = theirs
+                ? (mine ? '♥ 你们都喜欢这首' : ('♥ <b>' + nm + '</b> 也喜欢这首'))
+                : '';
+            if (elLikeTa.innerHTML !== html) elLikeTa.innerHTML = html;
+        }
+    }
+    if (elLike) elLike.addEventListener('click', function () {
+        var s = song();
+        if (!s) return;
+        var on = !likeOf(s).me;
+        setLike(s, 'me', on);
+        paintLike();
+        toast(on ? ('已喜欢《' + (s.n || '这首') + '》，记下来了') : '取消喜欢了');
+    });
     function partnerName() {
         var el = byId('partner-name');
         var n = el ? String(el.textContent || '').trim() : '';
@@ -302,6 +386,7 @@
         }
         if (elDur) elDur.textContent = dur ? fmt(dur) : (s.dt ? fmt(Math.round(s.dt / 1000)) : '--:--');
         if (elInvName) elInvName.textContent = partnerName();
+        paintLike();
 
         if (elLyrTitle) elLyrTitle.textContent = s.n || '还没开始';
         if (elLyrSub) elLyrSub.textContent = s.a || '网易云音乐';
@@ -1267,8 +1352,12 @@
         var h = '';
         for (var i = 0; i < n; i++) {
             var s = LS.songs[i];
+            var lv = likeOf(s);
+            var mk = (lv.ta ? '<span class="lk ta" title="' + esc(partnerName()) + ' 喜欢">♥</span>' : '')
+                + (lv.me ? '<span class="lk me" title="我喜欢">♥</span>' : '');
             h += '<div class="lq-ls-song' + (i === LS.idx ? ' on' : '') + '" data-i="' + i + '">'
                 + '<span class="nm">' + (i + 1) + '. ' + esc(s.n || '未命名') + '</span>'
+                + mk
                 + '<span class="ar">' + esc(s.a || '') + '</span>'
                 + '<button class="rm" data-rm="' + i + '" type="button" aria-label="移除">×</button></div>';
         }
@@ -1519,6 +1608,18 @@
             + '<div class="lq-ls-field"><label>切歌概率</label><input type="range" min="0" max="100" step="5" id="lqLsCutChance" value="' + (LS.cutChance || 0) + '"><span id="lqLsCutChanceV" class="lq-ls-rangeval">' + (LS.cutChance || 0) + '%</span></div>'
             + '<div class="lq-ls-field"><label>推歌概率</label><input type="range" min="0" max="100" step="5" id="lqLsPushChance" value="' + (LS.pushChance || 0) + '"><span id="lqLsPushChanceV" class="lq-ls-rangeval">' + (LS.pushChance || 0) + '%</span></div>'
             + '<p class="lq-ls-priv">开启后，' + esc(name) + ' 偶尔会切到别的歌，或把一首歌推给你，每次动作都会有小提示。概率越高动作越勤。</p>'
+            + '<div class="lq-ls-field"><label>点赞概率</label><input type="range" min="0" max="100" step="5" id="lqLsLikeChance" value="' + (LS.likeChance || 0) + '"><span id="lqLsLikeChanceV" class="lq-ls-rangeval">' + (LS.likeChance || 0) + '%</span></div>'
+            + '<p class="lq-ls-priv">你们一起听的时候，' + esc(name) + ' 听到喜欢的歌会点个心。两次点赞至少隔 5 分钟，不会刷屏。</p>'
+            + '<div class="lq-ls-h">' + esc(name) + ' 喜欢的歌</div>'
+            + (function () {
+                var arr = taLikedSongs(8);
+                if (!arr.length) return '<p class="lq-ls-priv">还没有。等你们一起听的时候，TA 点了心就会出现在这里。</p>';
+                var hh = '';
+                for (var i = 0; i < arr.length; i++) {
+                    hh += '<div class="lq-ls-liked"><i>♥</i><b>' + esc(arr[i].n) + '</b><span>' + esc(arr[i].a) + '</span></div>';
+                }
+                return hh;
+            })()
             + '<div class="lq-ls-h">邀请弹窗停留时间</div>'
             + '<div class="lq-ls-seg" id="lqLsSegInv">'
             + '<button type="button" data-sec="30" class="' + (LS.inviteSec !== 60 ? 'on' : '') + '">30 秒</button>'
@@ -1613,6 +1714,13 @@
         if (pc) pc.addEventListener('input', function () {
             LS.pushChance = Math.max(0, Math.min(100, parseInt(pc.value, 10) || 0));
             if (pcv) pcv.textContent = LS.pushChance + '%';
+            save();
+        });
+        var lc = byId('lqLsLikeChance');
+        var lcv = byId('lqLsLikeChanceV');
+        if (lc) lc.addEventListener('input', function () {
+            LS.likeChance = Math.max(0, Math.min(100, parseInt(lc.value, 10) || 0));
+            if (lcv) lcv.textContent = LS.likeChance + '%';
             save();
         });
 
@@ -1971,6 +2079,31 @@
         }
     }, 45000);
 
+    /* v131：TA 听到喜欢的歌会点赞，低概率 + 5 分钟冷却 */
+    var taLikeAt = Number(LS.taLikeAt) || 0;
+    function taMaybeLike() {
+        try {
+            if (!LS.taAct || !LS.together || !playing) return;
+            var p = Math.max(0, Math.min(100, Number(LS.likeChance) || 0));
+            if (p <= 0) return;
+            var s = song();
+            if (!s || !s.n) return;
+            if (likeOf(s).ta) return;
+            if (Date.now() - taLikeAt < 300000) return;
+            if (Math.random() * 100 >= p) return;
+            taLikeAt = Date.now();
+            LS.taLikeAt = taLikeAt;
+            setLike(s, 'ta', true);
+            paintLike();
+            var both = !!likeOf(s).me;
+            toast(both
+                ? (partnerName() + ' 也喜欢《' + (s.n || '这首') + '》，跟你想的一样')
+                : (partnerName() + ' 喜欢了《' + (s.n || '这首') + '》'));
+        } catch (e) {}
+    }
+    setInterval(taMaybeLike, 40000);
+    try { setTimeout(taMaybeLike, 12000); } catch (e) {}
+
     /* 给调试和外部调用留一个口子 */
     window.__lqListen = {
         state: function () {
@@ -1981,9 +2114,23 @@
                 idx: LS.idx,
                 song: song().n,
                 logged: isLogged(),
-                songs: LS.songs.length
+                songs: LS.songs.length,
+                likeChance: LS.likeChance,
+                liked: likeOf(song()),
+                taLiked: taLikedSongs(50),
+                likes: likeMap()
             };
         },
+        like: function (who) {
+            var s = song();
+            if (!s) return null;
+            who = (who === 'ta') ? 'ta' : 'me';
+            var on = !likeOf(s)[who];
+            setLike(s, who, on);
+            paintLike();
+            return likeOf(s);
+        },
+        taLike: function () { taMaybeLike(); return likeOf(song()); },
         open: openListen,
         close: closeListen,
         together: function (on) { if (on) acceptTogether(true); else endTogether(); },

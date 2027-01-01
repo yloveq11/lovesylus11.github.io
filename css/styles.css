@@ -570,6 +570,8 @@
             max-width: 100vw;
             overflow-x: hidden !important;
             overscroll-behavior-x: none;
+            /* v131：往下拉别触发浏览器的下拉刷新，翻聊天记录时手一滑整页重进就是这个 */
+            overscroll-behavior-y: none;
             margin: 0;
             padding: 0;
         }
@@ -936,6 +938,8 @@
             box-sizing: border-box;
             will-change: scroll-position;
             -webkit-overflow-scrolling: touch;
+            /* v131：翻到顶再往下拽，手势留在聊天里，不传给浏览器 */
+            overscroll-behavior-y: contain;
         }
         .chat-container::-webkit-scrollbar {
             display: none;
