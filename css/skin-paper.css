@@ -110,8 +110,10 @@ body{
 
 /* ---------- 顶部：‹   名字   ⋯ ---------- */
 .header{
-  height: 52px !important;
-  padding: 0 !important;
+  /* v132：顶栏整体下移一个安全高度（挖孔屏不再挡住联系人名字），内容高度仍是 52px */
+  height: calc(52px + var(--lq-safe-top, 0px)) !important;
+  padding: var(--lq-safe-top, 0px) 0 0 !important;
+  box-sizing: border-box !important;
   border-bottom: 1px solid var(--border-color) !important;
   box-shadow: none !important;
   background-color: var(--secondary-bg) !important;
@@ -729,6 +731,7 @@ html[data-theme="dark"] .lq2-lb{ color: #f2f2f7; }
 /* 问卷内容多、键盘又弹起来时让表单自己滚，输入框不被遮住 */
 #lq2SvMask .lq-form{
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;

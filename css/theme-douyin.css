@@ -1,0 +1,519 @@
+/* ============================================================
+   loveq · 主题皮肤：抖音风（抖音聊天 / 消息页）
+   只作用于 html[data-lq-skin="douyin"]，切回其它主题即完全失效。
+   另含「主题美化」App 里该主题的预览卡样式（.lq-th-prev.is-douyin）。
+   ============================================================ */
+
+/* ---------------- 主题变量 ---------------- */
+html[data-lq-skin="douyin"] {
+  --primary-bg: #f1f2f4 !important;
+  --primary-bg-rgb: 241, 242, 244 !important;
+  --secondary-bg: #ffffff !important;
+  --secondary-bg-rgb: 255, 255, 255 !important;
+  --text-primary: #161823 !important;
+  --text-secondary: #8c8d92 !important;
+  --border-color: rgba(22, 24, 35, 0.08) !important;
+  --message-sent-bg: #4c8df6 !important;
+  --message-sent-text: #ffffff !important;
+  --message-received-bg: #ffffff !important;
+  --message-received-text: #161823 !important;
+  --header-bg: #f6f6f8 !important;
+  --input-area-bg: #f1f2f4 !important;
+  --send-btn-bg: #4c8df6 !important;
+  --accent-color: #4c8df6 !important;
+  --accent-color-dark: #4c8df6 !important;
+  --accent-color-rgb: 76, 141, 246 !important;
+  --toolbar-btn-bg: transparent !important;
+  --toolbar-btn-color: #161823 !important;
+  --shadow: none !important;
+  --radius: 18px !important;
+  --in-chat-avatar-size: 38px !important;
+  --font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif !important;
+  --message-font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif !important;
+  --message-font-weight: 400 !important;
+  color-scheme: light;
+}
+
+/* 聊天页底色：干净的浅灰，用户自定义的聊天背景照片透出来 */
+html[data-lq-skin="douyin"] body::before {
+  background-color: #f1f2f4;
+  background-image: var(--chat-bg-image, linear-gradient(180deg, #f4f5f7 0%, #eff0f3 100%));
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* ---------------- 顶栏：干净的浅灰白 ---------------- */
+html[data-lq-skin="douyin"] .header {
+  height: calc(56px + var(--lq-safe-top, 0px)) !important;
+  background-color: #f6f6f8 !important;
+  opacity: 1 !important;
+  border-bottom: 0.5px solid rgba(22, 24, 35, 0.07) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="douyin"] .header .username,
+html[data-lq-skin="douyin"] .header #partner-name {
+  display: block !important;
+  color: #161823 !important;
+  font-weight: 800 !important;
+  font-size: 17px !important;
+  letter-spacing: 0 !important;
+}
+html[data-lq-skin="douyin"] .header .status {
+  color: #8c8d92 !important;
+  font-size: 10.5px !important;
+}
+html[data-lq-skin="douyin"] .lq2-hdr-btn {
+  color: #161823 !important;
+}
+html[data-lq-skin="douyin"] .lq2-hdr-btn svg {
+  width: 25px;
+  height: 25px;
+}
+html[data-lq-skin="douyin"] .header .action-btn {
+  color: #161823 !important;
+}
+
+/* ---------------- 气泡：左白右蓝，大圆角 ---------------- */
+html[data-lq-skin="douyin"] .message {
+  padding: 10px 14px !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  line-height: 1.48 !important;
+  letter-spacing: 0 !important;
+  font-family: var(--message-font-family) !important;
+  font-weight: 400 !important;
+}
+html[data-lq-skin="douyin"] .message-sent,
+html[data-lq-skin="douyin"] .message.message-sent {
+  background: #4c8df6 !important;
+  background-color: #4c8df6 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+html[data-lq-skin="douyin"] .message-received,
+html[data-lq-skin="douyin"] .message.message-received {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #161823 !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 4px rgba(22, 24, 35, 0.05) !important;
+}
+/* 纯图片 / 表情包：不要底色，只留图本身 */
+html[data-lq-skin="douyin"] .message.message-image-bubble-none,
+html[data-lq-skin="douyin"] .message.message-image-bubble-none.message-sent,
+html[data-lq-skin="douyin"] .message.message-image-bubble-none.message-received {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+html[data-lq-skin="douyin"] .message.message-image-bubble-none::before,
+html[data-lq-skin="douyin"] .message.message-image-bubble-none::after {
+  display: none !important;
+}
+html[data-lq-skin="douyin"] .message-meta,
+html[data-lq-skin="douyin"] .timestamp,
+html[data-lq-skin="douyin"] .read-receipt {
+  color: #9a9ba1 !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+html[data-lq-skin="douyin"] .read-receipt.read {
+  color: #4c8df6 !important;
+}
+/* 头像：圆 */
+html[data-lq-skin="douyin"] .message-avatar,
+html[data-lq-skin="douyin"] .message-avatar img {
+  border-radius: 50% !important;
+}
+html[data-lq-skin="douyin"] .message-avatar {
+  overflow: hidden;
+}
+html[data-lq-skin="douyin"] .lq-voice-avatar,
+html[data-lq-skin="douyin"] .lq-mcard-avatar,
+html[data-lq-skin="douyin"] .lq-voice-avatar img,
+html[data-lq-skin="douyin"] .lq-mcard-avatar img {
+  border-radius: 50% !important;
+}
+
+/* 通话记录气泡：白卡片 */
+html[data-lq-skin="douyin"] .call-event-pill {
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(22, 24, 35, 0.05) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #161823 !important;
+}
+html[data-lq-skin="douyin"] .call-event-badge {
+  background: rgba(76, 141, 246, 0.12) !important;
+  color: #4c8df6 !important;
+}
+html[data-lq-skin="douyin"] .call-event-pill--rejected .call-event-badge {
+  background: rgba(254, 44, 85, 0.10) !important;
+  color: #fe2c55 !important;
+}
+
+/* 语音气泡跟着主题走 */
+html[data-lq-skin="douyin"] .lq-voice-row.is-me .lq-voice-bubble {
+  background: #4c8df6 !important;
+  color: #ffffff !important;
+}
+html[data-lq-skin="douyin"] .lq-voice-row.is-them .lq-voice-bubble {
+  background: #ffffff !important;
+  color: #161823 !important;
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(22, 24, 35, 0.05) !important;
+}
+
+/* 问卷卡片 */
+html[data-lq-skin="douyin"] .lq-survey {
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(22, 24, 35, 0.05) !important;
+}
+
+/* ---------------- 输入区：白底圆角胶囊 + 黑色线框图标 ---------------- */
+html[data-lq-skin="douyin"] .input-area-wrapper {
+  background: #f1f2f4 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html[data-lq-skin="douyin"] .input-area {
+  background: #ffffff !important;
+  border-top: none !important;
+  border-radius: 24px !important;
+  margin: 6px 10px 8px !important;
+  padding: 5px 8px !important;
+  gap: 4px !important;
+  box-shadow: 0 1px 5px rgba(22, 24, 35, 0.07), 0 0 0 0.5px rgba(22, 24, 35, 0.05) !important;
+}
+html[data-lq-skin="douyin"] .input-area .message-input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 20px !important;
+  min-height: 40px !important;
+  max-height: 108px !important;
+  padding: 9px 4px !important;
+  font-size: 15px !important;
+  color: #161823 !important;
+  box-shadow: none !important;
+  font-family: var(--font-family) !important;
+}
+html[data-lq-skin="douyin"] .input-area .message-input:focus {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-lq-skin="douyin"] .input-area .message-input::placeholder {
+  color: #9a9ba1;
+}
+html[data-lq-skin="douyin"] #lq2Mic {
+  border: none !important;
+  background: transparent !important;
+  color: #161823 !important;
+  box-shadow: none !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 0 3px 2px !important;
+}
+html[data-lq-skin="douyin"] #lq2Mic svg {
+  width: 23px;
+  height: 23px;
+}
+html[data-lq-skin="douyin"] #lq2Mic.on {
+  border: 1.5px solid #4c8df6 !important;
+  color: #4c8df6 !important;
+  background: rgba(76, 141, 246, 0.10) !important;
+}
+html[data-lq-skin="douyin"] .input-area #lq-survey-btn {
+  background: transparent !important;
+  color: #161823 !important;
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 18px !important;
+  margin: 0 0 3px 0 !important;
+  border-radius: 50% !important;
+  flex: 0 0 auto;
+}
+html[data-lq-skin="douyin"] .input-area .combo-btn {
+  color: #161823 !important;
+  font-size: 21px !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin-bottom: 3px !important;
+}
+html[data-lq-skin="douyin"] #lq2Plus {
+  color: #161823 !important;
+  margin-bottom: 3px !important;
+}
+html[data-lq-skin="douyin"] #lq2Plus svg {
+  width: 26px;
+  height: 26px;
+}
+html[data-lq-skin="douyin"] .input-area .send-btn {
+  background: #4c8df6 !important;
+  background-color: #4c8df6 !important;
+  color: #ffffff !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin-bottom: 3px !important;
+  box-shadow: 0 2px 8px rgba(76, 141, 246, 0.35) !important;
+}
+html[data-lq-skin="douyin"] .batch-preview,
+html[data-lq-skin="douyin"] #reply-preview-container > div {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="douyin"] .lq2-menu,
+html[data-lq-skin="douyin"] .lq2-plus {
+  background: #ffffff !important;
+  border: 1px solid rgba(22, 24, 35, 0.06) !important;
+  box-shadow: 0 16px 42px rgba(22, 24, 35, 0.16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="douyin"] .lq2-mask {
+  background: rgba(22, 24, 35, 0.36) !important;
+}
+
+/* ---------------- 主页：抖音消息页风白底 + 渐变环圆图标 ---------------- */
+html[data-lq-skin="douyin"] #loveq-desk-layer {
+  background: #ffffff !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer:not([data-wall="custom"]) .lq-phone {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f7f9 100%) !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-phone::after {
+  display: none !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-statusbar {
+  color: #161823 !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer button.lq-full {
+  color: #161823 !important;
+  opacity: 0.55;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer:not([data-wall="custom"]) .lq-app {
+  color: #161823 !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer:not([data-wall="custom"]) .lq-label {
+  color: #161823 !important;
+  text-shadow: none !important;
+  font-weight: 500 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0 !important;
+}
+
+/* 图标：白底圆片 + 彩色圆环（像抖音头像环） */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-tile,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="frost"] .lq-tile,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="custom"] .lq-tile,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="frost"] .lq-dock .lq-tile,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="custom"] .lq-dock .lq-tile {
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px var(--dyc, #4c8df6), 0 5px 14px rgba(22, 24, 35, 0.10) !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-dock .lq-tile {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--dyc, #4c8df6), 0 3px 8px rgba(22, 24, 35, 0.10) !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-tile svg,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="frost"] .lq-tile svg,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="custom"] .lq-tile svg {
+  stroke: var(--dyc, #4c8df6) !important;
+  stroke-width: 2 !important;
+  filter: none !important;
+}
+
+/* 每个 App 的环 / 图标颜色 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="chat"] { --dyc: #4c8df6; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="cards"] { --dyc: #ff8a00; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="date"] { --dyc: #fe2c55; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="call"] { --dyc: #16b364; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="group"] { --dyc: #4c8df6; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="tarot"] { --dyc: #7b61ff; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="mood"] { --dyc: #ff5c93; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="moments"] { --dyc: #ff8a00; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="notice"] { --dyc: #00b8c8; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="sessions"] { --dyc: #4c8df6; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="theme"] { --dyc: #7b61ff; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="settings"] { --dyc: #161823; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="skin"] { --dyc: #fe2c55; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="widget"] { --dyc: #00b8c8; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="listen"] { --dyc: #4c8df6; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="survey"] { --dyc: #ff8a00; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="letter"] { --dyc: #00b8c8; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="checkin"] { --dyc: #ff5c93; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="period"] { --dyc: #fe2c55; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="stats"] { --dyc: #161823; }
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-app[data-lq="fav"] { --dyc: #f5b400; }
+
+/* 底部栏：白卡片 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-dock,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="frost"] .lq-dock,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="custom"] .lq-dock {
+  background: #ffffff !important;
+  border: 1px solid #eef0f3 !important;
+  box-shadow: 0 8px 26px rgba(22, 24, 35, 0.10) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 30px !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-badge {
+  background: #fe2c55 !important;
+  box-shadow: 0 2px 6px rgba(254, 44, 85, 0.35) !important;
+}
+
+/* 分页点 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-pill {
+  background: #ffffff !important;
+  border: 1px solid #eceef2 !important;
+  box-shadow: 0 3px 10px rgba(22, 24, 35, 0.06) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-dot {
+  background: rgba(22, 24, 35, 0.16) !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-dot.on {
+  background: #4c8df6 !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-dots-add {
+  color: #8c8d92 !important;
+}
+
+/* 空位提示 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-slot,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="frost"] .lq-slot,
+html[data-lq-skin="douyin"] #loveq-desk-layer[data-wall="custom"] .lq-slot {
+  border: 1.5px dashed #dfe2e8 !important;
+  background: #ffffff !important;
+  color: #8c8d92 !important;
+}
+
+/* 小组件：白卡片 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-wg {
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  box-shadow: 0 4px 18px rgba(22, 24, 35, 0.07), 0 0 0 1px rgba(22, 24, 35, 0.04) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-frostcard {
+  background: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(22, 24, 35, 0.07), 0 0 0 1px rgba(22, 24, 35, 0.04) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 提示条 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-toast {
+  background: rgba(22, 24, 35, 0.86) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+/* 弹层 / 装扮面板：白底大圆角 */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-sheet {
+  background: #ffffff !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-grip {
+  background: rgba(22, 24, 35, 0.16) !important;
+}
+
+/* ---------------- App 页 ---------------- */
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-appview {
+  background: #f6f7f9 !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-av-bar {
+  background: #f6f7f9 !important;
+  border-bottom: 0.5px solid rgba(22, 24, 35, 0.06) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-av-title {
+  color: #161823 !important;
+  font-weight: 800 !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-av-back,
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-av-act,
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-av-floatback {
+  background: #ffffff !important;
+  color: #161823 !important;
+  box-shadow: 0 2px 8px rgba(22, 24, 35, 0.08) !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-appview .modal.lq-in-app,
+html[data-lq-skin="douyin"] #loveq-desk-layer .lq-appview .modal.lq-in-app .modal-content {
+  background: #f6f7f9 !important;
+}
+html[data-lq-skin="douyin"] #loveq-desk-layer .cl-row,
+html[data-lq-skin="douyin"] #loveq-desk-layer .cl-sbox,
+html[data-lq-skin="douyin"] #loveq-desk-layer .dt-row,
+html[data-lq-skin="douyin"] #loveq-desk-layer .dt-form,
+html[data-lq-skin="douyin"] #loveq-desk-layer .gp-row,
+html[data-lq-skin="douyin"] #loveq-desk-layer .gp-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(22, 24, 35, 0.05) !important;
+  box-shadow: 0 3px 14px rgba(22, 24, 35, 0.04) !important;
+}
+
+/* 弹窗 */
+html[data-lq-skin="douyin"] .modal .modal-content {
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  border: none !important;
+  box-shadow: 0 18px 50px rgba(22, 24, 35, 0.18) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ============================================================
+   主题美化 App 的「抖音风」预览卡
+   ============================================================ */
+#loveq-desk-layer .lq-th-prev.is-douyin {
+  background: linear-gradient(160deg, #eceef2, #e2e5ea);
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .lq-th-mini {
+  background: #f1f2f4;
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .m-top {
+  background: #f6f6f8;
+  border-bottom: 0.5px solid rgba(22, 24, 35, 0.06);
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .m-top::after {
+  background: rgba(22, 24, 35, 0.75);
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .m-b1 {
+  background: #ffffff;
+  box-shadow: 0 0.5px 1.5px rgba(22, 24, 35, 0.10);
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .m-b2 {
+  background: #4c8df6;
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .m-b3 {
+  background: #ffffff;
+  box-shadow: 0 0.5px 1.5px rgba(22, 24, 35, 0.10);
+}
+#loveq-desk-layer .lq-th-prev.is-douyin .m-in {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 0.5px rgba(22, 24, 35, 0.08);
+}

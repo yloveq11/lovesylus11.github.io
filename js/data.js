@@ -182,36 +182,68 @@
         return (b / 1048576).toFixed(2) + ' MB';
     }
 
+    /* v132：容量不再写死 5MB（那会让用量条永远爆红）。
+       优先用浏览器/WebView 的真实配额，拿不到时按 2GB 兜底；
+       用量条只在真的接近上限（>90%）才变橙，正常都是主题色。 */
+    var dmCapCache = 0;
+    function dmGetCapacity(cb) {
+        if (dmCapCache) { cb(dmCapCache); return; }
+        var FALLBACK = 2 * 1024 * 1024 * 1024;
+        var done = function (q) {
+            if (!q || q < FALLBACK) q = FALLBACK;
+            dmCapCache = q;
+            cb(q);
+        };
+        try {
+            if (navigator.storage && navigator.storage.estimate) {
+                navigator.storage.estimate().then(function (est) {
+                    done(est && est.quota ? est.quota : 0);
+                }).catch(function () { done(0); });
+            } else { done(0); }
+        } catch (e) { done(0); }
+    }
+    function dmFmtCap(b) {
+        if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' GB';
+        return (b / 1048576).toFixed(0) + ' MB';
+    }
+
     function applyStats(total, msgs, cfg, media) {
-        var pct = Math.min(100, total / (5 * 1024 * 1024) * 100);
         var g = function (id) { return document.getElementById(id); };
-        var bar = g('dm-storage-bar');
-        if (bar) {
-            bar.style.width = pct.toFixed(1) + '%';
-            bar.style.background = pct > 80
-                ? 'linear-gradient(90deg,#FF3B30,#CC0000)'
-                : pct > 50
-                ? 'linear-gradient(90deg,#FF9F0A,#E07000)'
-                : 'linear-gradient(90deg,var(--accent-color),rgba(var(--accent-color-rgb),0.6))';
-        }
-        if (g('dm-storage-total')) g('dm-storage-total').textContent = fmt(total) + ' / ~5 MB';
         if (g('dm-stat-msgs'))     g('dm-stat-msgs').textContent     = fmt(msgs);
         if (g('dm-stat-settings')) g('dm-stat-settings').textContent = fmt(cfg);
         if (g('dm-stat-media'))    g('dm-stat-media').textContent    = fmt(media);
+        dmGetCapacity(function (cap) {
+            var pct = Math.max(0, Math.min(100, total / cap * 100));
+            var bar = g('dm-storage-bar');
+            if (bar) {
+                bar.style.width = Math.max(total > 0 ? 2 : 0, pct).toFixed(1) + '%';
+                bar.style.background = pct > 90
+                    ? 'linear-gradient(90deg,#FF9F0A,#E07000)'
+                    : 'linear-gradient(90deg,var(--accent-color),rgba(var(--accent-color-rgb),0.6))';
+            }
+            if (g('dm-storage-total')) {
+                g('dm-storage-total').textContent = fmt(total) + ' / ' + dmFmtCap(cap) + ' (' + pct.toFixed(1) + '%)';
+            }
+        });
     }
 
     function updateStats() {
         var total = 0, msgs = 0, cfg = 0, media = 0;
+        var scanLS = function () {
+            try {
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i) || '';
+                    var v = localStorage.getItem(k) || '';
+                    var bytes = (k.length + v.length) * 2;
+                    total += bytes;
+                    if (/messages|msgs|session/i.test(k)) msgs += bytes;
+                    else if (v.startsWith('data:image') || v.startsWith('data:video')) media += bytes;
+                    else cfg += bytes;
+                }
+            } catch (e) {}
+        };
         var processLS = function () {
-            for (var i = 0; i < localStorage.length; i++) {
-                var k = localStorage.key(i) || '';
-                var v = localStorage.getItem(k) || '';
-                var bytes = (k.length + v.length) * 2;
-                total += bytes;
-                if (/messages|msgs|session/i.test(k)) msgs += bytes;
-                else if (v.startsWith('data:image') || v.startsWith('data:video')) media += bytes;
-                else cfg += bytes;
-            }
+            scanLS();
             applyStats(total, msgs, cfg, media);
         };
         try {
@@ -231,12 +263,14 @@
                             else if (/avatar|image|photo|bg|background|wallpaper/i.test(r.k)) media += r.b;
                             else cfg += r.b;
                         });
+                        scanLS();
                         applyStats(total, msgs, cfg, media);
                     }).catch(processLS);
                 }).catch(processLS);
             } else { processLS(); }
         } catch (e) { processLS(); }
     }
+    window.dmUpdateStorageBar = updateStats;
 
     function syncToggles() {
         var n = document.getElementById('notif-permission-toggle');
@@ -245,9 +279,11 @@
                         && Notification.permission === 'granted';
     }
 
+    var dmOvPrev = '';
     function openDrawer(drawerId) {
         var drawer = document.getElementById(drawerId);
         if (!drawer) return;
+        dmOvPrev = document.body.style.overflow;
         drawer.classList.add('open');
         document.body.style.overflow = 'hidden';
     }
@@ -255,8 +291,13 @@
         var drawer = document.getElementById(drawerId);
         if (!drawer) return;
         drawer.classList.remove('open');
-        document.body.style.overflow = '';
+        document.body.style.overflow = dmOvPrev || '';
+        dmOvPrev = '';
     }
+    window.dmCloseDrawers = function () {
+        var ds = document.querySelectorAll('.dm-action-drawer.open');
+        for (var i = 0; i < ds.length; i++) closeDrawer(ds[i].id);
+    };
 
     function bindAll(mc) {
         var closeBtn = mc.querySelector('#close-data');
@@ -461,55 +502,9 @@
 })();
 
 function updateStorageUsageBar() {
-    var bar   = document.getElementById('dm-storage-bar')   || document.getElementById('storage-usage-fill');
-    var text  = document.getElementById('dm-storage-total') || document.getElementById('storage-usage-text');
-    if (!bar && !text) return;
-
-    try {
-        if (window.localforage && window.APP_PREFIX) {
-            localforage.keys().then(function(keys) {
-                var promises = keys.map(function(k) {
-                    return localforage.getItem(k).then(function(v) {
-                        if (v === null || v === undefined) return 0;
-                        var str = typeof v === 'string' ? v : JSON.stringify(v);
-                        return (k.length + str.length) * 2;
-                    });
-                });
-                Promise.all(promises).then(function(sizes) {
-                    var total   = sizes.reduce(function(a,b){return a+b;},0);
-                    var usedKB  = (total / 1024).toFixed(1);
-                    var maxBytes = 5 * 1024 * 1024;
-                    var pct     = Math.min(total / maxBytes * 100, 100).toFixed(1);
-                    var fmt     = function(b) { return b<1024 ? b+' B' : b<1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB'; };
-
-                    if (bar) {
-                        bar.style.width = pct + '%';
-                        if (parseFloat(pct) > 80)
-                            bar.style.background = 'linear-gradient(90deg,#FF3B30,#CC0000)';
-                        else if (parseFloat(pct) > 50)
-                            bar.style.background = 'linear-gradient(90deg,#FF9F0A,#E07000)';
-                        else
-                            bar.style.background = 'linear-gradient(90deg,var(--accent-color),rgba(var(--accent-color-rgb),0.6))';
-                    }
-                    if (text) text.textContent = fmt(total) + ' / ~5 MB (' + pct + '%)';
-                });
-            }).catch(function() {
-                var ls = 0;
-                for (var i = 0; i < localStorage.length; i++) {
-                    var k = localStorage.key(i) || '';
-                    var v = localStorage.getItem(k) || '';
-                    ls += (k.length + v.length) * 2;
-                }
-                var pct = Math.min(ls / (5*1024*1024) * 100, 100).toFixed(1);
-                if (bar) bar.style.width = pct + '%';
-                if (text) text.textContent = (ls/1024).toFixed(1) + ' KB (localStorage)';
-            });
-        } else {
-            if (text) text.textContent = '暂无数据';
-            if (bar)  bar.style.width  = '0%';
-        }
-    } catch(e) {
-        if (text) text.textContent = '无法读取';
+    /* v132：统一走 data.js 里的统计（含 localStorage + localforage，容量用真实配额） */
+    if (typeof window.dmUpdateStorageBar === 'function') {
+        try { window.dmUpdateStorageBar(); return; } catch (e) {}
     }
 }
 

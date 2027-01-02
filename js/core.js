@@ -880,16 +880,33 @@ function manageAutoSendTimer() {
         clearInterval(autoSendTimer);
         autoSendTimer = null;
     }
+    window.__lqAutoSendAt = 0;
     if (settings.autoSendEnabled) {
         const intervalMs = settings.autoSendInterval * 60 * 1000;
-        
+        /* v132：记下到点时间，后台被系统降频时由原生脉冲按点补发 */
+        window.__lqAutoSendAt = Date.now() + intervalMs;
         autoSendTimer = setInterval(() => {
+            const now = Date.now();
+            if (now < window.__lqAutoSendAt - 1000) return;
+            window.__lqAutoSendAt = now + intervalMs;
             if (!document.body.classList.contains('batch-favorite-mode')) {
                 simulateReply(); 
             }
         }, intervalMs);
     }
 }
+/* v132：原生后台脉冲调用，到点了就补一次自动回复（页面定时器在后台会被冻住） */
+window.lqBgAutoSendCheck = function () {
+    try {
+        if (!settings.autoSendEnabled) return;
+        const intervalMs = Math.max(1, Number(settings.autoSendInterval) || 5) * 60 * 1000;
+        const now = Date.now();
+        if (!window.__lqAutoSendAt) { window.__lqAutoSendAt = now + intervalMs; return; }
+        if (now < window.__lqAutoSendAt) return;
+        window.__lqAutoSendAt = now + intervalMs;
+        if (!document.body.classList.contains('batch-favorite-mode')) simulateReply();
+    } catch (e) {}
+};
 
         const updateUI = () => {
             const isCustomTheme = settings.colorTheme.startsWith('custom-');
@@ -2083,6 +2100,10 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 : [];
             const _dmin = Math.max(0, Number(settings.replyDelayMin) || 0);
             const _dmax = Math.max(_dmin, Number(settings.replyDelayMax) || 0);
+            /* v132：页面在后台时定时器会被系统冻住，改由原生脉冲接力的小延时（前台还是普通 setTimeout） */
+            const _lqBgLater = (document.hidden && typeof window.lqBgLater === 'function')
+                ? window.lqBgLater
+                : function (f, d) { return setTimeout(f, d); };
             for (let i = 0; i < replyCount; i++) {
                 if (i === 0) {
                     /* 回复时间已经在计划里等过了，这里只留一小段「打字」停顿 */
@@ -2090,7 +2111,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 } else {
                     delay += 700 + Math.random() * 1600;
                 }
-                setTimeout(() => {
+                _lqBgLater(() => {
                     try {
                     const replyPool = replyPoolOnce;
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
@@ -2199,7 +2220,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
 
                     if (shouldSendSticker) {
                         const randomSticker = enabledStickerPool[Math.floor(Math.random() * enabledStickerPool.length)];
-                        setTimeout(() => {
+                        _lqBgLater(() => {
                             addMessage({
                                 id: Date.now() + i + 2000,
                                 sender: settings.partnerName || '对方',
@@ -2219,7 +2240,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     }
 
                     if (separateEmoji) {
-                        setTimeout(() => {
+                        _lqBgLater(() => {
                             addMessage({
                                 id: Date.now() + i + 1000,
                                 sender: settings.partnerName || '对方',

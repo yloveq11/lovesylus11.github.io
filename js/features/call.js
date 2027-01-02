@@ -28,6 +28,7 @@
         incomingTimer:   null,
         connectingTimer: null,
         randomCallTimer: null,
+        nextCallAt:      0,
         isPartnerCall:   false,
         startedAt:       null,
         incomingAt:      null,
@@ -721,19 +722,42 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
             showNotification('通话已挂断', 'info', 2000);
     }
 
+    /* v132：页面在后台时来电发一条系统通知，免得人在看别的 App 错过电话 */
+    function notifyIncomingCall() {
+        try {
+            const nm = getName() || 'TA';
+            const title = nm + ' 来电';
+            const body = nm + ' 正在给你打电话，点开接听';
+            if (window.AmourApp && typeof window.AmourApp.postNotification === 'function') {
+                window.AmourApp.postNotification(title, body, 'lq-call');
+                return;
+            }
+            if (window.Notification && Notification.permission === 'granted') {
+                new Notification(title, { body: body, tag: 'lq-call', renotify: true });
+            }
+        } catch (e) {}
+    }
+
+    /* v132：后台时来电的接听/未接计时交给原生脉冲接力，页面定时器被冻住也能按时收尾 */
+    function callLater(fn, ms) {
+        if (document.hidden && typeof window.lqBgLater === 'function') return window.lqBgLater(fn, ms);
+        return setTimeout(fn, ms);
+    }
+
     function showIncomingCall() {
         if (!S.enabled || S.active) return;
         const ov = document.getElementById('call-incoming-overlay');
         if (!ov) return;
         fillAv('call-inc-avatar'); fillNm('call-inc-name');
         ov.classList.add('visible');
+        if (document.hidden) notifyIncomingCall();
         clearTimeout(S.incomingTimer);
         S.incomingAt = Date.now();
 
         const autoRejectChance = 0.30;
         if (Math.random() < autoRejectChance) {
             const rejectDelay = 4000 + Math.random() * 6000;
-            S.incomingTimer = setTimeout(() => {
+            S.incomingTimer = callLater(() => {
                 if (!ov.classList.contains('visible')) return;
                 ov.classList.remove('visible');
                 const myName = (typeof settings !== 'undefined' && settings.myName) || '我';
@@ -754,7 +778,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
                 });
             }, rejectDelay);
         } else {
-            S.incomingTimer = setTimeout(() => {
+            S.incomingTimer = callLater(() => {
                 if (!ov.classList.contains('visible')) return;
                 ov.classList.remove('visible');
                 const myName = (typeof settings !== 'undefined' && settings.myName) || '我';
@@ -773,11 +797,20 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
         clearTimeout(S.randomCallTimer);
         if (!S.enabled) return;
         const ms = (15 + Math.random() * 45) * 60 * 1000;
+        S.nextCallAt = Date.now() + ms;
         S.randomCallTimer = setTimeout(() => {
             if (S.enabled && !S.active && Math.random() < 0.25) showIncomingCall();
             scheduleRandomCall();
         }, ms);
     }
+
+    /* v132：后台脉冲到点检查 —— 页面定时器被冻住时来电也照常来 */
+    window.lqBgCallCheck = function () {
+        if (!S.enabled || S.active || !S.nextCallAt) return;
+        if (Date.now() < S.nextCallAt) return;
+        if (Math.random() < 0.25) showIncomingCall();
+        scheduleRandomCall();
+    };
 
     function minimizeWindow() {
         S.minimized = true;
@@ -967,7 +1000,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
             const collapsedCallBtn = document.getElementById('collapsed-call-btn');
             if (collapsedCallBtn) collapsedCallBtn.style.display = S.enabled ? '' : 'none';
             if (!S.enabled && S.active) endCall();
-            S.enabled ? scheduleRandomCall() : clearTimeout(S.randomCallTimer);
+            if (S.enabled) scheduleRandomCall(); else { S.nextCallAt = 0; clearTimeout(S.randomCallTimer); }
         });
 
         initDrag(); initPillDrag(); initResize();

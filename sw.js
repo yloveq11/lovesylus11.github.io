@@ -3,7 +3,7 @@
    - 页面本身（index.html）网络优先，拿不到就用缓存 → 断网也能开
    - 每次发版只要改 CACHE 号，旧缓存会自动清掉，不会拿旧代码
 */
-const CACHE = 'loveq-v131';
+const CACHE = 'loveq-v132';
 
 const PRECACHE = [
   './',
@@ -12,6 +12,7 @@ const PRECACHE = [
   'css/styles.css',
   'css/skin-paper.css',
   'css/theme-wechat.css',
+  'css/theme-douyin.css',
   'js/app.js',
   'js/backup-engine.js',
   'js/config.js',

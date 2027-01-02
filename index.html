@@ -63,21 +63,66 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=131">
-    <link rel="stylesheet" href="css/skin-paper.css?v=74">
+    <link rel="stylesheet" href="css/styles.css?v=132">
+    <link rel="stylesheet" href="css/skin-paper.css?v=75">
     <link rel="stylesheet" href="css/theme-wechat.css?v=3">
+    <link rel="stylesheet" href="css/theme-douyin.css?v=1">
     <script>
     /* 主题皮肤：尽早应用，避免先闪一下默认样式 */
     (function () {
         try {
             var skin = localStorage.getItem('q2_theme_skin') || 'default';
-            if (skin === 'wechat') {
-                document.documentElement.setAttribute('data-lq-skin', 'wechat');
+            if (skin === 'wechat' || skin === 'douyin') {
+                document.documentElement.setAttribute('data-lq-skin', skin);
                 var m = document.querySelector('meta[name="theme-color"]');
-                if (m) m.setAttribute('content', '#ededed');
+                if (m) m.setAttribute('content', skin === 'douyin' ? '#f4f4f5' : '#ededed');
             }
         } catch (e) {}
     })();
+    /* v132：APK 全屏沉浸时 WebView 把 env(safe-area-inset-top) 报成 0，
+       这里用原生桥读挖孔高度写进 --am-cut-top，--lq-safe-top 会自动取较大值 */
+    (function () {
+        try {
+            var t = 0;
+            if (window.AmourApp && typeof window.AmourApp.topInset === 'function') t = Number(window.AmourApp.topInset()) || 0;
+            if (t > 0) document.documentElement.style.setProperty('--am-cut-top', Math.min(t, 60) + 'px');
+        } catch (e) {}
+    })();
+    </script>
+    <style id="lq-ime-style">
+    /* v132：APK 报来键盘高度后，聊天输入栏抬到键盘正上方（沉浸式下部分机型 adjustResize 不生效，键盘会盖住输入栏） */
+    html.lq-ime-open .input-area-wrapper{ bottom: var(--lq-ime, 0px) !important; padding-bottom: 0 !important; }
+    html.lq-ime-open .input-area{ padding-bottom: 8px !important; }
+    html.lq-ime-open .main-chat-area{ padding-bottom: calc(80px + var(--lq-ime, 0px)) !important; }
+    </style>
+    <script>
+    /* v132：APK 原生把键盘高度（CSS px）报进来，0 表示键盘收起 */
+    window.__lqIme = function (px) {
+        px = Math.max(0, Number(px) || 0);
+        var h = document.documentElement;
+        if (px > 0) {
+            /* 兜底：窗口本身已被系统压矮（adjustResize 生效的机型），就不需要再抬一次 */
+            var full = window.__lqFullH || window.innerHeight;
+            if (window.innerHeight < full - 60) px = 0;
+        } else {
+            try { window.__lqFullH = window.innerHeight; } catch (e) {}
+        }
+        window.__lqImePx = px;
+        if (px > 0) {
+            h.style.setProperty('--lq-ime', px + 'px');
+            h.classList.add('lq-ime-open');
+        } else {
+            h.style.removeProperty('--lq-ime');
+            h.classList.remove('lq-ime-open');
+        }
+        try {
+            var cc = document.getElementById('chat-container');
+            if (cc) setTimeout(function () { cc.scrollTop = cc.scrollHeight; }, 30);
+        } catch (e) {}
+    };
+    window.addEventListener('resize', function () {
+        try { if (!window.__lqImePx) window.__lqFullH = window.innerHeight; } catch (e) {}
+    });
     </script>
 
     <style id="css-live-preview-style">
@@ -171,7 +216,7 @@
             position:relative; z-index:2;
             display:flex; align-items:center; justify-content:space-between;
             padding:16px 24px 4px;
-            padding-top:calc(16px + env(safe-area-inset-top,0px));
+            padding-top:calc(16px + var(--lq-safe-top, 0px));
             font-size:15px; font-weight:600; letter-spacing:.02em;
             color:#30343b;
         }
@@ -182,7 +227,7 @@
         /* v109：主页顶部不显示时间、信号与流量小图标，只留全屏按钮 */
         #loveq-desk-layer .lq-time,
         #loveq-desk-layer .lq-sig{display:none !important;}
-        #loveq-desk-layer .lq-statusbar{justify-content:flex-end;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:0;}
+        #loveq-desk-layer .lq-statusbar{justify-content:flex-end;padding-top:calc(10px + var(--lq-safe-top, 0px));padding-bottom:0;}
 
         #loveq-desk-layer .lq-home{
             position:relative; z-index:2; flex:1;
@@ -599,7 +644,7 @@
         }
         /* 朋友圈这类没有顶栏的页面：给一个浮动返回 */
         #loveq-desk-layer .lq-av-floatback{
-            display:none; position:absolute; left:12px; top:calc(12px + env(safe-area-inset-top,0px));
+            display:none; position:absolute; left:12px; top:calc(12px + var(--lq-safe-top, 0px));
             z-index:8; width:34px;height:34px;border:none;border-radius:50%;
             background:rgba(255,255,255,.9); color:#4a4c58; font-size:22px; line-height:1;
             align-items:center;justify-content:center; padding:0 2px 3px; cursor:pointer;
@@ -608,7 +653,7 @@
         #loveq-desk-layer .lq-appview.mo-mode .lq-av-floatback{ display:flex; }
         #loveq-desk-layer .lq-av-bar{
             flex:0 0 auto; display:flex; align-items:center; gap:8px;
-            padding:14px 14px 8px; padding-top:calc(14px + env(safe-area-inset-top,0px));
+            padding:14px 14px 8px; padding-top:calc(14px + var(--lq-safe-top, 0px));
         }
         #loveq-desk-layer .lq-av-back{
             width:34px;height:34px;border:none;border-radius:50%;
@@ -640,7 +685,7 @@
         /* ── v130：应用内消息通知横幅（像手机通知一样滑下来） ── */
         .lq-msg-banner{
             position:fixed; left:0; right:0; margin:0 auto;
-            top:calc(env(safe-area-inset-top, 0px) + 10px);
+            top:calc(var(--lq-safe-top, 0px) + 10px);
             width:calc(100% - 24px); max-width:420px;
             z-index:2500000; display:none; align-items:center; gap:10px;
             padding:10px 12px; border-radius:18px;
@@ -1588,9 +1633,10 @@
         #loveq-desk-layer .lq-sig{margin-left:auto;}
         /* 装成 App / 全屏时：用系统自己的状态栏，去掉自绘的时间和信号 */
         #loveq-desk-layer.lq-shell .lq-statusbar{ display:none !important; }
-        #loveq-desk-layer.lq-shell .lq-home{ padding-top:0 !important; }
+        /* v132：全屏时主页图标/小组件离顶部留出挖孔 + 一点呼吸距离 */
+        #loveq-desk-layer.lq-shell .lq-home{ padding-top:calc(var(--lq-safe-top, 0px) + 18px) !important; }
         #loveq-desk-layer.lq-shell .lq-page{
-          padding-top:calc(16px + env(safe-area-inset-top,0px)) !important;
+          padding-top:calc(16px + var(--lq-safe-top, 0px)) !important;
         }
 
         /* 全屏按钮 */
@@ -2153,7 +2199,7 @@
         .mow-nav{
             position:absolute; top:0; left:0; right:0; z-index:4;
             display:flex; align-items:center; justify-content:space-between;
-            padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0;
+            padding:calc(8px + var(--lq-safe-top, 0px)) 12px 0;
         }
         .mow-btn{
             width:36px; height:36px; border-radius:50%; border:none; cursor:pointer;
@@ -2242,7 +2288,7 @@
         .mow-pub{
             position:absolute; inset:0; z-index:40; background:#fff;
             display:flex; flex-direction:column;
-            padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px;
+            padding:calc(10px + var(--lq-safe-top, 0px)) 14px 14px;
             box-sizing:border-box;
         }
         .mow-pub-top{ display:flex; align-items:center; justify-content:space-between; flex:0 0 auto; }
@@ -2962,7 +3008,7 @@
         #loveq-desk-layer .lq-ls-top{
             position:relative; z-index:2;
             display:flex; align-items:center; gap:10px;
-            padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;
+            padding:calc(12px + var(--lq-safe-top, 0px)) 16px 6px;
         }
         #loveq-desk-layer .lq-ls-icobtn{
             width:34px;height:34px;border-radius:50%;border:none;flex:0 0 auto;
@@ -3435,7 +3481,7 @@
         #loveq-desk-layer .lq-ls-drawer.on{ visibility:visible; pointer-events:auto; }
         #loveq-desk-layer .lq-ls-dhead{
             display:flex; align-items:center; justify-content:space-between;
-            padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px;
+            padding:calc(14px + var(--lq-safe-top, 0px)) 18px 10px;
             font-size:15px; font-weight:600;
         }
         #loveq-desk-layer .lq-ls-dhead button{
@@ -3746,7 +3792,7 @@
         }
         #loveq-desk-layer .lq-ls-lyr-head{
             display:flex; align-items:center; gap:10px;
-            padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;
+            padding:calc(12px + var(--lq-safe-top, 0px)) 16px 6px;
             flex:0 0 auto;
         }
         #loveq-desk-layer .lq-ls-lyr-head button{
@@ -6913,9 +6959,42 @@
         if (p.hidden) return;
         try { if (window.simulateReply) window.simulateReply(); } catch (e) {}
     };
+    /* v132：切后台超过 5 分钟后页面定时器会被系统降频到「一分钟一次」，消息得等回到页面才补发。
+       APK 原生在后台每 10 秒戳一次 __lqBgPulse，把到点的事当场做掉；
+       后台里的小延时（打字停顿、多条间隔）也登记进来由脉冲接力，回页面时立刻把到点的补上 */
+    window.lqBgLater = function (fn, ms) {
+        ms = Math.max(0, Number(ms) || 0);
+        if (!document.hidden) return setTimeout(fn, ms);
+        var item = { at: Date.now() + ms, done: false };
+        item.run = function () {
+            if (item.done) return;
+            item.done = true;
+            try { fn(); } catch (e) {}
+        };
+        (window.__lqBgTimers = window.__lqBgTimers || []).push(item);
+        return setTimeout(item.run, ms);
+    };
+    function lqBgFlushDue() {
+        try {
+            var now = Date.now(), q = window.__lqBgTimers || [], keep = [];
+            for (var i = 0; i < q.length; i++) {
+                var it = q[i];
+                if (!it || it.done) continue;
+                if (it.at <= now) { try { it.run(); } catch (e) {} }
+                else keep.push(it);
+            }
+            window.__lqBgTimers = keep;
+        } catch (e) {}
+    }
+    window.__lqBgPulse = function () {
+        try { window.lqFirePlan(); } catch (e) {}
+        lqBgFlushDue();
+        try { if (window.lqBgAutoSendCheck) window.lqBgAutoSendCheck(); } catch (e) {}
+        try { if (window.lqBgCallCheck) window.lqBgCallCheck(); } catch (e) {}
+    };
     setInterval(function () { window.lqFirePlan(); }, 3000);
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) setTimeout(function () { window.lqFirePlan(); }, 160);
+        if (!document.hidden) { setTimeout(function () { window.lqFirePlan(); }, 160); lqBgFlushDue(); }
     });
     window.addEventListener('focus', function () { setTimeout(function () { window.lqFirePlan(); }, 160); });
 
@@ -7004,6 +7083,20 @@
 
     /* 手机侧滑返回：朋友圈这种页先收掉发表页/抽屉，再回桌面，绝不退出网站 */
     window.addEventListener('popstate', function () {
+        try {
+            /* v132：备份/恢复抽屉开着时，返回先关抽屉，人留在数据管理页 */
+            var opd = document.querySelector('.dm-action-drawer.open');
+            if (opd) {
+                if (window.dmCloseDrawers) window.dmCloseDrawers();
+                else { opd.classList.remove('open'); document.body.style.overflow = ''; }
+                var va = document.getElementById('lqAppView');
+                if (va && va.classList.contains('on')) {
+                    window.__lqAppPushed = 1;
+                    try { history.pushState({ lqApp: 1 }, ''); } catch (e) {}
+                }
+                return;
+            }
+        } catch (e8) {}
         try {
             var v = document.getElementById('lqAppView');
             if (!v || !v.classList.contains('on')) { window.__lqAppPushed = 0; lqArmBase(); return; }
@@ -8610,7 +8703,7 @@
     }
 
     /* 每次交付都改这一行：右边看得到，就知道有没有更新 */
-    var LQ_BUILD = 'v131 · 01-01 18:30';
+    var LQ_BUILD = 'v132 · 01-02 15:00';
 
     var LQST_PAGE = null;   /* null = 首页；否则是当前打开的模块 */
 
@@ -10979,31 +11072,36 @@
 
     /* ---------------- 主题美化 ---------------- */
     var LQ_SKIN_KEY = 'q2_theme_skin';
+    function lqSkinName(id) {
+        return id === 'wechat' ? '微信毛玻璃' : (id === 'douyin' ? '抖音风' : '默认主题');
+    }
     function lqSkinGet() {
         try {
-            return localStorage.getItem(LQ_SKIN_KEY) === 'wechat' ? 'wechat' : 'default';
+            var s = localStorage.getItem(LQ_SKIN_KEY);
+            return (s === 'wechat' || s === 'douyin') ? s : 'default';
         } catch (e) { return 'default'; }
     }
     function lqApplySkin(id) {
-        id = id === 'wechat' ? 'wechat' : 'default';
+        id = (id === 'wechat' || id === 'douyin') ? id : 'default';
         try { localStorage.setItem(LQ_SKIN_KEY, id); } catch (e) {}
         var root = document.documentElement;
         if (id === 'default') root.removeAttribute('data-lq-skin');
         else root.setAttribute('data-lq-skin', id);
         try {
             var mt = document.querySelector('meta[name="theme-color"]');
-            if (mt) mt.setAttribute('content', id === 'wechat' ? '#ededed' : '#e6ebf5');
+            if (mt) mt.setAttribute('content', id === 'wechat' ? '#ededed' : (id === 'douyin' ? '#f4f4f5' : '#e6ebf5'));
         } catch (e) {}
-        try { loveqToast(id === 'wechat' ? '已换上「微信毛玻璃」' : '已切回默认主题'); } catch (e) {}
+        try { loveqToast(id === 'default' ? '已切回默认主题' : ('已换上「' + lqSkinName(id) + '」')); } catch (e) {}
         if (typeof APV_KEY !== 'undefined' && APV_KEY === 'theme') renderThemeApp();
     }
     window.lqApplySkin = lqApplySkin;
     window.lqSkinGet = lqSkinGet;
 
     function lqThCard(id, name, desc, on) {
-        var wechat = id === 'wechat';
+        var prev = id === 'wechat' ? ' is-wechat' : (id === 'douyin' ? ' is-douyin' : '');
+        var tag = id === 'douyin' ? '<span class="lq-th-tag">新</span>' : '';
         return '<button type="button" class="lq-th-card' + (on ? ' on' : '') + '" data-skin="' + id + '">' +
-            '<span class="lq-th-prev' + (wechat ? ' is-wechat' : '') + '">' +
+            '<span class="lq-th-prev' + prev + '">' +
                 '<span class="lq-th-mini">' +
                     '<span class="m-top"></span>' +
                     '<span class="m-b1"></span>' +
@@ -11013,7 +11111,7 @@
                 '</span>' +
             '</span>' +
             '<span class="lq-th-info">' +
-                '<span class="lq-th-name">' + name + (wechat ? '<span class="lq-th-tag">新</span>' : '') + '</span>' +
+                '<span class="lq-th-name">' + name + tag + '</span>' +
                 '<span class="lq-th-desc">' + desc + '</span>' +
             '</span>' +
             '<span class="lq-th-check"><i class="fas fa-check"></i></span>' +
@@ -11023,7 +11121,7 @@
     function renderThemeApp() {
         if (!APV_BODY) return;
         var cur = lqSkinGet();
-        var curName = cur === 'wechat' ? '微信毛玻璃' : '默认主题';
+        var curName = lqSkinName(cur);
         var html = '<div class="lq-th-wrap">' +
             '<div class="lq-th-hero">' +
                 '<div class="lq-th-hero-t">主题美化</div>' +
@@ -11035,6 +11133,7 @@
             '<div class="lq-th-grid">' +
                 lqThCard('default', '默认主题', '原本的排版与配色，切回即恢复', cur === 'default') +
                 lqThCard('wechat', '微信毛玻璃', 'iOS 微信风 · 毛玻璃与绿色气泡', cur === 'wechat') +
+                lqThCard('douyin', '抖音风', '抖音聊天风 · 蓝色气泡与白底圆头像', cur === 'douyin') +
             '</div>' +
             '<div class="lq-th-sec">更多主题</div>' +
             '<div class="lq-th-soon">' +
@@ -11626,27 +11725,86 @@
         };
         function lqChatAvSrc(who) {
             var el = document.getElementById(who === 'ta' ? 'partner-avatar' : 'my-avatar');
-            if (!el) return '';
-            var img = el.querySelector('img');
-            if (img && img.getAttribute('src')) return img.getAttribute('src');
-            var st = el.style.backgroundImage || '';
-            if (!st) { try { st = getComputedStyle(el).backgroundImage || ''; } catch (e) { st = ''; } }
-            var m = /url\((['"]?)(.*?)\1\)/.exec(st);
-            return m ? m[2] : '';
+            var src = '';
+            if (el) {
+                var img = el.querySelector('img');
+                if (img && img.getAttribute('src')) src = img.getAttribute('src');
+                if (!src) {
+                    var st = el.style.backgroundImage || '';
+                    if (!st) { try { st = getComputedStyle(el).backgroundImage || ''; } catch (e) { st = ''; } }
+                    var m = /url\((['"]?)(.*?)\1\)/.exec(st);
+                    src = m ? m[2] : '';
+                }
+            }
+            if (src) {
+                (window.__lqAvC = window.__lqAvC || {})[who] = src;
+                /* v132：把头像存一份在本地，重进 App 第一帧就能画出来，不用等聊天头像加载 */
+                try {
+                    window.__lqAvP = window.__lqAvP || {};
+                    if (window.__lqAvP[who] !== src) {
+                        window.__lqAvP[who] = src;
+                        localStorage.setItem('lqWidgetAv_' + who, src);
+                    }
+                } catch (e) {}
+            } else {
+                src = (window.__lqAvC || {})[who] || '';
+                if (!src) {
+                    try { src = localStorage.getItem('lqWidgetAv_' + who) || ''; } catch (e) { src = ''; }
+                    if (src) (window.__lqAvC = window.__lqAvC || {})[who] = src;
+                }
+            }
+            return src;
         }
-        function avBg(w, slot) {
+        function avSrcFor(w, slot) {
             var map = LQ_AV_SLOTS[w.type] || [];
             var who = map[slot - 1];
             var own = slot === 1 ? w.img : (slot === 2 ? w.img2 : w.img3);
             var src = '';
             if (who) {
                 src = lqChatAvSrc(who);
-                if (src) { (window.__lqAvC = window.__lqAvC || {})[who] = src; }
-                else { src = (window.__lqAvC || {})[who] || ''; }
                 if (!src) window.__lqAvMiss = 1;
             }
             if (!src) src = own;
+            return src || '';
+        }
+        function avBg(w, slot) {
+            var src = avSrcFor(w, slot);
             return src ? ' data-av="1" style="background-image:url(' + src + ')"' : '';
+        }
+        /* v132：组件头像晚到时就地补上，不再整页重新渲染（以前重绘 4 次 = 一闪一闪） */
+        function lqPatchWidgetAvatars() {
+            try {
+                var wraps = document.querySelectorAll('#loveq-desk-layer .lq-wg-wrap');
+                for (var i = 0; i < wraps.length; i++) {
+                    var el = wraps[i];
+                    var id = el.getAttribute('data-wgid');
+                    var w = null;
+                    for (var k = 0; k < widgets.length; k++) {
+                        if (widgets[k] && widgets[k].id === id) { w = widgets[k]; break; }
+                    }
+                    if (!w) continue;
+                    var slots = (LQ_AV_SLOTS[w.type] || []).length;
+                    if (!slots) continue;
+                    var nodes = el.querySelectorAll('.lq-dav-av,.mint-av,.wt-av,.pn-av,.a2-av,.duo-av,.anni-av,.pcard-av,.cfc-av,.annow-av');
+                    for (var j = 0; j < nodes.length && j < slots; j++) {
+                        var src = avSrcFor(w, j + 1);
+                        if (!src) continue;
+                        if (nodes[j].__lqAv === src) continue;
+                        nodes[j].__lqAv = src;
+                        nodes[j].style.backgroundImage = 'url(' + src + ')';
+                        nodes[j].setAttribute('data-av', '1');
+                    }
+                }
+            } catch (e) {}
+        }
+        function lqAvHeal(n) {
+            try { lqPatchWidgetAvatars(); } catch (e) {}
+            if (window.__lqAvMiss && n > 0) {
+                window.__lqAvMiss = 0;
+                setTimeout(function () { lqAvHeal(n - 1); }, 180);
+            } else {
+                window.__lqAvTry = 0;
+            }
         }
 
     /* v81：聊天 / 传讯页点自己或对方的头像，直接弹「换头像」 */
@@ -11702,6 +11860,17 @@
                         else localforage.removeItem(k);
                     });
                 }
+            } catch (e) {}
+
+            /* v132：组件头像的本地缓存跟着换，重进 App 第一帧就是新头像 */
+            try {
+                var wavWho = isTa ? 'ta' : 'me';
+                if (src) localStorage.setItem('lqWidgetAv_' + wavWho, src);
+                else localStorage.removeItem('lqWidgetAv_' + wavWho);
+                window.__lqAvC = window.__lqAvC || {};
+                window.__lqAvC[wavWho] = src || '';
+                window.__lqAvP = window.__lqAvP || {};
+                window.__lqAvP[wavWho] = src || '';
             } catch (e) {}
 
             /* 让聊天存档跟着更新（它自己会从头像 DOM 里取值再写库） */
@@ -12356,16 +12525,17 @@
            —— 这就是“退出重进后布局全变了”的根因，摆好的位置只认你摆的 */
         for (var q = 0; q < gs.length; q++) ensureHeight(gs[q]);
         /* v114：启动时绝不自动挪组件（哪怕它跑出屏幕），位置只由你自己决定 */
-        /* v113：组件里的头像如果这会儿还没从本地读出来，补渲染几次（最多 4 次） */
+        /* v132：组件头像如果这会儿还没读出来，只原地补头像（不再整页重绘）
+           —— 以前这里连续 renderAll 4 次，就是重进 App 时组件一闪一闪的来源 */
         if (window.__lqAvMiss) {
             window.__lqAvMiss = 0;
             var _at = window.__lqAvTry || 0;
             if (_at < 4) {
                 window.__lqAvTry = _at + 1;
-                setTimeout(function () {
-                    try { renderAll(true); } catch (e) {}
-                }, 420 + _at * 560);
+                setTimeout(function () { try { lqAvHeal(12); } catch (e) {} }, 180 + _at * 120);
             }
+        } else {
+            window.__lqAvTry = 0;
         }
         syncDots();
         if (slotEl) slotEl.style.display = 'none';
@@ -16801,7 +16971,7 @@
     <script src="js/utils.js?v=26"></script>
     <script src="js/backup-engine.js"></script>
     <script src="js/state.js?v=24"></script>
-    <script src="js/core.js?v=39"></script>
+    <script src="js/core.js?v=40"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js"></script>
@@ -16809,14 +16979,14 @@
     <script src="js/features/reply-library.js?v=129"></script>
     <script src="js/features/theme-editor.js"></script>
     <script src="js/features/group-chat.js"></script>
-    <script src="js/features/call.js?v=25"></script>
+    <script src="js/features/call.js?v=26"></script>
 
     <!-- == 合并模块 == -->
     <script src="js/games.js?v=48"></script> 
     <script src="js/features.js?v=25"></script> 
-    <script src="js/data.js?v=24"></script>
+    <script src="js/data.js?v=25"></script>
     <script src="js/onboarding.js?v=24"></script> 
-    <script src="js/listeners.js?v=27"></script>
+    <script src="js/listeners.js?v=28"></script>
     <script src="js/features/message-sheet.js?v=2"></script>
     <script src="js/features/stolen-lines.js?v=1"></script>
     <script src="js/features/spot-check.js?v=3"></script>
@@ -17579,7 +17749,21 @@
     }
     function closeForm() { if (mask) mask.classList.remove('on'); onOk = null; }
     if (cancelBtn) cancelBtn.onclick = closeForm;
-    if (mask) mask.onclick = function (e) { if (e.target === mask) closeForm(); };
+    /* v132：同问卷弹层，键盘开合引起表单位移时不让 click 误落到遮罩把表单关掉 */
+    if (mask) {
+        var fmMaskDown = false, fmMaskDownH = 0;
+        mask.addEventListener('pointerdown', function (e) {
+            fmMaskDown = (e.target === mask);
+            fmMaskDownH = window.visualViewport ? Math.round(window.visualViewport.height) : (window.innerHeight || 0);
+        }, true);
+        mask.onclick = function (e) {
+            if (e.target !== mask || !fmMaskDown) return;
+            fmMaskDown = false;
+            var hNow = window.visualViewport ? Math.round(window.visualViewport.height) : (window.innerHeight || 0);
+            if (Math.abs(hNow - fmMaskDownH) > 40) return;
+            closeForm();
+        };
+    }
     if (okBtn) okBtn.onclick = function () {
         var o = {};
         fieldsEl.querySelectorAll('input').forEach(function (ip) { o[ip.dataset.key] = ip.value; });
@@ -18039,7 +18223,7 @@
         /* 用底部留白把整张表单抬到键盘上方，不动 top/height，避免不同 WebView 对 fixed 的解释差异 */
         svMask.style.paddingBottom = Math.max(24, kb + 20) + 'px';
         var f = svMask.querySelector('.lq-form');
-        if (f) f.style.maxHeight = Math.max(200, Math.round((vv.height || layoutH) - 24)) + 'px';
+        if (f) f.style.maxHeight = Math.max(200, Math.round((vv.height || layoutH) - 56)) + 'px';
     }
 
     function svFocusStillOurs() {
@@ -18186,9 +18370,42 @@
         b.addEventListener('click', function () { svSetTabMode(this.getAttribute('data-svtab')); });
     });
 
-    if (pick('lq2SvAdd')) pick('lq2SvAdd').onclick = function () { addOptRow(''); };
+    /* v132：修「往选项里填字弹窗突然消失」。
+       原来只要点到的目标是遮罩就 svClose()。但给选项输入框补焦点时键盘会弹起、
+       svFitViewport 会立刻改 paddingBottom，表单跟着位移，手指抬起时 click 的
+       目标就变成了遮罩（按下和抬起不在同一元素上时，浏览器把 click 派给共同祖先），
+       整个问卷直接被关掉、填的字全丢。
+       现在必须「按下」和「抬起」都在遮罩上、且期间可视高度没变（键盘没开合），才允许点遮罩关闭。 */
+    var svMaskDown = false, svMaskDownH = 0;
+    if (pick('lq2SvAdd')) {
+        var svAddFired = 0;
+        pick('lq2SvAdd').addEventListener('pointerdown', function (e) {
+            e.preventDefault(); /* 按钮不抢输入框焦点：键盘不收起、表单不跳 */
+            svAddFired = Date.now();
+            addOptRow('');
+            var rowsIn = svOpts.querySelectorAll('.lq2-sv-optrow input');
+            var lastIn = rowsIn[rowsIn.length - 1];
+            if (lastIn) svFocusField(lastIn);
+        });
+        pick('lq2SvAdd').onclick = function () {
+            if (Date.now() - svAddFired < 700) return;
+            addOptRow('');
+        };
+    }
     if (pick('lq2SvCancel')) pick('lq2SvCancel').onclick = function () { svClose(); };
-    if (svMask) svMask.onclick = function (e) { if (e.target === svMask) svClose(); };
+    if (svMask) {
+        svMask.addEventListener('pointerdown', function (e) {
+            svMaskDown = (e.target === svMask);
+            svMaskDownH = window.visualViewport ? Math.round(window.visualViewport.height) : (window.innerHeight || 0);
+        }, true);
+        svMask.onclick = function (e) {
+            if (e.target !== svMask || !svMaskDown) return;
+            svMaskDown = false;
+            var hNow = window.visualViewport ? Math.round(window.visualViewport.height) : (window.innerHeight || 0);
+            if (Math.abs(hNow - svMaskDownH) > 40) return; /* 键盘刚开合，这一下不算 */
+            svClose();
+        };
+    }
 
     if (pick('lq2SvTpl')) pick('lq2SvTpl').onchange = function () {
         if (this.value === '') return;
@@ -18527,7 +18744,11 @@
         if (!('serviceWorker' in navigator)) return;
         if (!(location.protocol === 'https:' || location.hostname === 'localhost')) return;
         /* 新版本装好了就自动接管并刷新一次，不用手动刷 */
+        /* v132：首次安装时页面本来没有 controller，SW 接管后绝不能刷新 —— 否则会把用户从正在用的页面
+           悄悄踢回桌面，接着点的位置就落到桌面图标上，表现为「一起听变成字卡库」这类串页 */
+        var hadCtrl = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!hadCtrl) { hadCtrl = true; return; }
             if (sessionStorage.getItem('lqSwReloaded') === '1') return;
             sessionStorage.setItem('lqSwReloaded', '1');
             try { sessionStorage.setItem('lqSkipSplashOnce', '1'); } catch (e) {}
@@ -18603,7 +18824,7 @@
 /* 版本一变就提示一次，知道自己有没有更新上 */
 (function () {
     try {
-        var K = 'lqLastBuild', cur = 'v131 · 01-01 18:30';
+        var K = 'lqLastBuild', cur = 'v132 · 01-02 15:00';
         var old = localStorage.getItem(K);
         if (old !== cur) {
             localStorage.setItem(K, cur);
@@ -18619,7 +18840,7 @@
 <script>
 /* 主屏幕图标打开时：只要服务器上是新版本，就自己清缓存并重开一次，不用删了重装 */
 (function () {
-    var MY = 'v131';
+    var MY = 'v132';
     function tries() { return parseInt(sessionStorage.getItem('lqUpdTry') || '0', 10); }
     function bump() { sessionStorage.setItem('lqUpdTry', String(tries() + 1)); }
     function hardReload() {

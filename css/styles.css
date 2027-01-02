@@ -49,6 +49,8 @@
             --focus-ring-color: rgba(var(--accent-color-rgb,197,164,126), 0.38);
             --placeholder-opacity: 0.65;
             --surface-border: rgba(var(--accent-color-rgb,197,164,126), 0.18);
+            /* v132：顶部安全距离 = 系统安全区 与 APK 挖孔高度（--am-cut-top 由原生桥注入）的较大值 */
+            --lq-safe-top: max(env(safe-area-inset-top, 0px), var(--am-cut-top, 0px));
         }
 
         :root[data-color-theme="gold"] {
@@ -628,7 +630,8 @@
 
         .header {
             padding: 0;
-            padding-top: env(safe-area-inset-top, 0px);
+            /* v132：挖孔屏也能让出摄像头 + 顶部留一点呼吸距离 */
+            padding-top: calc(var(--lq-safe-top, 0px) + 4px);
             border-bottom: 1px solid var(--border-color);
             background-color: var(--header-bg);
             opacity: 0.82;
@@ -657,7 +660,7 @@
             transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease;
         }
         body.immersive-mode .chat-container {
-            padding-top: calc(12px + env(safe-area-inset-top, 0px));
+            padding-top: calc(12px + var(--lq-safe-top, 0px));
         }
         #immersive-exit-btn {
             display: none;
@@ -10365,7 +10368,9 @@
         .dm-action-drawer {
             position: fixed;
             inset: 0;
-            z-index: 9999;
+            /* v132：桌面层 z-index 是 1000000，抽屉必须压在它上面，
+               否则在「设置 → 数据管理」里点备份会看不见，回到聊天才冒出来 */
+            z-index: 2200000;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
